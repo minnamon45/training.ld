@@ -113,11 +113,6 @@
             font-size: 0.9rem;
         }
     </style>
-
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="layout-unified.js"></script>
 </head>
 <body>
     <div class="login-card">
@@ -132,8 +127,6 @@
         <div id="errorMsg" class="error"></div>
     </div>
 
-    <!-- ⚠️ تم إزالة auth-guard.js من هنا لأنه يسبب مشكلة إعادة التحميل ⚠️ -->
-
     <script type="module">
         import { auth } from './database.js';
         import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
@@ -145,13 +138,11 @@
             }
         });
 
-        // ربط عناصر واجهة المستخدم
         const emailInput = document.getElementById('email');
         const passwordInput = document.getElementById('password');
         const loginBtn = document.getElementById('loginBtn');
         const errorDiv = document.getElementById('errorMsg');
 
-        // دالة عرض الأخطاء
         function showError(message) {
             errorDiv.textContent = message;
             errorDiv.style.display = 'block';
@@ -160,7 +151,6 @@
             }, 3000);
         }
 
-        // دالة تسجيل الدخول
         async function performLogin() {
             const email = emailInput.value.trim();
             const password = passwordInput.value;
@@ -170,20 +160,14 @@
                 return;
             }
 
-            // تغيير حالة الزر أثناء التحميل
             loginBtn.disabled = true;
             loginBtn.textContent = 'جاري الدخول...';
             
             try {
-                // محاولة تسجيل الدخول عبر خوادم Firebase
                 await signInWithEmailAndPassword(auth, email, password);
-                
-                // التوجيه للرئيسية سيتم تلقائياً عبر دالة onAuthStateChanged بالأعلى
-                
             } catch (error) {
                 console.error("Login Error:", error.code);
                 
-                // رسائل خطأ مخصصة بناءً على استجابة فير بيز
                 if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
                     showError('❌ البريد الإلكتروني أو كلمة المرور غير صحيحة');
                 } else if (error.code === 'auth/invalid-email') {
@@ -192,16 +176,13 @@
                     showError('❌ حدث خطأ في الاتصال، يرجى المحاولة لاحقاً');
                 }
                 
-                // إعادة الزر لحالته الطبيعية
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'دخول';
             }
         }
 
-        // ربط حدث النقر على الزر
         loginBtn.addEventListener('click', performLogin);
 
-        // ربط حدث الضغط على زر Enter داخل حقل كلمة المرور
         passwordInput.addEventListener('keypress', (event) => {
             if (event.key === 'Enter') {
                 performLogin();
