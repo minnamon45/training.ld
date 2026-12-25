@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أعياد الميلاد الموحّدة (جدول إداري + بطاقات عرض) — L&amp;D</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0B2A6B" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme-unified.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+  <script type="module" src="layout-unified.js"></script>
+  <style>
+    .bd-wrap { max-width: 1460px; margin: 0 auto; padding: 20px 20px 52px; }
+    .bd-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .bd-head h1 { font-size: 1.44rem; font-weight: 800; color: var(--ld-primary); }
+    .mode-switch { display: inline-flex; background: #e8eef9; border-radius: 11px; padding: 4px; gap: 5px; }
+    .mode-btn { border: none; background: transparent; padding: 8px 16px; border-radius: 9px; font-family: inherit; font-weight: 800; font-size: 0.86rem; color: var(--ld-muted); cursor: pointer; }
+    .mode-btn.active { background: var(--ld-primary); color: #fff; }
+    .card { background: var(--ld-surface); border: 1px solid var(--ld-border); border-radius: 14px; padding: 18px; box-shadow: var(--ld-shadow); margin-bottom: 16px; }
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: var(--ld-text); }
+    input, select { width: 100%; padding: 8px 11px; border: 1.5px solid var(--ld-border); border-radius: 10px; font-family: inherit; font-size: 0.88rem; background: #fff; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: none; font-family: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .btn-primary { background: var(--ld-primary); color: #fff; }
+    .btn-gold { background: var(--ld-accent); color: #0b1b3a; }
+    .btn-success { background: var(--ld-success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ld-primary); border: 1.5px solid var(--ld-border); }
+
+    /* Cards Mode (4-5 per row like standalone celebration view) */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
+    .bday-card {
+      background: linear-gradient(160deg, #ffffff 0%, #f8fafd 100%);
+      border: 1.5px solid var(--ld-border); border-top: 4px solid var(--ld-accent);
+      border-radius: 16px; padding: 18px 14px; text-align: center; box-shadow: var(--ld-shadow);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.16s;
+    }
+    .bday-card:hover { transform: translateY(-3px); border-color: var(--ld-primary); }
+    .bday-avatar {
+      width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--ld-accent);
+      background: linear-gradient(135deg, var(--ld-primary), #163d8f); color: #fff;
+      font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .bday-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .bday-badge { background: var(--ld-accent-soft); color: #8c5a00; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+
+    /* Admin Table Mode */
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--ld-border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { background: var(--ld-primary-soft); color: var(--ld-primary); padding: 10px 12px; text-align: right; font-weight: 800; white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--ld-border); vertical-align: middle; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="bd-wrap">
+    <div class="bd-head">
+      <div>
+        <h1>🎂 أعياد الميلاد الموحّدة (النشطون فقط — موظفون + متدربون)</h1>
+        <p style="color:var(--ld-muted); font-size:0.86rem;">تقرأ من الكاش الموحد (employees + employee_birthdays_final) وتستبعد المستقيلين تلقائياً مع وضعَي العرض (بطاقات / جدول إداري)</p>
+      </div>
+      <div class="mode-switch no-print" id="viewModeSwitch">
+        <button type="button" class="mode-btn active" data-mode="cards">🎉 بطاقات عرض</button>
+        <button type="button" class="mode-btn" data-mode="table">📋 جدول إداري</button>
+      </div>
+    </div>
+
+    <section class="card no-print">
+      <div class="filters-grid">
+        <div>
+          <label>الفترة السريعة</label>
+          <select id="bdRange">
+            <option value="today">🎂 أعياد ميلاد اليوم</option>
+            <option value="week">📅 خلال الـ 7 أيام القادمة</option>
+            <option value="month">🗓️ هذا الشهر بالكامل</option>
+            <option value="custom">🔎 شهر / يوم محدد</option>
+            <option value="all">📋 كل السنة</option>
+          </select>
+        </div>
+        <div><label>الشهر</label><select id="bdMonth"></select></div>
+        <div><label>اليوم (اختياري)</label><select id="bdDay"></select></div>
+        <div><label>القسم</label><select id="bdDept"></select></div>
+        <div><label>بحث بالاسم أو الكود</label><input type="search" id="bdSearch" placeholder="ابحث هنا..." /></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="btnExportBd" class="btn btn-success">📥 Excel</button>
+          <button type="button" id="btnCopyWaBd" class="btn btn-gold">💬 تهنئة واتساب</button>
+          <button type="button" onclick="window.print()" class="btn btn-outline">🖨️</button>
+        </div>
+      </div>
+    </section>
+
+    <div style="margin-bottom:10px; font-weight:800; color:var(--ld-primary);" id="bdCountLine">جاري التحميل...</div>
+
+    <!-- Cards View -->
+    <section id="bdCardsView" class="cards-grid"></section>
+
+    <!-- Admin Table View -->
+    <section id="bdTableView" class="card" style="display:none; padding:0;">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>القسم</th><th>الوظيفة</th><th>اليوم / الشهر</th><th>الهاتف</th></tr></thead>
+          <tbody id="bdTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { DB } from './database.js';
+    import { TraineeDB } from './trainee-db.js';
+
+    const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    let ALL_BDAYS = [], FILTERED = [], MODE = 'cards';
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const initials = n => String(n||'TM').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+
+    function initSelectors() {
+      const now = new Date();
+      document.getElementById('bdMonth').innerHTML = `<option value="">كل الشهور</option>` + MONTHS.map((m,i) => `<option value="${i+1}" ${i===now.getMonth()?'selected':''}>${i+1} - ${m}</option>`).join('');
+      document.getElementById('bdDay').innerHTML = `<option value="">كل الأيام</option>` + Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+    }
+
+    async function loadUnifiedBirthdays() {
+      const [emps, empBdays, trainees, trBdays] = await Promise.all([
+        DB.getAll('employees').catch(() => []),
+        DB.getAll('employee_birthdays_final').catch(() => []),
+        TraineeDB.getAll('trainees').catch(() => []),
+        TraineeDB.getAll('trainee_birthdays').catch(() => [])
+      ]);
+
+      const empMap = new Map((emps||[]).map(e => [String(e.id).trim(), e]));
+      const trMap = new Map((trainees||[]).map(t => [String(t.id).trim(), t]));
+      const list = [];
+
+      (empBdays || []).forEach(b => {
+        const code = String(b.code || b.id || '').trim();
+        const full = empMap.get(code);
+        if (full && String(full.status || 'Active').toLowerCase() === 'left') return;
+        const m = parseInt(b.month ?? b.Month, 10), d = parseInt(b.day ?? b.Day, 10);
+        if (isNaN(m) || isNaN(d)) return;
+        list.push({ id: code, name: full?.fullName || b.name || '', department: full?.department || b.department || '', position: full?.position || b.position || '', phone: full?.phone || '', photoUrl: full?.photoUrl || b.photoUrl || '', month: m, day: d, type: 'موظف' });
+      });
+
+      (trBdays || []).forEach(b => {
+        const code = String(b.code || b.id || '').trim();
+        const full = trMap.get(code);
+        if (full && String(full.status || 'Active').toLowerCase() === 'left') return;
+        const m = parseInt(b.month ?? b.Month, 10), d = parseInt(b.day ?? b.Day, 10);
+        if (isNaN(m) || isNaN(d)) return;
+        list.push({ id: code, name: full?.fullName || b.name || '', department: full?.department || b.department || '', position: full?.position || 'Trainee', phone: full?.phone || '', photoUrl: full?.photoUrl || b.photoUrl || '', month: m, day: d, type: 'متدرب' });
+      });
+
+      ALL_BDAYS = list.sort((a,b) => a.month - b.month || a.day - b.day);
+      const depts = [...new Set(ALL_BDAYS.map(x => x.department).filter(Boolean))].sort();
+      document.getElementById('bdDept').innerHTML = `<option value="">كل الأقسام</option>` + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      render();
+    }
+
+    function render() {
+      const now = new Date(), tm = now.getMonth() + 1, td = now.getDate();
+      const range = document.getElementById('bdRange').value;
+      const mVal = Number(document.getElementById('bdMonth').value || 0);
+      const dVal = Number(document.getElementById('bdDay').value || 0);
+      const dep = document.getElementById('bdDept').value;
+      const q = document.getElementById('bdSearch').value.trim().toLowerCase();
+
+      const next7 = new Set();
+      for (let i = 0; i <= 7; i++) { const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); next7.add(`${dt.getMonth()+1}-${dt.getDate()}`); }
+
+      FILTERED = ALL_BDAYS.filter(b => {
+        if (range === 'today' && !(b.month === tm && b.day === td)) return false;
+        if (range === 'week' && !next7.has(`${b.month}-${b.day}`)) return false;
+        if (range === 'month' && b.month !== tm) return false;
+        if (range === 'custom') {
+          if (mVal && b.month !== mVal) return false;
+          if (dVal && b.day !== dVal) return false;
+        }
+        if (dep && b.department !== dep) return false;
+        if (q && !b.name.toLowerCase().includes(q) && !b.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('bdCountLine').textContent = `🎂 عدد أعياد الميلاد المطابقة: ${FILTERED.length}`;
+      document.getElementById('bdCardsView').style.display = MODE === 'cards' ? 'grid' : 'none';
+      document.getElementById('bdTableView').style.display = MODE === 'table' ? 'block' : 'none';
+
+      if (MODE === 'cards') {
+        document.getElementById('bdCardsView').innerHTML = FILTERED.length
+          ? FILTERED.map(b => `<div class="bday-card">
+              <div class="bday-avatar">${b.photoUrl ? `<img src="${esc(b.photoUrl)}" alt="${esc(b.name)}" onerror="this.style.display='none';this.parentElement.textContent='${initials(b.name)}';" />` : initials(b.name)}</div>
+              <strong style="font-size:1.02rem; color:var(--ld-primary);">${esc(b.name)}</strong>
+              <span class="bday-badge">🎂 ${b.day} ${MONTHS[b.month-1]}</span>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--ld-text);">🏢 ${esc(b.department || '-')}</div>
+              <div style="font-size:0.76rem; color:var(--ld-muted);">${esc(b.position || '')} • #${esc(b.id)} (${b.type})</div>
+            </div>`).join('')
+          : `<div class="card" style="grid-column:1/-1; text-align:center; padding:34px; color:var(--ld-muted);">🎉 لا توجد أعياد ميلاد مطابقة للفترة المختارة.</div>`;
+      } else {
+        document.getElementById('bdTableBody').innerHTML = FILTERED.length
+          ? FILTERED.map((b, i) => `<tr><td>${i+1}</td><td class="mono">${esc(b.id)}</td><td><strong>${esc(b.name)}</strong></td><td>${b.type}</td><td>${esc(b.department)}</td><td>${esc(b.position)}</td><td><strong>${b.day} ${MONTHS[b.month-1]}</strong></td><td class="mono">${esc(b.phone || '-')}</td></tr>`).join('')
+          : `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--ld-muted);">لا توجد نتائج.</td></tr>`;
+      }
+    }
+
+    document.querySelectorAll('#viewModeSwitch button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#viewModeSwitch button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); MODE = btn.dataset.mode; render();
+    }));
+    ['bdRange','bdMonth','bdDay','bdDept'].forEach(id => document.getElementById(id).addEventListener('change', render));
+    document.getElementById('bdSearch').addEventListener('input', render);
+
+    document.getElementById('btnExportBd').addEventListener('click', () => {
+      if (!FILTERED.length || typeof XLSX === 'undefined') return alert('لا توجد بيانات للتصدير.');
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Code','Name','Type','Department','Position','Day','Month','Phone'], ...FILTERED.map(b=>[b.id,b.name,b.type,b.department,b.position,b.day,b.month,b.phone])]), 'Birthdays');
+      XLSX.writeFile(wb, `Birthdays_${new Date().toISOString().slice(0,10)}.xlsx`);
+    });
+
+    document.getElementById('btnCopyWaBd').addEventListener('click', () => {
+      if (!FILTERED.length) return alert('لا توجد أعياد ميلاد للنسخ.');
+      const msg = `🎂 *Happy Birthday from Long Beach Resort L&D!* 🎉\n\n` +
+        FILTERED.map(b => `🎈 *${b.name}* — ${b.department} (${b.day}/${b.month})`).join('\n') +
+        `\n\nWishing you a wonderful year ahead! 🌟`;
+      navigator.clipboard?.writeText(msg).then(() => alert('✅ تم نسخ رسالة التهنئة لواتساب!')).catch(() => window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank'));
+    });
+
+    initSelectors();
+    if (window.LD_USER) loadUnifiedBirthdays();
+    window.addEventListener('ld:user-ready', loadUnifiedBirthdays);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 LobsterInk</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#0B3B82">
+
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="database.js"></script>
+    <script type="module" src="trainee-db.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', 'Cairo', 'Arial', sans-serif; }
+
+        :root {
+            --primary: #0B3B82;
+            --primary-light: #1a5bb5;
+            --primary-gradient: linear-gradient(135deg, #0B3B82, #1a5bb5);
+            --gold: #F59E0B;
+            --gold-gradient: linear-gradient(135deg, #F59E0B, #D97706);
+            --silver: #94A3B8;
+            --silver-gradient: linear-gradient(135deg, #94A3B8, #64748B);
+            --bronze: #D97706;
+            --bronze-gradient: linear-gradient(135deg, #D97706, #B45309);
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --dark: #1E293B;
+            --gray: #64748B;
+            --light-gray: #E2E8F0;
+            --white: #FFFFFF;
+            --shadow: 0 10px 40px rgba(11, 59, 130, 0.15);
+            --shadow-hover: 0 15px 50px rgba(11, 59, 130, 0.25);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+            --hdr-navy: #1e3a5f;
+            --hdr-green: #2b7a4b;
+            --hdr-blue: #4299e1;
+            --hdr-red: #e53e3e;
+        }
+
+        body {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EEF5 100%);
+            min-height: 100vh;
+            padding: 0;
+            transition: background 0.3s ease;
+        }
+
+        .app-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .app-navbar .logo h2 { color: var(--hdr-navy); font-size: 1.3rem; margin: 0; font-weight: 800; }
+        .app-navbar .logo span { color: var(--hdr-green); }
+        .app-navbar .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+        .app-navbar .nav-links a,
+        .app-navbar .nav-links button {
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .app-navbar .nav-links a:hover,
+        .app-navbar .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
+        .app-navbar .nav-links .home { background: var(--hdr-green); color: white; }
+        .app-navbar .nav-links .refresh { background: var(--hdr-blue); color: white; }
+        .app-navbar .nav-links .logout { background: var(--hdr-red); color: white; }
+
+        .role-badge {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.3rem 0.8rem; border-radius: 1rem;
+            font-size: 0.75rem; font-weight: bold;
+            border: 1px solid transparent;
+        }
+        .role-badge.viewer { background: #e6fffa; color: #234e52; border-color: #b2f5ea; }
+        .role-badge.admin  { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+        .loading-overlay {
+            position: fixed; inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 10000; flex-direction: column;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-overlay .loader {
+            width: 60px; height: 60px;
+            border: 6px solid #e2e8f0;
+            border-top: 6px solid var(--hdr-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-overlay .loading-text { font-size: 1.1rem; color: var(--hdr-navy); font-weight: 500; }
+
+        .app-footer {
+            text-align: center; padding: 2rem; color: #718096;
+            margin-top: 2rem; background: white; border-top: 1px solid #e2e8f0;
+        }
+
+        .container { max-width: 1600px; margin: 20px auto; display: flex; flex-direction: column; gap: 20px; padding: 0 20px; }
+
+        .nav-tabs {
+            display: flex; gap: 4px; background: #F1F5F9;
+            padding: 4px; border-radius: 2rem;
+            border: 1px solid #E2E8F0; margin: 0 4px;
+        }
+        .nav-tabs .tab-btn {
+            flex: 0 1 auto; min-width: auto;
+            background: transparent; border: none;
+            border-radius: 2rem; padding: 6px 14px;
+            font-weight: 700; font-size: 0.8rem;
+            color: #64748B; cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; font-family: inherit; white-space: nowrap;
+        }
+        .nav-tabs .tab-btn:hover { background: white; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        .nav-tabs .tab-btn.active { background: var(--primary-gradient); color: white; box-shadow: 0 2px 8px rgba(11, 59, 130, 0.25); }
+        .nav-tabs .tab-btn .badge-count { background: rgba(255,255,255,0.3); padding: 1px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 900; }
+        .nav-tabs .tab-btn:not(.active) .badge-count { background: white; color: #64748B; }
+
+        .tab-content { display: none; animation: fadeInTab 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeInTab { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section {
+            background: var(--white); border-radius: var(--radius); padding: 25px;
+            box-shadow: var(--shadow); border: 1px solid rgba(11, 59, 130, 0.06);
+            animation: fadeInUp 0.4s ease;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #F1F5F9;
+            flex-wrap: wrap; gap: 8px;
+        }
+        .section-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--dark); display: flex; align-items: center; gap: 10px; }
+        .count-badge { background: #F1F5F9; color: var(--gray); padding: 4px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+
+        .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .upload-box {
+            background: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: var(--radius);
+            padding: 25px; text-align: center; transition: var(--transition); cursor: pointer;
+        }
+        .upload-box:hover { border-color: var(--primary); background: #F0F7FF; transform: translateY(-2px); }
+        .upload-box.dragover { border-color: var(--primary); background: #E0F2FE; transform: scale(1.02); }
+        .upload-box.has-file { border-color: var(--success); background: #F0FDF4; border-style: solid; }
+        .upload-box .upload-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .upload-box.has-file .upload-icon { color: var(--success); }
+        .upload-box h3 { font-size: 1rem; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+        .upload-box p { font-size: 0.75rem; color: var(--gray); margin-bottom: 10px; }
+        .upload-box .file-name { font-size: 0.8rem; color: var(--success); font-weight: 700; margin-top: 8px; word-break: break-all; }
+        .upload-box input[type="file"] { display: none; }
+
+        .alerts-container { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .alert-card {
+            background: #FEF3C7; border-left: 4px solid var(--warning);
+            border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; color: #92400E;
+            animation: fadeInUp 0.3s ease;
+        }
+        .alert-card.danger { background: #FEE2E2; border-color: var(--danger); color: #991B1B; }
+        .alert-card.success { background: #D1FAE5; border-color: var(--success); color: #065F46; }
+        .alert-card.info { background: #DBEAFE; border-color: #3B82F6; color: #1E40AF; }
+        .alert-card .alert-title { font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .alert-card .alert-list { max-height: 200px; overflow-y: auto; font-size: 0.8rem; line-height: 1.6; }
+        .alert-card .alert-list span { display: inline-block; background: rgba(255,255,255,0.6); padding: 2px 8px; border-radius: 6px; margin: 2px; font-weight: 600; }
+        .alert-card .alert-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .alert-card .alert-actions button { padding: 6px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.75rem; transition: var(--transition); background: var(--primary); color: white; }
+        .alert-card .alert-actions button:hover { background: var(--primary-light); }
+
+        .filter-bar {
+            display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+            padding: 15px 20px; background: linear-gradient(135deg, #F1F5F9, #F8FAFC);
+            border-radius: 12px; align-items: center; border: 1px solid #E2E8F0;
+        }
+        .filter-group { display: flex; align-items: center; gap: 8px; }
+        .filter-group label { font-weight: 700; font-size: 0.8rem; color: var(--gray); white-space: nowrap; }
+        .filter-bar select, .filter-bar input[type="text"] {
+            padding: 7px 14px; border: 2px solid #E2E8F0; border-radius: 10px;
+            font-size: 0.8rem; background: white; outline: none;
+            transition: var(--transition); font-family: 'Tajawal', sans-serif; color: var(--dark);
+        }
+        .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11, 59, 130, 0.1); }
+        .filter-bar input[type="text"] { width: 150px; }
+        .filter-checkbox {
+            display: flex; align-items: center; gap: 6px; font-size: 0.8rem;
+            font-weight: 700; color: var(--gray); cursor: pointer; user-select: none;
+            padding: 6px 12px; background: white; border-radius: 10px;
+            border: 2px solid #E2E8F0; transition: var(--transition);
+        }
+        .filter-checkbox:hover { border-color: var(--primary); }
+        .filter-checkbox input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+        .filter-checkbox.active { border-color: var(--primary); background: #EFF6FF; }
+
+        .filter-bar .level-filter {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border: 2px solid var(--gold); border-radius: 12px;
+            padding: 4px 6px; display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+        }
+        .filter-bar .level-filter label { color: #92400E; font-weight: 800; font-size: 0.8rem; padding-right: 6px; }
+        .filter-bar .level-filter select { background: white; border: 2px solid #F59E0B; font-weight: 800; color: #92400E; padding: 6px 12px; }
+
+        #leaderboardContainer {
+            width: 100%; min-height: 400px; background: #F8FAFC;
+            border-radius: var(--radius); border: 2px dashed #CBD5E1;
+            position: relative; overflow: hidden; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .empty-state { text-align: center; color: var(--gray); padding: 40px; }
+        .empty-state i { font-size: 4rem; color: #CBD5E1; margin-bottom: 15px; }
+        .empty-state h3 { font-size: 1.1rem; color: var(--dark); margin-bottom: 6px; }
+
+        .leaderboard-card {
+            width: 100%; min-height: 400px; background: #F8FAFC;
+            padding: 30px 35px; border-radius: var(--radius); display: flex;
+            flex-direction: column; position: relative; overflow: hidden;
+            border: 1px solid #E2E8F0; font-family: 'Tajawal', 'Arial', sans-serif;
+            direction: ltr;
+        }
+
+        .leaderboard-header {
+            text-align: center; padding-bottom: 15px;
+            border-bottom: 3px solid #F59E0B; position: relative; z-index: 1; margin-bottom: 15px;
+        }
+        .leaderboard-header .trophy-icon { font-size: 2.2rem; margin-bottom: 3px; color: #F59E0B; }
+        .leaderboard-header h1 { color: #1E293B; font-size: 1.2rem; font-weight: 900; letter-spacing: 0.5px; line-height: 1.8; }
+        .leaderboard-body { flex: 1; padding: 8px 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; position: relative; z-index: 1; }
+        .leaderboard-item {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 14px 10px 12px; border-radius: 14px; background: #FFFFFF;
+            border: 1px solid #f59e0b; transition: var(--transition);
+            text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .leaderboard-item:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); }
+        .leaderboard-item .rank {
+            width: 34px; height: 34px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-weight: 900;
+            font-size: 0.9rem; color: white; margin-bottom: 8px; background: #f59e0b;
+        }
+        .leaderboard-item .rank.gold { background: var(--gold-gradient); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); }
+        .leaderboard-item .rank.silver { background: var(--silver-gradient); }
+        .leaderboard-item .rank.bronze { background: var(--bronze-gradient); }
+        .leaderboard-item .avatar {
+            width: 180px; height: 180px; border-radius: 50%; overflow: hidden;
+            border: 4px solid #E2E8F0; background: #F1F5F9; display: flex;
+            align-items: center; justify-content: center; font-size: 2rem;
+            color: #64748B; margin-bottom: 8px; position: relative; transition: var(--transition);
+            direction: ltr;
+        }
+        .leaderboard-item .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
+        .leaderboard-item .avatar.gold-ring { border-color: #F59E0B; box-shadow: 0 0 30px rgba(245, 158, 11, 0.25); }
+        .leaderboard-item .avatar.silver-ring { border-color: #94A3B8; }
+        .leaderboard-item .avatar.bronze-ring { border-color: #D97706; }
+        .leaderboard-item .avatar .fallback { font-weight: 700; font-size: 1.8rem; color: white; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .leaderboard-item .info { color: #1E293B; width: 100%; }
+        .leaderboard-item .info .name { font-weight: 800; font-size: 0.9rem; color: #0B3B82; display: flex; align-items: center; justify-content: center; gap: 4px; word-break: break-word; }
+        .leaderboard-item .info .name .verified { font-size: 0.6rem; color: #F59E0B; }
+        .leaderboard-item .info .department {
+            font-size: 0.65rem; color: #64748B; margin-top: 8px;
+            background: #F1F5F9; padding: 4px 12px; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; white-space: nowrap; max-width: 95%;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .leaderboard-item .no-code-warning {
+            font-size: 0.55rem; color: #92400E; background: #FEF3C7;
+            padding: 2px 8px; border-radius: 8px; margin-top: 4px;
+            font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #E2E8F0; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.85rem; }
+        .data-table thead { background: #F1F5F9; position: sticky; top: 0; z-index: 10; }
+        .data-table th { padding: 12px 10px; text-align: center; font-weight: 800; color: var(--dark); font-size: 0.75rem; white-space: nowrap; border-bottom: 2px solid #E2E8F0; }
+        .data-table td { padding: 10px; text-align: center; border-bottom: 1px solid #F1F5F9; color: var(--dark); }
+        .data-table tbody tr:hover { background: #F8FAFC; }
+        .data-table tbody tr.no-code-row { background: #FEF9F3; }
+        .data-table tbody tr.no-code-row:hover { background: #FEF3C7; }
+        .data-table .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: white; font-weight: 800; font-size: 0.75rem; }
+        .data-table .rank-badge.gold { background: var(--gold-gradient); }
+        .data-table .rank-badge.silver { background: var(--silver-gradient); }
+        .data-table .rank-badge.bronze { background: var(--bronze-gradient); }
+        .data-table .id-cell { font-family: monospace; font-weight: 700; color: var(--primary); }
+        .data-table .name-cell { text-align: left; font-weight: 700; }
+        .data-table .group-cell { font-size: 0.75rem; background: #F1F5F9; padding: 3px 10px; border-radius: 10px; display: inline-block; }
+        .data-table .level-badge { font-size: 0.7rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; display: inline-block; white-space: nowrap; }
+        .data-table .index-cell { font-weight: 800; padding: 4px 10px; border-radius: 6px; display: inline-block; min-width: 60px; }
+        .data-table .no-data { color: var(--danger); font-size: 0.7rem; font-weight: 700; }
+
+        .btn { border: none; border-radius: 12px; padding: 12px 24px; cursor: pointer; font-weight: 700; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; justify-content: center; font-family: 'Tajawal', sans-serif; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(11, 59, 130, 0.15); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .btn-primary { background: var(--primary-gradient); color: white; }
+        .btn-success { background: linear-gradient(135deg, #10B981, #059669); color: white; }
+        .btn-secondary { background: #F1F5F9; color: var(--dark); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        .download-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; padding-top: 15px; border-top: 2px solid #F1F5F9; }
+        .download-actions .btn { flex: 1; min-width: 140px; }
+
+        .cache-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #E2E8F0; align-items: center; }
+        .cache-actions .btn { min-width: 140px; }
+        .cache-info-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+        .cache-info-badge.active { background: #D1FAE5; color: #065F46; border-color: #10B981; }
+        .cache-info-badge.expired { background: #FEE2E2; color: #991B1B; border-color: #EF4444; }
+
+        .btn-nav { padding: 8px 16px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; text-decoration: none; }
+        .btn-nav:hover { transform: translateY(-2px); }
+        .btn-cache-save { background: linear-gradient(135deg, #6366F1, #4F46E5); color: white; }
+        .btn-cache-clear { background: linear-gradient(135deg, #F97316, #EA580C); color: white; }
+
+        .toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 12px 24px; border-radius: 14px; font-weight: 700; z-index: 10001; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-width: calc(100vw - 30px); text-align: center; animation: toastIn .3s ease; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--gold); }
+        .toast.info { background: #3B82F6; }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+        .loading-inline { position: fixed; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10000; }
+        .loading-inline.active { display: flex; }
+        .loading-box { background: var(--white); padding: 25px 40px; border-radius: var(--radius); box-shadow: var(--shadow-hover); text-align: center; color: var(--primary); font-weight: 700; }
+        .loading-box .spinner { width: 40px; height: 40px; margin: 0 auto 12px; border: 4px solid var(--light-gray); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10001; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--white); border-radius: var(--radius); max-width: 1200px; width: 100%; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+        .modal-header { padding: 18px 25px; background: var(--primary-gradient); color: white; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 1.1rem; font-weight: 800; }
+        .modal-header .close-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; transition: var(--transition); }
+        .modal-header .close-btn:hover { background: rgba(255,255,255,0.3); transform: rotate(90deg); }
+        .modal-body { padding: 20px; overflow-y: auto; }
+
+        @media (max-width: 1200px) {
+            .leaderboard-body { grid-template-columns: repeat(5, 1fr); }
+            .leaderboard-item .avatar { width: 130px; height: 130px; }
+            .nav-tabs .tab-btn span[data-i18n] { display: none; }
+            .nav-tabs .tab-btn { padding: 8px 12px; }
+            .nav-tabs .tab-btn i { font-size: 1rem; }
+        }
+        @media (max-width: 992px) {
+            .leaderboard-body { grid-template-columns: repeat(4, 1fr); }
+            .leaderboard-item .avatar { width: 100px; height: 100px; }
+            .upload-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0 12px; }
+            .app-navbar { padding: 12px 16px; flex-direction: column; align-items: stretch; }
+            .app-navbar .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .nav-tabs { order: 10; width: 100%; justify-content: center; margin-top: 8px; margin: 8px 0 0 0; }
+            .section { padding: 18px; }
+            .leaderboard-body { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .leaderboard-item .avatar { width: 75px; height: 75px; }
+            .leaderboard-item .info .name { font-size: 0.75rem; }
+            .leaderboard-card { padding: 18px; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-bar input[type="text"], .filter-bar select { width: 100%; }
+        }
+        @media (max-width: 480px) {
+            .leaderboard-body { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .leaderboard-item { padding: 10px 6px 8px; }
+            .leaderboard-item .avatar { width: 60px; height: 60px; }
+            .leaderboard-item .rank { width: 28px; height: 28px; font-size: 0.7rem; }
+            .leaderboard-item .info .name { font-size: 0.7rem; }
+            .leaderboard-item .info .department { font-size: 0.55rem; }
+        }
+        @media print { .app-navbar, .app-footer, .no-print { display: none !important; } }
+    </style>
+
+  <!-- Unified L&D Theme, Permissions Guard & Layout -->
+  <link rel="stylesheet" href="theme-unified.css">
+  <script type="module" src="layout-unified.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0B2A6B" />
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+    <div class="loading-text">⏳ Verifying permissions...</div>
+</div>
+
+<div class="loading-inline" id="loadingInline">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div id="loadingText">Loading...</div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">Preview</h3>
+            <button class="close-btn" id="modalCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<div class="app-navbar no-print">
+    <div class="logo">
+        <h2>🎓 <span>L&D</span> Management System</h2>
+    </div>
+
+    <div class="nav-links">
+        <span class="role-badge viewer" id="roleBadge">👤 User</span>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="upload" onclick="switchTab('upload')">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>Upload Files</span>
+            </button>
+            <button class="tab-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">
+                <i class="fas fa-crown"></i>
+                <span>Leaderboard</span>
+                <span class="badge-count" id="leaderboardTabCount">0</span>
+            </button>
+            <button class="tab-btn" data-tab="allEmployees" onclick="switchTab('allEmployees')">
+                <i class="fas fa-users"></i>
+                <span>All Records</span>
+                <span class="badge-count" id="allTabCount">0</span>
+            </button>
+        </div>
+
+        <button id="refreshDataBtn" class="refresh">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <a href="index.html" class="home">🏠 Home</a>
+        <button id="logoutBtn" class="logout">🚪 Logout</button>
+    </div>
+</div>
+
+<div id="app">
+    <div class="container">
+
+        <!-- TAB 1: UPLOAD -->
+        <div id="tab-upload" class="tab-content active">
+            <div class="section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-cloud-upload-alt" style="color:var(--primary);"></i>
+                        <span>Upload LobsterInk Files</span>
+                    </h2>
+                    <span class="count-badge" id="uploadStatus">Waiting for files</span>
+                </div>
+
+                <div class="upload-grid">
+                    <div class="upload-box" id="activityUploadBox">
+                        <div class="upload-icon"><i class="fas fa-file-excel"></i></div>
+                        <h3>Learner Activity Report</h3>
+                        <p>Drag file here or click to select</p>
+                        <div class="file-name" id="activityFileName"></div>
+                        <input type="file" id="activityFileInput" accept=".xlsx,.xls">
+                    </div>
+
+                    <div class="upload-box" id="performanceUploadBox">
+                        <div class="upload-icon"><i class="fas fa-file-excel"></i></div>
+                        <h3>Assessment Performance Report</h3>
+                        <p>Drag file here or click to select</p>
+                        <div class="file-name" id="performanceFileName"></div>
+                        <input type="file" id="performanceFileInput" accept=".xlsx,.xls">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="analyzeBtn" disabled>
+                        <i class="fas fa-calculator"></i>
+                        <span>Analyze Files</span>
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-eraser"></i>
+                        <span>Reset All</span>
+                    </button>
+                </div>
+
+                <div class="cache-actions">
+                    <span class="cache-info-badge" id="cacheInfoBadge">
+                        <i class="fas fa-database"></i>
+                        <span id="cacheInfoText">No cache</span>
+                    </span>
+                    <button class="btn btn-nav btn-cache-save" id="saveCacheBtn" style="padding:8px 16px;font-size:0.8rem;">
+                        <i class="fas fa-save"></i> Save Cache
+                    </button>
+                    <button class="btn btn-nav btn-cache-clear" id="clearCacheBtn" style="padding:8px 16px;font-size:0.8rem;">
+                        <i class="fas fa-trash-can"></i> Clear Cache
+                    </button>
+                </div>
+
+                <div class="alerts-container" id="alertsContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: LEADERBOARD -->
+        <div id="tab-leaderboard" class="tab-content">
+            <div class="section" id="leaderboardSection">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-crown" style="color:var(--gold);"></i>
+                        <span>Top 10 Leaderboard</span>
+                    </h2>
+                    <span class="count-badge" id="previewCount">0</span>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-group level-filter">
+                        <label><i class="fas fa-user-tie"></i> Level:</label>
+                        <select id="levelFilter">
+                            <option value="all">All</option>
+                            <option value="employees">Employees</option>
+                            <option value="learners">Trainees</option>
+                            <option value="managers">Managers & Assistants</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar-alt"></i> Period:</label>
+                        <select id="periodFilter">
+                            <option value="month">Monthly</option>
+                            <option value="week">Weekly</option>
+                            <option value="quarter">Quarterly</option>
+                            <option value="half">Half-Yearly</option>
+                            <option value="year">Yearly</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar"></i> Month:</label>
+                        <select id="monthFilter"></select>
+                    </div>
+                    <div class="filter-group" id="weekFilterGroup" style="display:none;">
+                        <label><i class="fas fa-calendar-week"></i> Week:</label>
+                        <select id="weekFilter">
+                            <option value="1">Week 1</option>
+                            <option value="2">Week 2</option>
+                            <option value="3">Week 3</option>
+                            <option value="4">Week 4</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" id="quarterFilterGroup" style="display:none;">
+                        <label><i class="fas fa-calendar-quarter"></i> Quarter:</label>
+                        <select id="quarterFilter">
+                            <option value="1">Q1 (Jan - Mar)</option>
+                            <option value="2">Q2 (Apr - Jun)</option>
+                            <option value="3">Q3 (Jul - Sep)</option>
+                            <option value="4">Q4 (Oct - Dec)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="leaderboardContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-trophy"></i>
+                        <h3>No Data</h3>
+                        <p>Upload files and click "Analyze Files"</p>
+                    </div>
+                </div>
+
+                <div class="download-actions">
+                    <button class="btn btn-success" id="downloadPngBtn" disabled>
+                        <i class="fas fa-image"></i>
+                        <span>Download PNG </span>
+                    </button>
+                    <button class="btn btn-primary" id="downloadPdfBtn" disabled>
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Download PDF</span>
+                    </button>
+                    <button class="btn" id="downloadExcelBtn" disabled
+                        style="background: linear-gradient(135deg,#16A34A,#15803D);color:#fff;">
+                        <i class="fas fa-file-excel"></i>
+                        <span>Export Excel </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ALL RECORDS -->
+        <div id="tab-allEmployees" class="tab-content">
+            <div class="section" id="allEmployeesSection">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-users" style="color:var(--primary);"></i>
+                        <span>All Records</span>
+                    </h2>
+                    <span class="count-badge" id="allCountBadge">0</span>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-group level-filter">
+                        <label><i class="fas fa-user-tie"></i> Level:</label>
+                        <select id="levelFilterTable">
+                            <option value="all">All</option>
+                            <option value="employees">Employees</option>
+                            <option value="learners">Learners</option>
+                            <option value="managers">Managers & Assistants</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label><i class="fas fa-search"></i> Search:</label>
+                        <input type="text" id="searchFilter" placeholder="Name or code...">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-building"></i> Department:</label>
+                        <select id="groupFilter">
+                            <option value="">All</option>
+                        </select>
+                    </div>
+                    <label class="filter-checkbox" id="completedFilterLabel">
+                        <input type="checkbox" id="completedFilter">
+                        <span>Completed Courses</span>
+                    </label>
+                    <label class="filter-checkbox" id="passRateFilterLabel">
+                        <input type="checkbox" id="passRateFilter">
+                        <span>Pass Rate > 50%</span>
+                    </label>
+                    <label class="filter-checkbox" id="noCodeFilterLabel">
+                        <input type="checkbox" id="noCodeFilter">
+                        <span>No Valid Code</span>
+                    </label>
+
+                    <div class="filter-group">
+                        <label>Courses:</label>
+                        <select id="coursesFilter">
+                            <option value="">All</option>
+                            <option value="0">0</option>
+                            <option value="1-5">1 - 5</option>
+                            <option value="6-10">6 - 10</option>
+                            <option value="11-20">11 - 20</option>
+                            <option value="21-50">21 - 50</option>
+                            <option value="50+">Above 50</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Index %:</label>
+                        <select id="indexFilter">
+                            <option value="">All</option>
+                            <option value="0">0%</option>
+                            <option value="1-20">1% - 20%</option>
+                            <option value="21-50">21% - 50%</option>
+                            <option value="51-75">51% - 75%</option>
+                            <option value="76-100">76% - 100%</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Lessons:</label>
+                        <select id="lessonsFilter">
+                            <option value="">All</option>
+                            <option value="0">0</option>
+                            <option value="1-10">1 - 10</option>
+                            <option value="11-30">11 - 30</option>
+                            <option value="31-60">31 - 60</option>
+                            <option value="61-100">61 - 100</option>
+                            <option value="100+">Above 100</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Assessments:</label>
+                        <select id="testsFilter">
+                            <option value="">All</option>
+                            <option value="0">0</option>
+                            <option value="1-5">1 - 5</option>
+                            <option value="6-10">6 - 10</option>
+                            <option value="11-20">11 - 20</option>
+                            <option value="20+">Above 20</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="statusFilter">
+                            <option value="">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary" id="resetFiltersBtn" style="padding:6px 14px;font-size:0.8rem;">
+                        <i class="fas fa-times"></i>
+                        <span>Reset Filters</span>
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Level</th>
+                                <th>Courses Started</th>
+                                <th>Courses Completed</th>
+                                <th>Lessons</th>
+                                <th>Assessments</th>
+                                <th>Passed</th>
+                                <th>Pass Rate</th>
+                                <th>Avg Score</th>
+                                <th>Index %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="app-footer no-print">
+    <p style="margin:0;">© 2026 Learning & Development Management System</p>
+</div>
+
+<!-- ============ AUTH GUARD ============ -->
+<script type="module">
+import { auth } from './database.js';
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+const firestoreDb = getFirestore(getApp());
+
+async function checkAdminRole(user) {
+    try {
+        const userDocRef = doc(firestoreDb, 'users', user.uid);
+        const userSnap = await getDoc(userDocRef);
+        if (userSnap.exists()) {
+            const data = userSnap.data();
+            const role = (data.role || data.userType || data.type || '').toLowerCase();
+            if (role === 'admin' || role === 'administrator' || data.isAdmin === true) return true;
+        }
+        const storedRole = (localStorage.getItem('userRole') || localStorage.getItem('role') || '').toLowerCase();
+        if (storedRole === 'admin' || storedRole === 'administrator') return true;
+        if (user.getIdTokenResult) {
+            const tokenResult = await user.getIdTokenResult();
+            if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') return true;
+        }
+        return false;
+    } catch (e) {
+        console.warn('Could not determine admin role:', e);
+        return false;
+    }
+}
+
+function applyRoleBadge(isAdmin) {
+    const badge = document.getElementById('roleBadge');
+    if (!badge) return;
+    if (isAdmin) {
+        badge.className = 'role-badge admin';
+        badge.textContent = '👑 Admin';
+    } else {
+        badge.className = 'role-badge viewer';
+        badge.textContent = '👤 User';
+    }
+}
+
+function showLoading(show, text) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (!overlay) return;
+    if (show) {
+        if (text) overlay.querySelector('.loading-text').textContent = text;
+        overlay.classList.add('show');
+    } else {
+        overlay.classList.remove('show');
+    }
+}
+
+window.logout = async () => {
+    try {
+        showLoading(true, '⏳ Signing out...');
+        await signOut(auth);
+        window.location.href = 'login.html';
+    } catch (e) {
+        console.error('Logout failed:', e);
+        window.location.href = 'login.html';
+    }
+};
+
+window.refreshPage = () => { window.location.reload(); };
+
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        showLoading(true, '⏳ Verifying permissions...');
+        const isAdmin = await checkAdminRole(user);
+        window.__isAdmin = isAdmin;
+        window.__currentUser = user;
+        applyRoleBadge(isAdmin);
+        showLoading(false);
+        console.log(isAdmin ? '👑 Admin logged in' : '👤 User logged in');
+        window.dispatchEvent(new CustomEvent('authReady', { detail: { isAdmin, user } }));
+    } else {
+        window.location.href = 'login.html';
+    }
+});
+</script>
+<!-- ============ MAIN PAGE SCRIPT ============ -->
+<script type="module">
+import { auth, DB } from './database.js';
+import { cacheSet, cacheGet, cacheRemove } from './cache.js';
+import { TraineeDB } from './trainee-db.js';
+
+// ============================================================
+// CONSTANTS & CONFIG
+// ============================================================
+const MONTH_NAMES = [
+    '', 'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+];
+const WEEK_NAMES = ['1', '2', '3', '4'];
+const RANK_EMOJIS = ['🥇', '🥈', '🥉'];
+const currentYear = new Date().getFullYear();
+
+const CLOUDINARY_CONFIG = {
+    cloudName: 'so9u5deh',
+    baseUrl: 'https://res.cloudinary.com/so9u5deh/image/upload',
+    format: 'webp',
+};
+
+const CACHE_KEY = 'lobster_top10_cache_v2';
+const CACHE_DURATION_MS = 24 * 60 * 60 * 1000;
+
+const EMPLOYEES_COLLECTION = 'employees';
+const TRAINEES_COLLECTION  = 'trainees';
+
+// ============================================================
+// DOM REFERENCES
+// ============================================================
+const loadingInline = document.getElementById('loadingInline');
+const loadingText = document.getElementById('loadingText');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+const uploadStatus = document.getElementById('uploadStatus');
+const activityUploadBox = document.getElementById('activityUploadBox');
+const activityFileInput = document.getElementById('activityFileInput');
+const activityFileName = document.getElementById('activityFileName');
+const performanceUploadBox = document.getElementById('performanceUploadBox');
+const performanceFileInput = document.getElementById('performanceFileInput');
+const performanceFileName = document.getElementById('performanceFileName');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const resetBtn = document.getElementById('resetBtn');
+const alertsContainer = document.getElementById('alertsContainer');
+
+const cacheInfoBadge = document.getElementById('cacheInfoBadge');
+const cacheInfoText = document.getElementById('cacheInfoText');
+const saveCacheBtn = document.getElementById('saveCacheBtn');
+const clearCacheBtn = document.getElementById('clearCacheBtn');
+
+const previewCount = document.getElementById('previewCount');
+const levelFilter = document.getElementById('levelFilter');
+const periodFilter = document.getElementById('periodFilter');
+const monthFilter = document.getElementById('monthFilter');
+const weekFilterGroup = document.getElementById('weekFilterGroup');
+const weekFilter = document.getElementById('weekFilter');
+const quarterFilterGroup = document.getElementById('quarterFilterGroup');
+const quarterFilter = document.getElementById('quarterFilter');
+const leaderboardContainer = document.getElementById('leaderboardContainer');
+const downloadPngBtn = document.getElementById('downloadPngBtn');
+const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+const downloadExcelBtn = document.getElementById('downloadExcelBtn');
+
+const allCountBadge = document.getElementById('allCountBadge');
+const leaderboardTabCount = document.getElementById('leaderboardTabCount');
+const allTabCount = document.getElementById('allTabCount');
+const levelFilterTable = document.getElementById('levelFilterTable');
+const searchFilter = document.getElementById('searchFilter');
+const groupFilter = document.getElementById('groupFilter');
+const completedFilter = document.getElementById('completedFilter');
+const passRateFilter = document.getElementById('passRateFilter');
+const noCodeFilter = document.getElementById('noCodeFilter');
+const coursesFilter = document.getElementById('coursesFilter');
+const indexFilter = document.getElementById('indexFilter');
+const lessonsFilter = document.getElementById('lessonsFilter');
+const testsFilter = document.getElementById('testsFilter');
+const statusFilter = document.getElementById('statusFilter');
+const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+const allTableBody = document.getElementById('allTableBody');
+
+// ============================================================
+// STATE
+// ============================================================
+let currentTab = 'upload';
+let isAnalyzing = false;
+let allEmployees = [];
+const employeesMap = new Map();
+let allTrainees = [];
+const traineesMap = new Map();
+let activityData = null;
+let performanceData = null;
+let mergedData = [];
+let rankedData = [];
+let filteredRankedData = [];
+let top10Data = [];
+let invalidIds = [];
+let missingInFirebase = [];
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function setLoading(show, text = 'Loading...') {
+    if (!loadingInline) return;
+    if (loadingText) loadingText.textContent = text;
+    loadingInline.classList.toggle('active', !!show);
+}
+
+function showToast(message, type = 'info') {
+    document.querySelectorAll('.toast').forEach(el => el.remove());
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+}
+
+window.switchTab = function(tabName) {
+    currentTab = tabName;
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-content').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabName}`);
+    });
+};
+
+function updateTabCounts() {
+    if (leaderboardTabCount) leaderboardTabCount.textContent = top10Data.length;
+    if (allTabCount) allTabCount.textContent = rankedData.length;
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function escapeAttr(str) {
+    return escapeHtml(str).replace(/`/g, '&#096;');
+}
+
+function extractCode(val) {
+    if (val === null || val === undefined) return '';
+    return String(val).trim();
+}
+
+function isValidEmployeeCode(code) {
+    if (!code) return false;
+    return /^[A-Za-z0-9_-]{2,}$/.test(String(code).trim());
+}
+
+function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function getAvatarColor(name) {
+    const colors = ['#0B3B82', '#059669', '#D97706', '#7C3AED', '#DB2777', '#0284C7'];
+    let hash = 0;
+    const s = String(name || '');
+    for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
+    return colors[Math.abs(hash) % colors.length];
+}
+
+function getEmployeePhoto(emp, code) {
+    if (emp?.photoUrl) return emp.photoUrl;
+    if (emp?.avatarUrl) return emp.avatarUrl;
+    if (emp?.photo) return emp.photo;
+    if (code && CLOUDINARY_CONFIG.cloudName) {
+        return `${CLOUDINARY_CONFIG.baseUrl}/f_${CLOUDINARY_CONFIG.format},q_auto,w_300,h_300,c_fill,g_face/${encodeURIComponent(String(code).trim())}.${CLOUDINARY_CONFIG.format}`;
+    }
+    return '';
+}
+
+function getPeriodThresholds(period) {
+    switch (period) {
+        case 'week':    return { cc: 1,  ac: 1,  lc: 3 };
+        case 'quarter': return { cc: 4,  ac: 4,  lc: 15 };
+        case 'half':    return { cc: 7,  ac: 7,  lc: 25 };
+        case 'year':    return { cc: 12, ac: 12, lc: 45 };
+        case 'month':
+        default:        return { cc: 2,  ac: 2,  lc: 8 };
+    }
+}
+
+function isInLevelGroup(level, group, code) {
+    if (!group || group === 'all') return true;
+    const lvl = String(level || '').toLowerCase().trim();
+    if (group === 'learners') {
+        return isLearnerCode(code) || lvl.includes('trainee') || lvl.includes('learner');
+    }
+    if (group === 'managers') {
+        return lvl.includes('manager') || lvl.includes('assistant') || lvl.includes('director') || lvl.includes('supervisor');
+    }
+    if (group === 'employees') {
+        return !isLearnerCode(code) && !lvl.includes('manager') && !lvl.includes('assistant');
+    }
+    return true;
+}
+
+function getLevelColorStyle(level) {
+    const lvl = String(level || '').toLowerCase();
+    if (lvl.includes('manager') || lvl.includes('director')) return { color: '#92400E', bg: '#FEF3C7' };
+    if (lvl.includes('assistant') || lvl.includes('supervisor')) return { color: '#6D28D9', bg: '#EDE9FE' };
+    if (lvl.includes('trainee') || lvl.includes('learner')) return { color: '#1E40AF', bg: '#DBEAFE' };
+    return { color: '#065F46', bg: '#D1FAE5' };
+}
+
+function formatIndexPercent(index) {
+    return `${((Number(index) || 0) * 100).toFixed(1)}%`;
+}
+
+function getIndexColorStyle(index) {
+    const pct = (Number(index) || 0) * 100;
+    if (pct >= 75) return { color: '#065F46', bg: '#D1FAE5' };
+    if (pct >= 45) return { color: '#92400E', bg: '#FEF3C7' };
+    if (pct > 0)   return { color: '#1E40AF', bg: '#DBEAFE' };
+    return { color: '#64748B', bg: '#F1F5F9' };
+}
+
+// ============================================================
+// CACHE HELPERS (cache.js)
+// ============================================================
+async function idbSet(key, value) {
+    return await cacheSet('lobster__' + key, value);
+}
+
+async function idbGet(key) {
+    return await cacheGet('lobster__' + key);
+}
+
+async function idbDelete(key) {
+    return await cacheRemove('lobster__' + key);
+}
+
+async function getCacheInfo() {
+    let data = await idbGet(CACHE_KEY);
+    if (!data) {
+        try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            if (raw) data = JSON.parse(raw);
+        } catch (_) {}
+    }
+    if (!data || typeof data !== 'object' || !data._savedAt) {
+        return { exists: false, expired: false, savedAt: 0, remaining: 0, data: null };
+    }
+    const elapsed = Date.now() - data._savedAt;
+    const expired = elapsed > CACHE_DURATION_MS;
+    return {
+        exists: true,
+        expired,
+        savedAt: data._savedAt,
+        remaining: Math.max(0, CACHE_DURATION_MS - elapsed),
+        data
+    };
+}
+
+async function updateCacheBadge() {
+    const info = await getCacheInfo();
+    cacheInfoBadge.classList.remove('active', 'expired');
+
+    if (!info.exists) {
+        cacheInfoText.textContent = 'No cache';
+        return;
+    }
+
+    const savedDate = new Date(info.savedAt);
+    const hoursLeft = Math.max(0, Math.floor(info.remaining / (60 * 60 * 1000)));
+    const timeStr = savedDate.toLocaleString('en-US', {
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+
+    if (info.expired) {
+        cacheInfoBadge.classList.add('expired');
+        cacheInfoText.textContent = `Expired (${timeStr})`;
+    } else {
+        cacheInfoBadge.classList.add('active');
+        cacheInfoText.textContent = `Active • ${hoursLeft}h • ${timeStr}`;
+    }
+}
+
+async function saveCache(showToastMsg = true) {
+    try {
+        const cacheData = {
+            _savedAt: Date.now(),
+            allEmployees, allTrainees,
+            activityData, performanceData, mergedData,
+            rankedData, top10Data, invalidIds, missingInFirebase,
+            filters: {
+                levelFilter: levelFilter.value,
+                levelFilterTable: levelFilterTable.value,
+                periodFilter: periodFilter.value,
+                monthFilter: monthFilter.value,
+                weekFilter: weekFilter.value,
+                quarterFilter: quarterFilter.value,
+                searchFilter: searchFilter.value,
+                groupFilter: groupFilter.value,
+                completedFilter: completedFilter.checked,
+                passRateFilter: passRateFilter.checked,
+                noCodeFilter: noCodeFilter.checked,
+                coursesFilter: coursesFilter.value,
+                indexFilter: indexFilter.value,
+                lessonsFilter: lessonsFilter.value,
+                testsFilter: testsFilter.value,
+                statusFilter: statusFilter.value
+            },
+            currentYear
+        };
+        await idbSet(CACHE_KEY, cacheData);
+        await updateCacheBadge();
+        if (showToastMsg) showToast('✅ Cache saved successfully', 'success');
+        return true;
+    } catch (e) {
+        console.error('Cache save failed:', e);
+        if (showToastMsg) {
+            if (e.name === 'QuotaExceededError') {
+                showToast('⚠️ Storage full — clear browser data', 'warning');
+            } else {
+                showToast('❌ Cache save failed', 'error');
+            }
+        }
+        return false;
+    }
+}
+
+async function clearCache(showToastMsg = true) {
+    try {
+        await idbDelete(CACHE_KEY);
+        try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+        await updateCacheBadge();
+        if (showToastMsg) showToast('🗑️ Cache cleared', 'info');
+        return true;
+    } catch (e) {
+        console.error('Cache clear failed:', e);
+        return false;
+    }
+}
+
+async function loadFromCache() {
+    const info = await getCacheInfo();
+    if (!info.exists || info.expired) return false;
+
+    try {
+        const data = info.data;
+
+        allEmployees = data.allEmployees || [];
+        employeesMap.clear();
+        allEmployees.forEach(emp => {
+            if (emp && emp.id !== undefined && emp.id !== null) {
+                employeesMap.set(String(emp.id).trim(), emp);
+            }
+        });
+
+        allTrainees = data.allTrainees || [];
+        traineesMap.clear();
+        allTrainees.forEach(t => {
+            if (t && t.id !== undefined && t.id !== null) {
+                traineesMap.set(String(t.id).trim(), t);
+            }
+        });
+
+        activityData = data.activityData || null;
+        performanceData = data.performanceData || null;
+        mergedData = data.mergedData || [];
+        rankedData = data.rankedData || [];
+        top10Data = data.top10Data || [];
+        invalidIds = data.invalidIds || [];
+        missingInFirebase = data.missingInFirebase || [];
+
+        if (data.filters) {
+            const f = data.filters;
+            if (f.levelFilter) levelFilter.value = f.levelFilter;
+            if (f.levelFilterTable) levelFilterTable.value = f.levelFilterTable;
+            if (f.periodFilter) periodFilter.value = f.periodFilter;
+            if (f.monthFilter) monthFilter.value = f.monthFilter;
+            if (f.weekFilter) weekFilter.value = f.weekFilter;
+            if (f.quarterFilter) quarterFilter.value = f.quarterFilter;
+            if (f.searchFilter) searchFilter.value = f.searchFilter;
+            if (f.groupFilter) groupFilter.value = f.groupFilter;
+            completedFilter.checked = !!f.completedFilter;
+            passRateFilter.checked = !!f.passRateFilter;
+            noCodeFilter.checked = !!f.noCodeFilter;
+            if (f.coursesFilter) coursesFilter.value = f.coursesFilter;
+            if (f.indexFilter) indexFilter.value = f.indexFilter;
+            if (f.lessonsFilter) lessonsFilter.value = f.lessonsFilter;
+            if (f.testsFilter) testsFilter.value = f.testsFilter;
+            if (f.statusFilter) statusFilter.value = f.statusFilter;
+        }
+
+        updateFilterCheckboxStyles();
+
+        if (rankedData.length > 0) {
+            populateGroupFilter();
+            applyLevelFilterToLeaderboard();
+            renderAllEmployeesTable();
+            renderAlerts();
+            downloadPngBtn.disabled = false;
+            downloadPdfBtn.disabled = false;
+            if (downloadExcelBtn) downloadExcelBtn.disabled = false;
+            updateTabCounts();
+
+            if (activityData && activityData.length > 0) {
+                activityUploadBox.classList.add('has-file');
+                activityFileName.textContent = `✅ ${activityData.length} rows (from cache)`;
+            }
+            if (performanceData && performanceData.length > 0) {
+                performanceUploadBox.classList.add('has-file');
+                performanceFileName.textContent = `✅ ${performanceData.length} rows (from cache)`;
+            }
+            updateAnalyzeButton();
+        }
+        return true;
+    } catch (e) {
+        console.error('Cache restore failed:', e);
+        return false;
+    }
+}
+
+// ============================================================
+// LOAD EMPLOYEES & TRAINEES
+// ============================================================
+async function loadEmployees(forceRefresh = false) {
+    try {
+        if (forceRefresh) await DB.refresh(EMPLOYEES_COLLECTION);
+        const result = await DB.getAll(EMPLOYEES_COLLECTION);
+        allEmployees = result || [];
+        employeesMap.clear();
+        allEmployees.forEach(emp => {
+            if (emp && emp.id !== undefined && emp.id !== null) {
+                employeesMap.set(String(emp.id).trim(), emp);
+            }
+        });
+        console.log(`👥 Loaded ${allEmployees.length} employees`);
+        return allEmployees;
+    } catch (error) {
+        console.error('Failed to load employees:', error);
+        allEmployees = [];
+        employeesMap.clear();
+        showToast('⚠️ Failed to load employees', 'warning');
+        return [];
+    }
+}
+
+async function loadTrainees(forceRefresh = false) {
+    try {
+        if (forceRefresh) await TraineeDB.refresh(TRAINEES_COLLECTION);
+        const result = await TraineeDB.getAll(TRAINEES_COLLECTION);
+        allTrainees = result || [];
+        traineesMap.clear();
+        allTrainees.forEach(t => {
+            if (t && t.id !== undefined && t.id !== null) {
+                traineesMap.set(String(t.id).trim(), t);
+            }
+        });
+        console.log(`🎓 Loaded ${allTrainees.length} trainees`);
+        return allTrainees;
+    } catch (error) {
+        console.error('Failed to load trainees:', error);
+        allTrainees = [];
+        traineesMap.clear();
+        showToast('⚠️ Failed to load trainees', 'warning');
+        return [];
+    }
+}
+
+function getPersonByCode(code) {
+    if (!code) return null;
+    const cleanCode = String(code).trim();
+
+    if (employeesMap.has(cleanCode)) {
+        return { person: employeesMap.get(cleanCode), source: 'employee' };
+    }
+    if (traineesMap.has(cleanCode)) {
+        return { person: traineesMap.get(cleanCode), source: 'trainee' };
+    }
+    return null;
+}
+
+function isLearnerCode(code) {
+    if (!code) return false;
+    const cleanCode = String(code).trim();
+    return traineesMap.has(cleanCode) && !employeesMap.has(cleanCode);
+}
+
+// ============================================================
+// UPLOAD HANDLERS
+// ============================================================
+function setupUploadBox(box, input, fileNameEl, onFileSelected) {
+    box.addEventListener('click', () => input.click());
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('dragover'); });
+    box.addEventListener('dragleave', () => box.classList.remove('dragover'));
+    box.addEventListener('drop', (e) => {
+        e.preventDefault(); box.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file, box, fileNameEl, onFileSelected);
+    });
+    input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleFile(file, box, fileNameEl, onFileSelected);
+    });
+}
+
+async function handleFile(file, box, fileNameEl, onFileSelected) {
+    const validExt = /\.(xlsx|xls)$/i.test(file.name);
+    if (!validExt) {
+        showToast('⚠️ File must be Excel (.xlsx or .xls)', 'warning');
+        return;
+    }
+    try {
+        setLoading(true, 'Reading file...');
+        const data = await readExcelFile(file);
+        box.classList.add('has-file');
+        fileNameEl.textContent = `✅ ${file.name} (${data.length} rows)`;
+        onFileSelected(data, file.name);
+        showToast(`✅ Loaded ${file.name}`, 'success');
+    } catch (error) {
+        console.error('File read failed:', error);
+        showToast('❌ Failed to read file', 'error');
+        box.classList.remove('has-file');
+        fileNameEl.textContent = '';
+    } finally {
+        setLoading(false);
+        updateAnalyzeButton();
+    }
+}
+
+function readExcelFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+                const rows = jsonData.slice(1).filter(row => row && row.some(cell => cell !== '' && cell !== null && cell !== undefined));
+                resolve(rows);
+            } catch (err) { reject(err); }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+    });
+}
+
+// ============================================================
+// ANALYZE
+// ============================================================
+function updateAnalyzeButton() {
+    const hasActivity = !!activityData;
+    const hasPerformance = !!performanceData;
+    analyzeBtn.disabled = !(hasActivity && hasPerformance);
+    if (hasActivity && hasPerformance) {
+        uploadStatus.textContent = 'Ready to analyze';
+        uploadStatus.style.background = '#D1FAE5';
+        uploadStatus.style.color = '#065F46';
+    } else if (hasActivity || hasPerformance) {
+        uploadStatus.textContent = 'Waiting for other file';
+        uploadStatus.style.background = '#FEF3C7';
+        uploadStatus.style.color = '#92400E';
+    } else {
+        uploadStatus.textContent = 'Waiting for files';
+        uploadStatus.style.background = '';
+        uploadStatus.style.color = '';
+    }
+}
+
+async function analyzeFiles() {
+    if (isAnalyzing) return;
+    if (!activityData || !performanceData) {
+        showToast('⚠️ Please upload both files first', 'warning');
+        return;
+    }
+    if (activityData.length !== performanceData.length) {
+        showToast('❌ Row count mismatch!', 'error');
+        renderAlert('danger', '❌ Row count mismatch',
+            `Activity file has <strong>${activityData.length}</strong> rows, Performance file has <strong>${performanceData.length}</strong> rows.`
+        );
+        return;
+    }
+    isAnalyzing = true;
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Analyzing...`;
+    try {
+        setLoading(true, 'Analyzing data...');
+        mergedData = mergeFiles(activityData, performanceData);
+        const currentPeriod = periodFilter.value;
+        calculateIndexes(mergedData, currentPeriod);
+        rankedData = calculateFinalRank(mergedData);
+        applyLevelFilterToLeaderboard();
+        collectAlerts();
+        populateGroupFilter();
+        renderAllEmployeesTable();
+        renderAlerts();
+        downloadPngBtn.disabled = false;
+        downloadPdfBtn.disabled = false;
+        if (downloadExcelBtn) downloadExcelBtn.disabled = false;
+        updateTabCounts();
+        showToast(`✅ Analysis complete - ${rankedData.length} records`, 'success');
+        switchTab('leaderboard');
+        await saveCache(false);
+    } catch (error) {
+        console.error('Analysis failed:', error);
+        showToast('❌ Analysis error', 'error');
+    } finally {
+        isAnalyzing = false;
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = `<i class="fas fa-calculator"></i> Analyze Files`;
+        setLoading(false);
+    }
+}
+
+// ============================================================
+// MERGE
+// ============================================================
+function mergeFiles(activityRows, performanceRows) {
+    const merged = [];
+    for (let i = 0; i < activityRows.length; i++) {
+        const a = activityRows[i];
+        const p = performanceRows[i];
+        const code = extractCode(a[0]);
+        const fullName = String(a[1] || '').trim();
+        const group = String(a[2] || '').trim();
+        const coursesStarted = Number(a[3]) || 0;
+        const coursesCompleted = Number(a[4]) || 0;
+        const lessonsCompleted = Number(a[5]) || 0;
+        const assessmentsCompleted = Number(a[6]) || 0;
+        const initialAttempts = Number(p[3]) || 0;
+        const initialPassRate = Number(p[4]) || 0;
+        const avgAttemptsOverall = Number(p[5]) || 0;
+        const overallPassRate = Number(p[6]) || 0;
+        const assessmentsPassed = Number(p[7]) || 0;
+        const assessmentsTaken = Number(p[8]) || 0;
+        const avgHighScore = Number(p[9]) || 0;
+        const avgOverallScore = Number(p[10]) || 0;
+        const isValidCode = isValidEmployeeCode(code);
+        merged.push({
+            rowIndex: i + 2, code, fullName, group,
+            coursesStarted, coursesCompleted, lessonsCompleted, assessmentsCompleted,
+            initialAttempts, initialPassRate, avgAttemptsOverall, overallPassRate,
+            assessmentsPassed, assessmentsTaken, avgHighScore, avgOverallScore,
+            isValidCode,
+            completionRate: 0, lessonsPerCourse: 0, assessPassRate: 0,
+            attemptsEfficiency: 0, index: 0, rank: 0
+        });
+    }
+    return merged;
+}
+
+// ============================================================
+// CALCULATE INDEXES
+// ============================================================
+function calculateIndexes(data, period = 'month') {
+    const thresholds = getPeriodThresholds(period);
+    let maxCoursesCompleted = 0, maxLessonsCompleted = 0;
+    data.forEach(d => {
+        if (d.coursesCompleted > maxCoursesCompleted) maxCoursesCompleted = d.coursesCompleted;
+        if (d.lessonsCompleted > maxLessonsCompleted) maxLessonsCompleted = d.lessonsCompleted;
+    });
+
+    data.forEach(d => {
+        d.completionRate = d.coursesStarted > 0 ? Math.min(d.coursesCompleted / d.coursesStarted, 1) : 0;
+        d.lessonsPerCourse = d.coursesStarted > 0 ? d.lessonsCompleted / d.coursesStarted : 0;
+        d.assessPassRate = d.assessmentsCompleted > 0 ? d.assessmentsPassed / d.assessmentsCompleted : 0;
+        d.attemptsEfficiency = d.avgAttemptsOverall > 0 ? 1 / (1 + d.avgAttemptsOverall) : 0;
+
+        const comp = d.completionRate > 1 ? d.completionRate / 100 : d.completionRate;
+        const ap = d.assessPassRate > 1 ? d.assessPassRate / 100 : d.assessPassRate;
+        const score = d.avgOverallScore > 1 ? d.avgOverallScore / 100 : d.avgOverallScore;
+        const initpass = d.initialPassRate > 1 ? d.initialPassRate / 100 : d.initialPassRate;
+        const attEff = d.attemptsEfficiency > 1 ? d.attemptsEfficiency / 100 : d.attemptsEfficiency;
+
+        const cov = d.coursesCompleted > 0 ? Math.min(1, d.assessmentsCompleted / d.coursesCompleted) : 0;
+        const ccN = maxCoursesCompleted > 0 ? Math.log(1 + d.coursesCompleted) / Math.log(1 + maxCoursesCompleted) : 0;
+        const lcN = maxLessonsCompleted > 0 ? Math.log(1 + d.lessonsCompleted) / Math.log(1 + maxLessonsCompleted) : 0;
+
+        const baseScore =
+            0.15 * comp + 0.15 * ap + 0.25 * score + 0.10 * initpass +
+            0.10 * attEff + 0.10 * cov + 0.10 * ccN + 0.05 * lcN;
+
+        const progressFactor =
+            Math.min(1, d.coursesCompleted / thresholds.cc) *
+            Math.min(1, d.assessmentsCompleted / thresholds.ac) *
+            Math.min(1, d.lessonsCompleted / thresholds.lc);
+
+        d.index = baseScore * progressFactor;
+    });
+}
+
+// ============================================================
+// FINAL RANK
+// ============================================================
+function calculateFinalRank(data) {
+    const sorted = [...data].sort((a, b) => {
+        if (b.index !== a.index) return b.index - a.index;
+        if (b.avgOverallScore !== a.avgOverallScore) return b.avgOverallScore - a.avgOverallScore;
+        if (b.assessPassRate !== a.assessPassRate) return b.assessPassRate - a.assessPassRate;
+        if (b.coursesCompleted !== a.coursesCompleted) return b.coursesCompleted - a.coursesCompleted;
+        if (b.attemptsEfficiency !== a.attemptsEfficiency) return b.attemptsEfficiency - a.attemptsEfficiency;
+        return String(a.code || '').localeCompare(String(b.code || ''));
+    });
+    sorted.forEach((item, idx) => { item.rank = idx + 1; });
+    return sorted;
+}
+
+// ============================================================
+// APPLY LEVEL FILTER + RE-RANK
+// ============================================================
+function applyLevelFilterToLeaderboard() {
+    if (!rankedData.length) return;
+    const levelGroup = levelFilter.value || 'all';
+
+    const filtered = rankedData.filter(d => {
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const empLevel = emp?.level || emp?.Level || '';
+        return isInLevelGroup(empLevel, levelGroup, d.code);
+    });
+
+    filteredRankedData = calculateFinalRank(filtered);
+    top10Data = filteredRankedData.slice(0, 10);
+
+    renderLeaderboard(top10Data);
+    previewCount.textContent = `${top10Data.length} records`;
+    updateTabCounts();
+}
+
+// ============================================================
+// COLLECT ALERTS
+// ============================================================
+function collectAlerts() {
+    invalidIds = [];
+    missingInFirebase = [];
+    rankedData.forEach(d => {
+        if (!d.isValidCode) {
+            invalidIds.push({ rowIndex: d.rowIndex, code: d.code || '(empty)', name: d.fullName || '(no name)', data: d });
+        }
+        if (d.isValidCode) {
+            const result = getPersonByCode(d.code);
+            if (!result) {
+                missingInFirebase.push({ rowIndex: d.rowIndex, code: d.code, name: d.fullName || '(no name)', data: d });
+            }
+        }
+    });
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function resetAll() {
+    activityData = null; performanceData = null;
+    mergedData = []; rankedData = []; filteredRankedData = []; top10Data = [];
+    invalidIds = []; missingInFirebase = [];
+    activityFileInput.value = ''; performanceFileInput.value = '';
+    activityFileName.textContent = ''; performanceFileName.textContent = '';
+    activityUploadBox.classList.remove('has-file');
+    performanceUploadBox.classList.remove('has-file');
+    uploadStatus.textContent = 'Waiting for files';
+    uploadStatus.style.background = ''; uploadStatus.style.color = '';
+    alertsContainer.innerHTML = '';
+    downloadPngBtn.disabled = true; downloadPdfBtn.disabled = true;
+    if (downloadExcelBtn) downloadExcelBtn.disabled = true;
+    updateAnalyzeButton();
+    updateTabCounts();
+    renderLeaderboard([]);
+    allTableBody.innerHTML = '';
+    showToast('🗑️ All data cleared', 'info');
+    switchTab('upload');
+}
+
+// ============================================================
+// RENDER ALERTS
+// ============================================================
+function renderAlerts() {
+    let html = '';
+    if (invalidIds.length > 0) {
+        html += `
+            <div class="alert-card">
+                <div class="alert-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Records without valid code (${invalidIds.length})
+                </div>
+                <div class="alert-list">
+                    ${invalidIds.slice(0, 30).map(x => `<span>Row ${x.rowIndex}: ${escapeHtml(x.code)} - ${escapeHtml(x.name)}</span>`).join('')}
+                    ${invalidIds.length > 30 ? `<span>... +${invalidIds.length - 30}</span>` : ''}
+                </div>
+                <div class="alert-actions">
+                    <button onclick="window.__viewInvalidIds()"><i class="fas fa-eye"></i> View List</button>
+                    <button onclick="window.__downloadInvalidIds()"><i class="fas fa-download"></i> Download List</button>
+                </div>
+            </div>`;
+    }
+    if (missingInFirebase.length > 0) {
+        html += `
+            <div class="alert-card danger">
+                <div class="alert-title">
+                    <i class="fas fa-user-slash"></i>
+                    Records not in Firebase (Employees or Trainees) (${missingInFirebase.length})
+                </div>
+                <div class="alert-list">
+                    ${missingInFirebase.slice(0, 30).map(x => `<span>Code ${escapeHtml(x.code)}: ${escapeHtml(x.name)}</span>`).join('')}
+                    ${missingInFirebase.length > 30 ? `<span>... +${missingInFirebase.length - 30}</span>` : ''}
+                </div>
+                <div class="alert-actions">
+                    <button onclick="window.__viewMissingFirebase()"><i class="fas fa-eye"></i> View List</button>
+                    <button onclick="window.__downloadMissingFirebase()"><i class="fas fa-download"></i> Download List</button>
+                </div>
+            </div>`;
+    }
+    if (invalidIds.length === 0 && missingInFirebase.length === 0) {
+        html += `
+            <div class="alert-card success">
+                <div class="alert-title"><i class="fas fa-check-circle"></i> All data is valid</div>
+                <div class="alert-list"><span>✅ All records have valid codes and are linked to Firebase</span></div>
+            </div>`;
+    }
+    alertsContainer.innerHTML = html;
+}
+
+function renderAlert(type, title, message) {
+    const className = type === 'danger' ? 'danger' : type === 'info' ? 'info' : '';
+    alertsContainer.innerHTML = `
+        <div class="alert-card ${className}">
+            <div class="alert-title">${title}</div>
+            <div class="alert-list">${message}</div>
+        </div>`;
+}
+
+// ============================================================
+// VIEW MODAL
+// ============================================================
+function openModal(title, contentHtml) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = contentHtml;
+    modalOverlay.classList.add('active');
+}
+
+function closeModal() {
+    modalOverlay.classList.remove('active');
+}
+
+modalCloseBtn.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+});
+
+window.__viewInvalidIds = function() {
+    const rows = invalidIds.map(x => {
+        const d = x.data;
+        const idxStyle = d ? getIndexColorStyle(d.index) : { color: '#64748B', bg: '#F1F5F9' };
+        return `<tr>
+            <td>${x.rowIndex}</td>
+            <td class="id-cell">${escapeHtml(x.code)}</td>
+            <td class="name-cell">${escapeHtml(x.name)}</td>
+            <td>${d?.coursesStarted ?? '-'}</td>
+            <td>${d?.coursesCompleted ?? '-'}</td>
+            <td>${d?.lessonsCompleted ?? '-'}</td>
+            <td>${d?.assessmentsCompleted ?? '-'}</td>
+            <td><span class="index-cell" style="color:${idxStyle.color};background:${idxStyle.bg};">
+                ${d ? formatIndexPercent(d.index) : '-'}
+            </span></td>
+        </tr>`;
+    }).join('');
+    openModal(
+        `Records without valid code (${invalidIds.length})`,
+        `<div class="table-wrapper"><table class="data-table"><thead><tr>
+            <th>Row</th><th>Code</th><th>Name</th>
+            <th>Courses Started</th><th>Courses Completed</th>
+            <th>Lessons</th><th>Assessments</th><th>Index</th>
+        </tr></thead><tbody>${rows}</tbody></table></div>`
+    );
+};
+
+window.__viewMissingFirebase = function() {
+    const rows = missingInFirebase.map(x => {
+        const d = x.data;
+        const idxStyle = d ? getIndexColorStyle(d.index) : { color: '#64748B', bg: '#F1F5F9' };
+        return `<tr>
+            <td>${x.rowIndex}</td>
+            <td class="id-cell">${escapeHtml(x.code)}</td>
+            <td class="name-cell">${escapeHtml(x.name)}</td>
+            <td>${d?.coursesStarted ?? '-'}</td>
+            <td>${d?.coursesCompleted ?? '-'}</td>
+            <td>${d?.lessonsCompleted ?? '-'}</td>
+            <td>${d?.assessmentsCompleted ?? '-'}</td>
+            <td><span class="index-cell" style="color:${idxStyle.color};background:${idxStyle.bg};">
+                ${d ? formatIndexPercent(d.index) : '-'}
+            </span></td>
+        </tr>`;
+    }).join('');
+    openModal(
+        `Records not in Firebase (${missingInFirebase.length})`,
+        `<div class="table-wrapper"><table class="data-table"><thead><tr>
+            <th>Row</th><th>Code</th><th>Name</th>
+            <th>Courses Started</th><th>Courses Completed</th>
+            <th>Lessons</th><th>Assessments</th><th>Index</th>
+        </tr></thead><tbody>${rows}</tbody></table></div>`
+    );
+};
+
+window.__downloadInvalidIds = function() { downloadCSV(invalidIds, 'invalid_ids.csv'); };
+window.__downloadMissingFirebase = function() { downloadCSV(missingInFirebase, 'missing_in_firebase.csv'); };
+
+function downloadCSV(list, filename) {
+    const headers = ['Row', 'Code', 'Name', 'CoursesStarted', 'CoursesCompleted', 'Lessons', 'Assessments', 'Index (%)'];
+    const rows = list.map(x => {
+        const d = x.data || {};
+        return [
+            x.rowIndex, x.code, x.name,
+            d.coursesStarted ?? '-',
+            d.coursesCompleted ?? '-',
+            d.lessonsCompleted ?? '-',
+            d.assessmentsCompleted ?? '-',
+            d.index !== undefined ? (d.index * 100).toFixed(2) + '%' : '-'
+        ];
+    });
+    const csv = [headers.join(','), ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    showToast('✅ File downloaded', 'success');
+}
+
+// ============================================================
+// RENDER LEADERBOARD
+// ============================================================
+function renderLeaderboard(data) {
+    if (!data || data.length === 0) {
+        leaderboardContainer.innerHTML = `<div class="empty-state"><i class="fas fa-trophy"></i><h3>No Data</h3><p>Upload files and click "Analyze Files"</p></div>`;
+        return;
+    }
+
+    let itemsHtml = '';
+    data.forEach(d => {
+        const rankClass = d.rank === 1 ? 'gold' : d.rank === 2 ? 'silver' : d.rank === 3 ? 'bronze' : '';
+        const medal = d.rank <= 3 ? RANK_EMOJIS[d.rank - 1] : `#${d.rank}`;
+        const avatarRing = d.rank === 1 ? 'gold-ring' : d.rank === 2 ? 'silver-ring' : d.rank === 3 ? 'bronze-ring' : '';
+
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const isTrainee = result?.source === 'trainee';
+
+        const displayName = emp?.fullName || emp?.name || d.fullName || 'Unknown';
+        const displayGroup = emp?.department || d.group || 'Not specified';
+        const photoUrl = getEmployeePhoto(emp, d.code);
+        const initials = getInitials(displayName);
+        const avatarColor = getAvatarColor(displayName);
+
+        let avatarHtml = '';
+        if (photoUrl) {
+            avatarHtml = `
+                <img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(displayName)}"
+                    crossorigin="anonymous" referrerpolicy="no-referrer" loading="eager"
+                    style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%;"
+                    onerror="this.onerror=null; this.style.display='none'; const fb=this.parentElement.querySelector('.fallback'); if(fb) fb.style.display='flex';"
+                />
+                <span class="fallback" style="background:${avatarColor};display:none;">${initials}</span>
+            `;
+        } else {
+            avatarHtml = `<span class="fallback" style="background:${avatarColor};display:flex;">${initials}</span>`;
+        }
+
+        const noCodeBadge = !d.isValidCode
+            ? `<div class="no-code-warning"><i class="fas fa-exclamation-triangle"></i> No Code</div>`
+            : '';
+
+        const traineeBadge = isTrainee
+            ? `<div class="no-code-warning" style="background:#DBEAFE;color:#1E40AF;"><i class="fas fa-graduation-cap"></i> Trainee</div>`
+            : '';
+
+        itemsHtml += `
+            <div class="leaderboard-item">
+                <div class="rank ${rankClass}"><span class="medal">${medal}</span></div>
+                <div class="avatar ${avatarRing}">${avatarHtml}</div>
+                <div class="info">
+                    <div class="name">${escapeHtml(displayName)}${d.rank <= 3 ? '<span class="verified"><i class="fas fa-star"></i></span>' : ''}</div>
+                    <div class="department"><i class="fas fa-building"></i> <span>${escapeHtml(displayGroup)}</span></div>
+                    ${noCodeBadge}
+                    ${traineeBadge}
+                </div>
+            </div>`;
+    });
+
+    const period = periodFilter.value;
+    const month = parseInt(monthFilter.value, 10);
+    const week = parseInt(weekFilter.value, 10);
+    const quarter = parseInt(quarterFilter.value, 10);
+    const monthName = MONTH_NAMES[month] || '';
+    const year = currentYear;
+    const weekName = WEEK_NAMES[week - 1] || '';
+    const quarterLabel = `Q${quarter}`;
+    const levelGroup = levelFilter.value;
+
+    let titleText;
+    if (levelGroup === 'employees') {
+        titleText = 'Top 10 Employees on LobsterInk Platform';
+    } else if (levelGroup === 'learners') {
+        titleText = 'Top 10 Trainees on LobsterInk Platform';
+    } else if (levelGroup === 'managers') {
+        titleText = 'Top 10 Managers & Assistants on LobsterInk Platform';
+    } else {
+        titleText = 'Top 10 Learners on LobsterInk Platform';
+    }
+
+    let periodLabel = '';
+    if (period === 'month') periodLabel = `${monthName} ${year}`;
+    else if (period === 'week') periodLabel = `${monthName} ${year} - Week ${weekName}`;
+    else if (period === 'quarter') periodLabel = `${year} - Quarter ${quarterLabel}`;
+    else if (period === 'half') periodLabel = `${year} - Half-Yearly`;
+    else periodLabel = `${year}`;
+
+    leaderboardContainer.innerHTML = `
+        <div class="leaderboard-card" id="leaderboardCard" dir="ltr">
+            <div class="leaderboard-header">
+                <div class="trophy-icon">🏆</div>
+                <h1>${titleText}</h1>
+                <p style="font-size:0.9rem;color:#64748B;font-weight:600;margin-top:4px;">${periodLabel}</p>
+            </div>
+            <div class="leaderboard-body">${itemsHtml}</div>
+        </div>`;
+}
+
+// ============================================================
+// RENDER ALL TABLE
+// ============================================================
+function renderAllEmployeesTable() {
+    const filtered = applyFilters(rankedData);
+    allCountBadge.textContent = `${filtered.length} records`;
+    allTabCount.textContent = rankedData.length;
+    if (filtered.length === 0) {
+        allTableBody.innerHTML = `<tr><td colspan="13" style="padding:40px;text-align:center;color:var(--gray);">
+            <i class="fas fa-search" style="font-size:2rem;display:block;margin-bottom:10px;color:#CBD5E1;"></i>
+            No matching results
+        </td></tr>`;
+        return;
+    }
+    let html = '';
+    filtered.forEach(d => {
+        const rankClass = d.rank === 1 ? 'gold' : d.rank === 2 ? 'silver' : d.rank === 3 ? 'bronze' : '';
+
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const isTrainee = result?.source === 'trainee';
+
+        const displayName = emp?.fullName || emp?.name || d.fullName || 'Unknown';
+        const displayGroup = emp?.department || d.group || 'Not specified';
+        const codeDisplay = d.isValidCode
+            ? escapeHtml(d.code)
+            : `<span class="no-data">${escapeHtml(d.code || '(empty)')}</span>`;
+        const passRate = (d.assessPassRate * 100).toFixed(1);
+        const avgScore = d.avgOverallScore.toFixed(1);
+
+        const empLevel = emp?.level || emp?.Level || '';
+        const levelStyle = getLevelColorStyle(empLevel);
+        const levelDisplay = empLevel
+            ? `<span class="level-badge" style="color:${levelStyle.color};background:${levelStyle.bg};">${escapeHtml(empLevel)}</span>`
+            : (isTrainee
+                ? `<span class="level-badge" style="color:#1E40AF;background:#DBEAFE;"><i class="fas fa-graduation-cap"></i> Trainee</span>`
+                : (!d.isValidCode
+                    ? `<span class="level-badge" style="color:#92400E;background:#FEF3C7;"><i class="fas fa-exclamation-triangle"></i> No Code</span>`
+                    : `<span class="no-data">-</span>`));
+
+        const indexVal = formatIndexPercent(d.index);
+        const idxStyle = getIndexColorStyle(d.index);
+
+        let passRateColor = 'var(--dark)';
+        if (d.assessPassRate >= 0.75) passRateColor = 'var(--success)';
+        else if (d.assessPassRate >= 0.5) passRateColor = '#F59E0B';
+        else if (d.assessPassRate > 0) passRateColor = 'var(--danger)';
+
+        const rowClass = !d.isValidCode ? 'no-code-row' : '';
+
+        html += `
+            <tr class="${rowClass}">
+                <td><span class="rank-badge ${rankClass}">${d.rank}</span></td>
+                <td class="id-cell">${codeDisplay}</td>
+                <td class="name-cell">${escapeHtml(displayName)}</td>
+                <td><span class="group-cell">${escapeHtml(displayGroup)}</span></td>
+                <td>${levelDisplay}</td>
+                <td>${d.coursesStarted}</td>
+                <td>${d.coursesCompleted}</td>
+                <td>${d.lessonsCompleted}</td>
+                <td>${d.assessmentsCompleted}</td>
+                <td>${d.assessmentsPassed}</td>
+                <td style="font-weight:700;color:${passRateColor};">${passRate}%</td>
+                <td>${avgScore}</td>
+                <td>
+                    <span class="index-cell" style="color:${idxStyle.color};background:${idxStyle.bg};">
+                        ${indexVal}
+                    </span>
+                </td>
+            </tr>`;
+    });
+    allTableBody.innerHTML = html;
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function applyFilters(data) {
+    const levelGroup = levelFilterTable.value || 'all';
+    const search = (searchFilter.value || '').trim().toLowerCase();
+    const group = groupFilter.value;
+    const onlyCompleted = completedFilter.checked;
+    const onlyPassRate = passRateFilter.checked;
+    const onlyNoCode = noCodeFilter.checked;
+    const status = statusFilter.value;
+
+    const cFilter = coursesFilter.value;
+    const iFilter = indexFilter.value;
+    const lFilter = lessonsFilter.value;
+    const tFilter = testsFilter.value;
+
+    return data.filter(d => {
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const empLevel = emp?.level || emp?.Level || '';
+
+        if (!isInLevelGroup(empLevel, levelGroup, d.code)) return false;
+        if (onlyNoCode && d.isValidCode) return false;
+
+        if (search) {
+            const displayName = (emp?.fullName || emp?.name || d.fullName || '').toLowerCase();
+            const codeStr = String(d.code || '').toLowerCase();
+            if (!displayName.includes(search) && !codeStr.includes(search)) return false;
+        }
+
+        if (group) {
+            const displayGroup = emp?.department || d.group || '';
+            if (displayGroup !== group) return false;
+        }
+        if (onlyCompleted && d.coursesCompleted <= 0) return false;
+        if (onlyPassRate && d.assessPassRate <= 0.5) return false;
+
+        if (cFilter) {
+            const c = d.coursesCompleted;
+            if (cFilter === '0' && c !== 0) return false;
+            if (cFilter === '1-5' && (c < 1 || c > 5)) return false;
+            if (cFilter === '6-10' && (c < 6 || c > 10)) return false;
+            if (cFilter === '11-20' && (c < 11 || c > 20)) return false;
+            if (cFilter === '21-50' && (c < 21 || c > 50)) return false;
+            if (cFilter === '50+' && c <= 50) return false;
+        }
+
+        if (iFilter) {
+            const idx = d.index * 100;
+            if (iFilter === '0' && idx !== 0) return false;
+            if (iFilter === '1-20' && (idx < 1 || idx > 20)) return false;
+            if (iFilter === '21-50' && (idx < 21 || idx > 50)) return false;
+            if (iFilter === '51-75' && (idx < 51 || idx > 75)) return false;
+            if (iFilter === '76-100' && (idx < 76 || idx > 100)) return false;
+        }
+
+        if (lFilter) {
+            const l = d.lessonsCompleted;
+            if (lFilter === '0' && l !== 0) return false;
+            if (lFilter === '1-10' && (l < 1 || l > 10)) return false;
+            if (lFilter === '11-30' && (l < 11 || l > 30)) return false;
+            if (lFilter === '31-60' && (l < 31 || l > 60)) return false;
+            if (lFilter === '61-100' && (l < 61 || l > 100)) return false;
+            if (lFilter === '100+' && l <= 100) return false;
+        }
+
+        if (tFilter) {
+            const t = d.assessmentsCompleted;
+            if (tFilter === '0' && t !== 0) return false;
+            if (tFilter === '1-5' && (t < 1 || t > 5)) return false;
+            if (tFilter === '6-10' && (t < 6 || t > 10)) return false;
+            if (tFilter === '11-20' && (t < 11 || t > 20)) return false;
+            if (tFilter === '20+' && t <= 20) return false;
+        }
+
+        if (status === 'active') {
+            if (!(d.coursesStarted > 0 || d.lessonsCompleted > 0 || d.assessmentsCompleted > 0)) return false;
+        } else if (status === 'inactive') {
+            if (d.coursesStarted > 0 || d.lessonsCompleted > 0 || d.assessmentsCompleted > 0) return false;
+        }
+        return true;
+    });
+}
+
+function populateGroupFilter() {
+    const groups = new Set();
+    const sourceData = rankedData.length > 0 ? rankedData : (mergedData.length > 0 ? mergedData : []);
+
+    sourceData.forEach(d => {
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const displayGroup = emp?.department || d.group || '';
+        if (displayGroup && displayGroup.trim() !== '') {
+            groups.add(displayGroup.trim());
+        }
+    });
+
+    const sortedGroups = Array.from(groups).sort();
+    const currentValue = groupFilter.value;
+
+    groupFilter.innerHTML = `<option value="">All</option>`;
+    sortedGroups.forEach(g => {
+        const option = document.createElement('option');
+        option.value = g;
+        option.textContent = g;
+        groupFilter.appendChild(option);
+    });
+
+    if (currentValue && sortedGroups.includes(currentValue)) {
+        groupFilter.value = currentValue;
+    }
+}
+
+function resetFilters() {
+    levelFilterTable.value = 'all';
+    searchFilter.value = '';
+    groupFilter.value = '';
+    completedFilter.checked = false;
+    passRateFilter.checked = false;
+    noCodeFilter.checked = false;
+    coursesFilter.value = '';
+    indexFilter.value = '';
+    lessonsFilter.value = '';
+    testsFilter.value = '';
+    statusFilter.value = '';
+    updateFilterCheckboxStyles();
+    renderAllEmployeesTable();
+}
+
+function updateFilterCheckboxStyles() {
+    document.querySelectorAll('.filter-checkbox').forEach(label => {
+        const cb = label.querySelector('input[type="checkbox"]');
+        if (cb) label.classList.toggle('active', cb.checked);
+    });
+}
+
+function setupFilters() {
+    let searchTimeout;
+    searchFilter.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(renderAllEmployeesTable, 300);
+    });
+    ['change', 'input'].forEach(evt => {
+        levelFilterTable.addEventListener(evt, renderAllEmployeesTable);
+        groupFilter.addEventListener(evt, renderAllEmployeesTable);
+        completedFilter.addEventListener(evt, () => { updateFilterCheckboxStyles(); renderAllEmployeesTable(); });
+        passRateFilter.addEventListener(evt, () => { updateFilterCheckboxStyles(); renderAllEmployeesTable(); });
+        noCodeFilter.addEventListener(evt, () => { updateFilterCheckboxStyles(); renderAllEmployeesTable(); });
+        coursesFilter.addEventListener(evt, renderAllEmployeesTable);
+        indexFilter.addEventListener(evt, renderAllEmployeesTable);
+        lessonsFilter.addEventListener(evt, renderAllEmployeesTable);
+        testsFilter.addEventListener(evt, renderAllEmployeesTable);
+        statusFilter.addEventListener(evt, renderAllEmployeesTable);
+    });
+    resetFiltersBtn.addEventListener('click', resetFilters);
+    levelFilter.addEventListener('change', () => {
+        applyLevelFilterToLeaderboard();
+        renderAllEmployeesTable();
+    });
+}
+
+// ============================================================
+// DOWNLOAD PNG (1920x1080)
+// ============================================================
+async function downloadAsPNG() {
+    const card = document.getElementById('leaderboardCard');
+    if (!card) { showToast('⚠️ No leaderboard', 'warning'); return; }
+    setLoading(true, 'Preparing image...');
+    try {
+        if (typeof htmlToImage === 'undefined') {
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js');
+        }
+        await document.fonts.ready;
+        const images = card.querySelectorAll('img');
+        await Promise.all(Array.from(images).map(img => {
+            if (img.complete) return Promise.resolve();
+            return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 5000); });
+        }));
+
+        const TARGET_WIDTH = 1920;
+        const TARGET_HEIGHT = 1080;
+        const rect = card.getBoundingClientRect();
+        const elWidth = Math.max(rect.width, 1);
+        const elHeight = Math.max(rect.height, 1);
+        const scaleForWidth = TARGET_WIDTH / elWidth;
+        const scaleForHeight = TARGET_HEIGHT / elHeight;
+        const pixelRatio = Math.min(Math.max(scaleForWidth, scaleForHeight, 2), 3);
+
+        const rawDataUrl = await htmlToImage.toPng(card, {
+            pixelRatio: pixelRatio,
+            backgroundColor: '#F8FAFC',
+            cacheBust: true,
+            useCORS: true,
+            style: { direction: 'ltr' }
+        });
+
+        const finalDataUrl = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = TARGET_WIDTH;
+                canvas.height = TARGET_HEIGHT;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#F8FAFC';
+                ctx.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+                const scale = Math.min(TARGET_WIDTH / img.width, TARGET_HEIGHT / img.height);
+                const drawW = img.width * scale;
+                const drawH = img.height * scale;
+                const offsetX = (TARGET_WIDTH - drawW) / 2;
+                const offsetY = (TARGET_HEIGHT - drawH) / 2;
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+                try { resolve(canvas.toDataURL('image/png')); } catch (e) { reject(e); }
+            };
+            img.onerror = reject;
+            img.src = rawDataUrl;
+        });
+
+        const link = document.createElement('a');
+        link.download = `leaderboard_${new Date().toISOString().split('T')[0]}_1920x1080.png`;
+        link.href = finalDataUrl;
+        link.click();
+        showToast('✅ Image downloaded (1920×1080)', 'success');
+    } catch (error) {
+        console.error('PNG error:', error);
+        showToast('❌ Image failed', 'error');
+    } finally { setLoading(false); }
+}
+
+// ============================================================
+// DOWNLOAD PDF
+// ============================================================
+async function downloadAsPDF() {
+    const card = document.getElementById('leaderboardCard');
+    if (!card) { showToast('⚠️ No leaderboard', 'warning'); return; }
+    setLoading(true, 'Preparing PDF...');
+    try {
+        if (typeof htmlToImage === 'undefined') {
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js');
+        }
+        if (typeof window.jspdf === 'undefined') {
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        }
+        await document.fonts.ready;
+        const images = card.querySelectorAll('img');
+        await Promise.all(Array.from(images).map(img => {
+            if (img.complete) return Promise.resolve();
+            return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 5000); });
+        }));
+        const dataUrl = await htmlToImage.toPng(card, {
+            pixelRatio: 2, backgroundColor: '#F8FAFC', cacheBust: true, useCORS: true,
+            style: { direction: 'ltr' }
+        });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const img = new Image();
+        img.src = dataUrl;
+        await new Promise(resolve => { img.onload = resolve; });
+        const pdfHeight = (img.height * pdfWidth) / img.width;
+        pdf.addImage(dataUrl, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save(`leaderboard_${new Date().toISOString().split('T')[0]}.pdf`);
+        showToast('✅ PDF downloaded', 'success');
+    } catch (error) {
+        console.error('PDF error:', error);
+        showToast('❌ PDF failed', 'error');
+    } finally { setLoading(false); }
+}
+
+// ============================================================
+// DOWNLOAD EXCEL (Filtered by Level)
+// ============================================================
+function downloadAsExcel() {
+    if (!rankedData || rankedData.length === 0) {
+        showToast('⚠️ No data to export', 'warning');
+        return;
+    }
+
+    let levelGroup, levelGroupLabel;
+    if (currentTab === 'leaderboard' || currentTab === 'upload') {
+        levelGroup = levelFilter.value || 'all';
+        levelGroupLabel = levelFilter.options[levelFilter.selectedIndex]?.textContent || 'All';
+    } else {
+        levelGroup = levelFilterTable.value || 'all';
+        levelGroupLabel = levelFilterTable.options[levelFilterTable.selectedIndex]?.textContent || 'All';
+    }
+
+    const filtered = rankedData.filter(d => {
+        const result = getPersonByCode(d.code);
+        const emp = result?.person;
+        const empLevel = emp?.level || emp?.Level || '';
+        return isInLevelGroup(empLevel, levelGroup, d.code);
+    });
+
+    if (filtered.length === 0) {
+        showToast('⚠️ No data matches the filter', 'warning');
+        return;
+    }
+
+    try {
+        setLoading(true, 'Preparing Excel...');
+
+        const rows = filtered.map((d, idx) => {
+            const result = getPersonByCode(d.code);
+            const emp = result?.person;
+            const isTrainee = result?.source === 'trainee';
+
+            const displayName  = emp?.fullName || emp?.name || d.fullName || 'Unknown';
+            const displayGroup = emp?.department || d.group || 'Not specified';
+            const empLevel     = emp?.level || emp?.Level || '';
+
+            return {
+                'Rank':               idx + 1,
+                'Code':               d.code || '',
+                'Name':               displayName,
+                'Department':         displayGroup,
+                'Level':              empLevel,
+                'Type':               isTrainee ? 'Trainee' : 'Employee',
+                'Courses Started':    d.coursesStarted,
+                'Courses Completed':  d.coursesCompleted,
+                'Lessons Completed':  d.lessonsCompleted,
+                'Assessments':        d.assessmentsCompleted,
+                'Assessments Passed': d.assessmentsPassed,
+                'Pass Rate %':        +(d.assessPassRate * 100).toFixed(2),
+                'Avg Score':          +d.avgOverallScore.toFixed(2),
+                'Index %':            +(d.index * 100).toFixed(2),
+                'Valid Code':         d.isValidCode ? 'Yes' : 'No'
+            };
+        });
+
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [
+            { wch: 7 }, { wch: 12 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 12 },
+            { wch: 15 }, { wch: 17 }, { wch: 16 }, { wch: 12 }, { wch: 17 },
+            { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 12 },
+        ];
+
+        const meta = [
+            { 'Field': 'Exported At',   'Value': new Date().toLocaleString('en-US') },
+            { 'Field': 'Level Filter',  'Value': levelGroupLabel },
+            { 'Field': 'Period Filter', 'Value': periodFilter.value },
+            { 'Field': 'Total Rows',    'Value': filtered.length },
+            { 'Field': 'Year',          'Value': currentYear },
+        ];
+        const wsMeta = XLSX.utils.json_to_sheet(meta);
+        wsMeta['!cols'] = [{ wch: 18 }, { wch: 40 }];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Records');
+        XLSX.utils.book_append_sheet(wb, wsMeta, 'Filter Info');
+
+        const levelTag = (levelGroup || 'all').replace(/[^a-z0-9]/gi, '_');
+        const dateStr  = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `leaderboard_${levelTag}_${dateStr}.xlsx`);
+
+        showToast(`✅ Exported ${filtered.length} rows (filter: ${levelGroupLabel})`, 'success');
+    } catch (err) {
+        console.error('Excel export error:', err);
+        showToast('❌ Excel export failed', 'error');
+    } finally {
+        setLoading(false);
+    }
+}
+
+// ============================================================
+// SCRIPT LOADER
+// ============================================================
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
+}
+
+// ============================================================
+// NAVBAR ACTIONS
+// ============================================================
+document.getElementById('refreshDataBtn')?.addEventListener('click', async () => {
+    setLoading(true, 'Refreshing employees and trainees...');
+    await Promise.all([
+        loadEmployees(true).catch(() => {}),
+        loadTrainees(true).catch(() => {})
+    ]);
+    setLoading(false);
+    if (rankedData.length > 0) {
+        applyLevelFilterToLeaderboard();
+        renderAllEmployeesTable();
+        renderAlerts();
+    }
+    showToast('🔄 Refreshed', 'success');
+});
+document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+    window.logout();
+});
+
+// ============================================================
+// MONTH FILTER POPULATE
+// ============================================================
+function populateMonthFilter() {
+    const currentMonth = new Date().getMonth() + 1;
+    monthFilter.innerHTML = '';
+    for (let m = 1; m <= 12; m++) {
+        const option = document.createElement('option');
+        option.value = m;
+        option.textContent = `${MONTH_NAMES[m]} ${currentYear}`;
+        if (m === currentMonth) option.selected = true;
+        monthFilter.appendChild(option);
+    }
+}
+
+// ============================================================
+// UPDATE FILTER DISPLAY (period sub-filters)
+// ============================================================
+function updateFilterDisplay() {
+    const period = periodFilter.value;
+    weekFilterGroup.style.display = period === 'week' ? 'flex' : 'none';
+    quarterFilterGroup.style.display = period === 'quarter' ? 'flex' : 'none';
+
+    if (mergedData.length > 0) {
+        const currentPeriod = periodFilter.value;
+        calculateIndexes(mergedData, currentPeriod);
+        rankedData = calculateFinalRank(mergedData);
+        applyLevelFilterToLeaderboard();
+        renderAllEmployeesTable();
+    }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+    populateMonthFilter();
+    updateFilterDisplay();
+    setupUploadBox(activityUploadBox, activityFileInput, activityFileName, (data) => { activityData = data; });
+    setupUploadBox(performanceUploadBox, performanceFileInput, performanceFileName, (data) => { performanceData = data; });
+    analyzeBtn.addEventListener('click', analyzeFiles);
+    resetBtn.addEventListener('click', resetAll);
+    periodFilter.addEventListener('change', updateFilterDisplay);
+    monthFilter.addEventListener('change', updateFilterDisplay);
+    weekFilter.addEventListener('change', updateFilterDisplay);
+    quarterFilter.addEventListener('change', updateFilterDisplay);
+    setupFilters();
+    downloadPngBtn.addEventListener('click', downloadAsPNG);
+    downloadPdfBtn.addEventListener('click', downloadAsPDF);
+    if (downloadExcelBtn) downloadExcelBtn.addEventListener('click', downloadAsExcel);
+
+    saveCacheBtn.addEventListener('click', async () => { await saveCache(true); });
+    clearCacheBtn.addEventListener('click', async () => {
+        if (confirm('⚠️ Delete cache? All saved data will be cleared.')) {
+            await clearCache(true);
+        }
+    });
+
+    const cacheLoaded = await loadFromCache();
+
+    if (cacheLoaded) {
+        showToast('📦 Data restored from cache', 'info');
+        await updateCacheBadge();
+        if (allEmployees.length === 0 || allTrainees.length === 0) {
+            await Promise.all([
+                loadEmployees(false).catch(() => {}),
+                loadTrainees(false).catch(() => {})
+            ]);
+            if (rankedData.length > 0) {
+                applyLevelFilterToLeaderboard();
+                renderAllEmployeesTable();
+                renderAlerts();
+            }
+        }
+    } else {
+        setLoading(true, 'Loading employees and trainees...');
+        await Promise.all([
+            loadEmployees().catch(() => {}),
+            loadTrainees().catch(() => {})
+        ]);
+        setLoading(false);
+        await updateCacheBadge();
+    }
+
+    updateTabCounts();
+    console.log('🏆 Page ready!');
+}
+
+window.addEventListener('authReady', () => {
+    init();
+});
+</script>
+
+</body>
+</html>

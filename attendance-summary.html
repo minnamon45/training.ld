@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Summary - L&D System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0B3B82">
+    
+    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="database.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: #f0f4f8; }
+
+        .navbar { background: white; padding: 1rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo h2 { color: #1e3a5f; } .logo span { color: #2b7a4b; }
+        .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .nav-links a, .nav-links button { text-decoration: none; padding: 0.5rem 1rem; border-radius: 2rem; font-weight: 500; cursor: pointer; border: none; font-size: 0.85rem; transition: 0.3s; }
+        .nav-links a:hover, .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
+        .nav-links .home { background: #2b7a4b; color: white; } .nav-links .logout { background: #e53e3e; color: white; }
+
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1.5rem; }
+        .page-header { margin-bottom: 2rem; } .page-header h1 { color: #1e3a5f; font-size: 2rem; }
+
+        .selection-card { background: white; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1rem; align-items: end; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-weight: bold; color: #4a5568; }
+        .form-group select, .form-group input { padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 0.8rem; font-size: 1rem; background: white; cursor: pointer; outline: none; transition: border 0.2s; }
+        .form-group select:focus, .form-group input:focus { border-color: #2b7a4b; }
+        .form-group select:disabled { background: #edf2f7; cursor: not-allowed; }
+        
+        .btn { padding: 0.8rem 1.5rem; border: none; border-radius: 0.8rem; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        .btn-primary { background: #2b7a4b; color: white; height: 46px; }
+        .btn-primary:hover { background: #1e5a38; transform: translateY(-2px); }
+        .btn-secondary { background: #4299e1; color: white; height: 46px; }
+        .btn-secondary:hover { background: #3182ce; }
+
+        /* Department Filter Styles */
+        .dept-filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #e2e8f0;
+        }
+        .dept-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e0;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        .dept-chip:hover { background: #edf2f7; border-color: #a0aec0; }
+        .dept-chip input[type="checkbox"] {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: #2b7a4b;
+        }
+
+        /* Summary Layout */
+        .summary-container { display: flex; flex-direction: column; gap: 2rem; align-items: center; width: 100%; }
+        
+        .summary-table-container {
+            background: white; border-radius: 8px; padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            width: 100%; max-width: 650px; margin: 0 auto;
+            overflow: hidden;
+        }
+        
+        .session-header-title {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #000;
+            padding: 10px;
+            border-bottom: 2px solid #000;
+        }
+
+        /* Exact Table Styling Matching Image */
+        .summary-table {
+            width: 100%; border-collapse: collapse; font-size: 1.1rem;
+        }
+        .summary-table th, .summary-table td {
+             text-align: center;
+             border: 1px solid #000;
+                font-weight: 600;
+        }
+        .summary-table th {
+            background: #0B3B82; color: #ffffff; font-weight: 700;
+        }
+        .summary-table td.dept-name {
+            text-align: left; font-weight: 600; font-size: 18px; color: #000; padding-left: 10px;
+        }
+        
+        /* Alternating Row Colors */
+        .summary-table tbody tr:nth-child(odd) { background: #ffffff; }
+        .summary-table tbody tr:nth-child(even) { background: #e2e8f0; }
+        
+        /* Total Row */
+        .summary-table .total-row {
+            background: #0B3B82 !important; font-weight: bold;
+        }
+        /* Force ALL text inside total row to be white */
+        .summary-table .total-row td, 
+        .summary-table .total-row td.dept-name { 
+            color: #ffffff !important; 
+            border-top: 2px solid #000; 
+            font-size: 1.15rem; 
+        }
+        
+        /* Red text for zero */
+        .text-red { color: #ff0000 !important; font-weight: bold; }
+
+        .chart-container {
+            background: white; border-radius: 12px; padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            width: 100%; max-width: 1100px; margin: 0 auto;
+            display: flex; flex-direction: column;
+        }
+        .chart-container h3 { color: #1e3a5f; margin-bottom: 1rem; font-size: 1.2rem; font-weight: bold; text-align: center; }
+        
+        /* Scroll area to handle width flexibility */
+        .chart-scroll-area {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+        
+        /* Fixed height for the chart wrapper */
+        .chart-wrapper { 
+            position: relative; 
+            height: 400px; 
+            transition: width 0.3s ease; 
+            /* width is set dynamically via JS */
+        }
+
+        .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .loading-overlay.show { display: flex; }
+        .loading-box { background: white; padding: 2rem 3rem; border-radius: 1rem; text-align: center; font-size: 1.1rem; color: #1e3a5f; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #2b7a4b; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast-msg { position: fixed; bottom: 2rem; right: 2rem; background: #2b7a4b; color: white; padding: 0.8rem 1.5rem; border-radius: 2rem; z-index: 10000; animation: slideIn 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .toast-msg.error { background: #e53e3e; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .footer { text-align: center; padding: 2rem; color: #718096; }
+
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .summary-table { font-size: 0.95rem; }
+            .summary-table td.dept-name { font-size: 1rem; }
+        }
+    </style>
+
+  <!-- Unified L&D Theme, Permissions Guard & Layout -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme-unified.css">
+  <script type="module" src="layout-unified.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div style="text-align:center; padding:100px; font-size:1.5rem; color:#1e3a5f;">
+            ⏳ Loading Data...
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <div id="loadingText">Processing...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, DB } from './database.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        let fsDb = null;
+        try { fsDb = getFirestore(); } catch (e) { console.warn('Firestore not initialized:', e.message); }
+
+        let employees = [];
+        let sessions = [];
+        let enrollments = [];
+        let savedDistributions = [];
+        let summaryChartInstance = null;
+
+        // ================= Helpers =================
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg' + (isError ? ' error' : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function showLoading(text = 'Processing...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        function parseDateSafely(dateValue) {
+            if (!dateValue) return new Date(NaN);
+            if (typeof dateValue === 'number') return new Date((dateValue - 25569) * 86400000);
+            return new Date(dateValue);
+        }
+
+        function formatDateDisplay(dateValue) {
+            const d = parseDateSafely(dateValue);
+            if (isNaN(d.getTime())) return dateValue || '-';
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // ================= Load Data =================
+        async function loadInitialData() {
+            try {
+                const empData = await DB.getAll('employees');
+                employees = empData || [];
+                sessions = await DB.getAll('offjob_sessions') || [];
+                enrollments = await DB.getAll('offjob_enrollments') || [];
+                
+                try {
+                    if (fsDb) {
+                        const q = query(collection(fsDb, 'offjob_required_attendance'), orderBy('createdAt', 'desc'));
+                        const snapshot = await getDocs(q);
+                        savedDistributions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    }
+                } catch (fbError) {
+                    console.warn("⚠️ Could not load saved distributions:", fbError.message);
+                    showToast("⚠️ Could not load saved distributions. Check Firestore Rules.", true);
+                    savedDistributions = [];
+                }
+                
+            } catch (error) {
+                console.error("Error loading data:", error);
+                showToast("Error connecting to database", true);
+            }
+        }
+
+        // ================= UI Logic =================
+        function populateSavedDistributions() {
+            const select = document.getElementById('savedDistSelect');
+            if (!select) return;
+            
+            if (savedDistributions.length === 0) {
+                select.innerHTML = '<option value="">-- No saved distributions found --</option>';
+                select.disabled = true;
+                return;
+            }
+
+            select.innerHTML = '<option value="">-- Select a saved distribution --</option>';
+            savedDistributions.forEach(d => {
+                select.innerHTML += `<option value="${d.id}">${d.courseName} (${d.date})</option>`;
+            });
+            select.disabled = false;
+        }
+
+        function populateDepartmentFilters(distRecord) {
+            const container = document.getElementById('deptFilterContainer');
+            if (!container) return;
+
+            if (!distRecord) {
+                container.innerHTML = '';
+                return;
+            }
+
+            // Get unique departments
+            const depts = [...new Set(distRecord.distribution.map(d => d.department))];
+            
+            let html = `<label class="dept-chip" style="background:#e2e8f0; border-color:#a0aec0; font-weight:bold;">
+                            <input type="checkbox" id="deptSelectAll" checked> Select All
+                        </label>`;
+            
+            depts.forEach(dept => {
+                html += `<label class="dept-chip">
+                            <input type="checkbox" class="dept-filter-cb" value="${dept}" checked> ${dept}
+                        </label>`;
+            });
+
+            container.innerHTML = html;
+
+            // Add Event Listeners
+            const selectAllCb = document.getElementById('deptSelectAll');
+            const deptCbs = document.querySelectorAll('.dept-filter-cb');
+
+            selectAllCb.addEventListener('change', (e) => {
+                deptCbs.forEach(cb => cb.checked = e.target.checked);
+                if (document.getElementById('sessionSelect').value) renderSummary();
+            });
+
+            deptCbs.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const allChecked = Array.from(deptCbs).every(c => c.checked);
+                    const someChecked = Array.from(deptCbs).some(c => c.checked);
+                    selectAllCb.checked = allChecked;
+                    selectAllCb.indeterminate = someChecked && !allChecked;
+
+                    if (document.getElementById('sessionSelect').value) renderSummary();
+                });
+            });
+        }
+
+        function populateSessions(courseCode) {
+            const sessionSelect = document.getElementById('sessionSelect');
+            if (!sessionSelect) return;
+
+            if (!courseCode) {
+                sessionSelect.innerHTML = '<option value="">-- Select Distribution First --</option>';
+                sessionSelect.disabled = true;
+                return;
+            }
+
+            const courseSessions = sessions.filter(s => String(s.course_code).trim() === String(courseCode).trim());
+            
+            if (courseSessions.length === 0) {
+                sessionSelect.innerHTML = '<option value="">-- No sessions for this course --</option>';
+                sessionSelect.disabled = true;
+                return;
+            }
+
+            courseSessions.sort((a, b) => {
+                const dateA = parseDateSafely(a.date || a.session_date || a.start_date);
+                const dateB = parseDateSafely(b.date || b.session_date || b.start_date);
+                return dateB - dateA;
+            });
+
+            sessionSelect.innerHTML = '<option value="">-- Select Session --</option>';
+            courseSessions.forEach(s => {
+                const dateStr = formatDateDisplay(s.date || s.session_date || s.start_date);
+                sessionSelect.innerHTML += `<option value="${s.session_code}">${dateStr} (${s.session_code})</option>`;
+            });
+            sessionSelect.disabled = false;
+            
+            const searchInput = document.getElementById('sessionSearch');
+            if (searchInput && searchInput.value) {
+                searchInput.dispatchEvent(new Event('input'));
+            }
+        }
+
+        function calculateActualAttendance(sessionCode) {
+            if (!sessionCode) return {};
+            const attendees = enrollments.filter(e => {
+                const eSessionCode = String(e.session_code || e.session || '').trim();
+                const status = String(e.enrollment_status || e.status || '').trim().toLowerCase();
+                const isCompleted = (status === 'completed' || status === 'pass' || status === 'مكتمل' || status === 'حضر');
+                return eSessionCode === String(sessionCode).trim() && isCompleted;
+            });
+
+            const empDeptMap = new Map();
+            employees.forEach(emp => empDeptMap.set(String(emp.id).trim(), String(emp.department || 'Unknown').trim()));
+
+            const deptCounts = {};
+            attendees.forEach(e => {
+                const dept = empDeptMap.get(String(e.employee_id).trim()) || 'Unknown';
+                deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+            });
+            return deptCounts;
+        }
+
+        function renderSummary() {
+            const distId = document.getElementById('savedDistSelect').value;
+            const sessionCode = document.getElementById('sessionSelect').value;
+            const tbody = document.getElementById('summaryTableBody');
+            const sessionTitleEl = document.getElementById('sessionHeaderTitle');
+
+            if (!distId || !sessionCode) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:2rem; color:#718096;">Please select a distribution and a session</td></tr>';
+                sessionTitleEl.textContent = 'Session Name';
+                if (summaryChartInstance) { summaryChartInstance.destroy(); summaryChartInstance = null; }
+                return;
+            }
+
+            const distRecord = savedDistributions.find(d => d.id === distId);
+            if (!distRecord) return;
+
+            // Set Title
+            sessionTitleEl.textContent = `${distRecord.courseName}`;
+            
+            const actualCounts = calculateActualAttendance(sessionCode);
+            
+            // Get selected departments from the filter
+            const selectedDepts = Array.from(document.querySelectorAll('.dept-filter-cb:checked')).map(cb => cb.value);
+            
+            // Filter out unchecked departments
+            const filteredDistribution = distRecord.distribution.filter(d => selectedDepts.includes(d.department));
+
+            const deptMap = new Map();
+            filteredDistribution.forEach(d => {
+                if (!deptMap.has(d.department)) {
+                    deptMap.set(d.department, { department: d.department, requiredAttendance: 0 });
+                }
+                deptMap.get(d.department).requiredAttendance += d.requiredAttendance;
+            });
+            
+            let allRows = Array.from(deptMap.values()).map(d => {
+                const actual = actualCounts[d.department] || 0;
+                let reqAtt = d.requiredAttendance;
+                
+                let adjustedReq = reqAtt;
+                if (actual > reqAtt) adjustedReq = actual;
+                
+                const pct = adjustedReq > 0 ? Math.round((actual / adjustedReq) * 100) : 0;
+
+                return {
+                    department: d.department,
+                    requiredAttendance: adjustedReq,
+                    actualAttended: actual,
+                    percentage: pct
+                };
+            });
+
+            // 1. Table Sorting: Descending by actual attended
+            let tableRows = [...allRows].sort((a, b) => b.actualAttended - a.actualAttended);
+            
+            let totalAdjustedReq = 0, totalActual = 0;
+            tableRows.forEach(r => {
+                totalAdjustedReq += r.requiredAttendance;
+                totalActual += r.actualAttended;
+            });
+            const totalPct = totalAdjustedReq > 0 ? Math.round((totalActual / totalAdjustedReq) * 100) : 0;
+            
+            // Add Total Row
+            tableRows.push({
+                department: 'Total',
+                requiredAttendance: totalAdjustedReq,
+                actualAttended: totalActual,
+                percentage: totalPct,
+                isTotal: true
+            });
+
+            // Draw Table exactly like the image
+            tbody.innerHTML = tableRows.map(r => {
+                const rowClass = r.isTotal ? 'total-row' : '';
+                // Make 0 and 0% red
+                const pctClass = r.percentage === 0 && !r.isTotal ? 'text-red' : '';
+                const actualClass = r.actualAttended === 0 && !r.isTotal ? 'text-red' : '';
+                
+                return `
+                    <tr class="${rowClass}">
+                        <td class="dept-name" style="${r.isTotal ? 'text-align: center;' : ''}">${r.department}</td>
+                        <td>${r.requiredAttendance}</td>
+                        <td class="${actualClass}">${r.actualAttended}</td>
+                        <td class="${pctClass}">${r.percentage}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Chart Sorting: Descending by percentage
+            let chartRows = [...allRows].sort((a, b) => b.percentage - a.percentage);
+            
+            renderChart(chartRows);
+        }
+
+        function renderChart(data) {
+            const canvas = document.getElementById('summaryChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            const chartWrapper = canvas.parentElement;
+
+            // 1. Height is fixed at 400px
+            chartWrapper.style.height = '400px';
+
+            // 2. Smart Dynamic Width
+            const widthPerDept = 80;
+            const calculatedWidth = Math.max(400, data.length * widthPerDept);
+            chartWrapper.style.width = calculatedWidth + 'px';
+
+            if (summaryChartInstance) summaryChartInstance.destroy();
+            Chart.register(ChartDataLabels);
+
+            const labels = data.map(d => d.department);
+            const percentages = data.map(d => d.percentage);
+            
+            // Color: Red for 0%, #5e9edb for others
+            const colors = percentages.map(p => p === 0 ? '#ff0000' : '#2090f9');
+
+            summaryChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Attended %',
+                        data: percentages,
+                        backgroundColor: colors,
+                        borderColor: '#000',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        barPercentage: 0.6,
+                        maxBarThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 30 } }, 
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end', 
+                            align: 'top',
+                            // Make the label text red if value is 0
+                            color: (context) => {
+                                const val = context.dataset.data[context.dataIndex];
+                                return val === 0 ? '#ff0000' : '#000000';
+                            },
+                            font: { weight: 'bold', size: 16, family: 'Tajawal' },
+                            formatter: (value) => value + '%'
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100, 
+                            ticks: { 
+                                callback: (value) => value + '%', 
+                                font: { family: 'Tajawal', size: 16 },
+                                stepSize: 20 
+                            }, 
+                            // إزالة الخطوط الخلفية للشارت (Y-axis grid lines)
+                            grid: { display: false } 
+                        },
+                        x: { 
+                            ticks: { 
+                                font: { family: 'Tajawal', size: 15, weight: 'bold' },
+                                maxRotation: 45, 
+                                minRotation: 45
+                            }, 
+                            grid: { display: false } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function buildUI() {
+            document.getElementById('app').innerHTML = `
+                <div class="navbar">
+                    <div class="logo"><h2>🎓 <span>L&D</span> System</h2></div>
+                    <div class="nav-links">
+                        <a href="index.html" class="home">🏠 Home</a>
+                        <button id="logoutBtn" class="logout">🚪 Logout</button>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="page-header">
+                        <h1>📊 Attendance Summary</h1>
+                    </div>
+
+                    <div class="selection-card">
+                        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr auto;">
+                            <div class="form-group">
+                                <label>Select Saved Distribution *</label>
+                                <select id="savedDistSelect"><option value="">Loading...</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Search Session (Date / Code)</label>
+                                <input type="text" id="sessionSearch" placeholder="Type date or code to filter...">
+                            </div>
+                            <div class="form-group">
+                                <label>Select Session *</label>
+                                <select id="sessionSelect" disabled><option value="">-- Select Distribution First --</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-primary" id="btnLoadSummary">📊 Show Summary</button>
+                            </div>
+                        </div>
+                        
+                        <!-- فلتر الأقسام يظهر هنا -->
+                        <div id="deptFilterContainer" class="dept-filter-container"></div>
+                    </div>
+
+                    <div class="summary-container">
+                        <div class="summary-table-container">
+                            <div id="sessionHeaderTitle" class="session-header-title">Session Name</div>
+                            <table class="summary-table">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Required to Attend</th>
+                                        <th>Attended</th>
+                                        <th>Attended %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="summaryTableBody">
+                                    <tr><td colspan="4" style="text-align:center; padding:2rem; color:#718096;">Select a distribution and a session to view summary</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Attendance %</h3>
+                            <div class="chart-scroll-area">
+                                <div class="chart-wrapper">
+                                    <canvas id="summaryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><p>© 2026 Learning & Development Management System</p></div>
+            `;
+
+            document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+            
+            populateSavedDistributions();
+
+            document.getElementById('savedDistSelect').addEventListener('change', (e) => {
+                const distId = e.target.value;
+                const distRecord = savedDistributions.find(d => d.id === distId);
+                if (distRecord) {
+                    populateSessions(distRecord.courseCode);
+                    populateDepartmentFilters(distRecord); // تعبئة الفلتر عند اختيار التوزيع
+                } else {
+                    populateSessions(null);
+                    populateDepartmentFilters(null);
+                }
+            });
+
+            document.getElementById('sessionSearch').addEventListener('input', (e) => {
+                const searchText = e.target.value.toLowerCase().trim();
+                const select = document.getElementById('sessionSelect');
+                
+                let firstVisible = null;
+                Array.from(select.options).forEach(option => {
+                    if (option.value === "") return;
+                    const optionText = option.text.toLowerCase();
+                    if (optionText.includes(searchText)) {
+                        option.style.display = 'block';
+                        if (!firstVisible) firstVisible = option;
+                    } else {
+                        option.style.display = 'none';
+                    }
+                });
+                
+                if (firstVisible) {
+                    select.value = firstVisible.value;
+                } else {
+                    select.value = "";
+                }
+            });
+
+            document.getElementById('btnLoadSummary').addEventListener('click', renderSummary);
+        }
+
+        // ================= Init =================
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                showLoading('Loading Data...');
+                await loadInitialData();
+                buildUI();
+                hideLoading();
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

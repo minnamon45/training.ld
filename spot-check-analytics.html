@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spot Check Analytics - L&D System</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script type="module" src="auth-guard.js"></script>
+<script type="module" src="database.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{background:#f0f4f8;padding-bottom:60px}
+
+/* Navbar */
+.navbar{background:#fff;padding:.8rem 1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem;position:sticky;top:0;z-index:999}
+.logo h2{color:#1e3a5f;font-size:1.1rem}
+.logo span{color:#2b7a4b}
+.nav-links{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.nav-links a,.nav-links button{text-decoration:none;padding:.45rem .9rem;border-radius:2rem;font-weight:600;cursor:pointer;border:none;font-size:.82rem;transition:.2s}
+.nav-links .home{background:#2b7a4b;color:#fff}
+.nav-links .refresh{background:#4299e1;color:#fff}
+.nav-links .logout{background:#e53e3e;color:#fff}
+
+/* Container */
+.container{max-width:1400px;margin:1rem auto;padding:0 1rem}
+
+/* Header */
+.page-header{background:linear-gradient(135deg,#1e3a5f,#2b7a4b);color:#fff;border-radius:1rem;padding:1.2rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem}
+.page-header h1{font-size:1.3rem;display:flex;align-items:center;gap:.5rem}
+.page-header .info{font-size:.85rem;opacity:.9}
+
+/* Filter Bar */
+.filter-bar{background:#fff;border-radius:1rem;padding:.9rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05);display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.filter-bar label{font-weight:700;color:#1e3a5f;font-size:.82rem}
+.filter-bar select,.filter-bar input{padding:.55rem .8rem;border:2px solid #e2e8f0;border-radius:.7rem;font-size:.85rem;background:#fff;cursor:pointer;font-family:inherit}
+.filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:#2b7a4b}
+.filter-bar .btn{padding:.55rem 1rem;border:none;border-radius:2rem;font-weight:700;cursor:pointer;font-size:.82rem;transition:.2s}
+.filter-bar .btn-primary{background:#2b7a4b;color:#fff}
+.filter-bar .btn-primary:hover{background:#1e5a38}
+.filter-bar .btn-secondary{background:#4299e1;color:#fff}
+.filter-bar .btn-secondary:hover{background:#3182ce}
+
+/* Range Buttons */
+.range-buttons{display:flex;gap:.3rem;flex-wrap:wrap}
+.range-btn{padding:.45rem .9rem;border:2px solid #e2e8f0;background:#fff;border-radius:2rem;font-size:.78rem;font-weight:700;cursor:pointer;color:#4a5568;transition:.15s}
+.range-btn:hover{background:#ebf8ff;border-color:#3182ce;color:#2c5282}
+.range-btn.active{background:#2b7a4b;border-color:#2b7a4b;color:#fff}
+
+/* فلاتر السنة/الشهر/الأسبوع */
+.filter-bar .date-filter-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    background: #f7fafc;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.7rem;
+    border: 2px solid #e2e8f0;
+}
+.filter-bar .date-filter-group label {
+    font-size: 0.75rem;
+    color: #4a5568;
+    font-weight: 700;
+}
+.filter-bar .date-filter-group select {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    background: #fff;
+    min-width: 110px;
+}
+.filter-bar .date-filter-group select:focus {
+    border-color: #2b7a4b;
+    outline: none;
+}
+.filter-bar .date-filter-group select:disabled {
+    background: #edf2f7;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Stats Overview */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat-card{background:#fff;border-radius:1rem;padding:.9rem;box-shadow:0 3px 12px rgba(0,0,0,.05);text-align:center;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:#2b7a4b}
+.stat-card.know::before{background:#38a169}
+.stat-card.dont::before{background:#e53e3e}
+.stat-card.pct::before{background:#d69e2e}
+.stat-card.emp::before{background:#4299e1}
+.stat-card .icon{font-size:1.6rem;margin-bottom:.25rem}
+.stat-card .lbl{font-size:.72rem;color:#718096;margin-bottom:.2rem}
+.stat-card .val{font-size:1.5rem;font-weight:900;color:#1e3a5f}
+.stat-card .sub{font-size:.7rem;color:#a0aec0;margin-top:.2rem}
+
+/* Section */
+.section{background:#fff;border-radius:1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+.section-title{color:#1e3a5f;font-size:.95rem;font-weight:700;margin-bottom:.8rem;padding-left:.6rem;border-left:3px solid #2b7a4b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem}
+.section-title .badge{background:#ebf8ff;color:#2b6cb0;padding:.2rem .65rem;border-radius:1rem;font-size:.72rem;font-weight:700}
+
+/* Two-column layout */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;direction:ltr}
+th,td{padding:.55rem .5rem;text-align:center;border-bottom:1px solid #e2e8f0}
+th{background:#1e3a5f;color:#fff;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.4px}
+tr:hover{background:#f7fafc}
+td.name-cell{text-align:left;font-weight:700;color:#2d3748}
+td.dept-cell{text-align:left;font-weight:700;color:#2d3748}
+.rank-badge{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;background:#edf2f7;border-radius:50%;font-weight:900;font-size:.78rem;color:#4a5568}
+.rank-badge.gold{background:#fefcbf;color:#744210;font-size:.9rem}
+.rank-badge.silver{background:#e2e8f0;color:#4a5568}
+.rank-badge.bronze{background:#feebc8;color:#7b341e}
+.pct-cell{font-weight:900}
+.pct-cell.good{color:#38a169}
+.pct-cell.mid{color:#d69e2e}
+.pct-cell.bad{color:#e53e3e}
+.know-cell{color:#38a169;font-weight:700}
+.dont-cell{color:#e53e3e;font-weight:700}
+.empty{text-align:center;padding:1.5rem;color:#a0aec0;font-size:.85rem}
+
+/* Chart */
+.chart-box{background:#fff;border-radius:1rem;padding:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-bottom:1rem}
+.chart-container{position:relative;height:340px;margin-top:.5rem}
+@media(max-width:768px){.chart-container{height:260px}}
+.chart-container canvas { font-family: 'Tajawal', sans-serif !important; }
+
+/* Toast */
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:#2b7a4b;color:#fff;padding:.7rem 1.1rem;border-radius:2rem;z-index:3000;font-weight:700;font-size:.85rem;box-shadow:0 5px 20px rgba(0,0,0,.2);max-width:90%;animation:slideIn .3s}
+.toast.error{background:#e53e3e}
+.toast.info{background:#4299e1}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Loading */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:none;justify-content:center;align-items:center;z-index:5000;backdrop-filter:blur(4px)}
+.loading-overlay.active{display:flex}
+.loading-spinner{text-align:center}
+.spinner{width:60px;height:60px;border:5px solid #e2e8f0;border-top-color:#2b7a4b;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-spinner p{color:#1e3a5f;font-weight:700}
+
+@media(max-width:600px){
+  .container{padding:0 .7rem}
+  .page-header{padding:1rem}
+  .page-header h1{font-size:1.1rem}
+  .filter-bar{padding:.7rem}
+  .section{padding:.8rem}
+}
+
+/* قسم استعلام الموظف */
+.emp-lookup {
+    background: linear-gradient(135deg, #4c1d95, #6b21a8);
+    border-radius: 1rem;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    color: #fff;
+    box-shadow: 0 5px 20px rgba(76, 29, 149, 0.25);
+}
+.emp-lookup h3 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.emp-lookup .lookup-form {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+.emp-lookup .lookup-form .input-group {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+}
+.emp-lookup .lookup-form label {
+    font-size: 0.75rem;
+    opacity: 0.9;
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 700;
+}
+.emp-lookup .lookup-form input {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 0.7rem;
+    font-size: 0.9rem;
+    font-family: 'Tajawal', sans-serif;
+    background: #fff;
+    color: #1e3a5f;
+    font-weight: 600;
+}
+.emp-lookup .lookup-form input:focus {
+    outline: 3px solid #fbbf24;
+}
+.emp-lookup .lookup-form .btn-lookup {
+    background: #fbbf24;
+    color: #4c1d95;
+    padding: 0.65rem 1.5rem;
+    border: none;
+    border-radius: 0.7rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: 'Tajawal', sans-serif;
+    transition: 0.2s;
+}
+.emp-lookup .lookup-form .btn-lookup:hover {
+    background: #f59e0b;
+    transform: translateY(-2px);
+}
+.emp-lookup .lookup-form .btn-clear {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'Tajawal', sans-serif;
+    transition: 0.2s;
+}
+.emp-lookup .lookup-form .btn-clear:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* نتيجة الاستعلام */
+.lookup-result { margin-top: 1rem; }
+.lookup-emp-header {
+    background: rgba(255,255,255,0.15);
+    border-radius: 0.8rem;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+}
+.lookup-emp-header .emp-info {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+.lookup-emp-header .emp-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fbbf24;
+    color: #4c1d95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.2rem;
+}
+.lookup-emp-header .emp-name {
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+.lookup-emp-header .emp-meta {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin-top: 0.15rem;
+}
+.lookup-emp-header .emp-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.lookup-emp-header .emp-stat { text-align: center; }
+.lookup-emp-header .emp-stat .val {
+    font-size: 1.4rem;
+    font-weight: 900;
+    line-height: 1;
+}
+.lookup-emp-header .emp-stat .lbl {
+    font-size: 0.7rem;
+    opacity: 0.85;
+    margin-top: 0.2rem;
+}
+.lookup-emp-header .emp-stat.know .val { color: #86efac; }
+.lookup-emp-header .emp-stat.dont .val { color: #fca5a5; }
+.lookup-emp-header .emp-stat.pct .val { color: #fde68a; }
+
+.lookup-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+}
+@media(max-width: 768px) {
+    .lookup-columns { grid-template-columns: 1fr; }
+}
+.lookup-col {
+    background: #fff;
+    border-radius: 0.8rem;
+    padding: 0.9rem;
+    color: #1e3a5f;
+}
+.lookup-col.know { border-top: 4px solid #38a169; }
+.lookup-col.dont { border-top: 4px solid #e53e3e; }
+.lookup-col h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #edf2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.lookup-col.know h4 { color: #22543d; }
+.lookup-col.dont h4 { color: #742a2a; }
+.lookup-col h4 .count {
+    background: #f0f4f8;
+    padding: 0.15rem 0.7rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+}
+.lookup-col.know h4 .count { background: #c6f6d5; color: #22543d; }
+.lookup-col.dont h4 .count { background: #fed7d7; color: #742a2a; }
+
+.lookup-topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 0.3rem;
+}
+.lookup-topic {
+    background: #f7fafc;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    border-left: 3px solid #cbd5e0;
+}
+.lookup-topic.know { border-left-color: #38a169; }
+.lookup-topic.dont { border-left-color: #e53e3e; }
+.lookup-topic .topic-name {
+    font-weight: 700;
+    color: #1e3a5f;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+.lookup-topic .topic-meta {
+    font-size: 0.72rem;
+    color: #718096;
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+}
+.lookup-topic .topic-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+.lookup-empty {
+    text-align: center;
+    padding: 1.2rem;
+    color: #a0aec0;
+    font-size: 0.82rem;
+    font-style: italic;
+}
+.lookup-error {
+    background: rgba(255,255,255,0.95);
+    border-radius: 0.8rem;
+    padding: 1.2rem;
+    text-align: center;
+    color: #742a2a;
+    font-weight: 700;
+}
+
+/* قسم Never Checked */
+.never-checked-controls {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 0.8rem;
+}
+.never-checked-controls input {
+    flex: 1;
+    min-width: 220px;
+    padding: 0.55rem 0.8rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.7rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+.never-checked-controls input:focus {
+    outline: none;
+    border-color: #2b7a4b;
+}
+.never-checked-controls select {
+    padding: 0.55rem 0.8rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.7rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: #fff;
+    cursor: pointer;
+}
+.never-checked-controls select:focus {
+    outline: none;
+    border-color: #2b7a4b;
+}
+.never-checked-controls .btn-export {
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 2rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.82rem;
+    background: #2b7a4b;
+    color: #fff;
+    transition: 0.2s;
+}
+.never-checked-controls .btn-export:hover {
+    background: #1e5a38;
+}
+
+/* ⭐ Toggle النطاق */
+.scope-toggle {
+    display: inline-flex;
+    background: #f0f4f8;
+    border-radius: 2rem;
+    padding: 0.2rem;
+    gap: 0.15rem;
+    border: 2px solid #e2e8f0;
+}
+.scope-btn {
+    padding: 0.45rem 0.9rem;
+    border: none;
+    background: transparent;
+    border-radius: 1.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #4a5568;
+    font-family: inherit;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+.scope-btn:hover {
+    background: #e2e8f0;
+}
+.scope-btn.active {
+    background: #fff;
+    color: #1e3a5f;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+}
+.scope-btn.active[data-scope="all"] {
+    background: #fed7d7;
+    color: #742a2a;
+}
+.scope-btn.active[data-scope="period"] {
+    background: #bee3f8;
+    color: #2c5282;
+}
+</style>
+
+  <!-- Unified L&D Theme, Permissions Guard & Layout -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme-unified.css">
+  <script type="module" src="layout-unified.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0B2A6B" />
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo"><h2>📊 <span>Spot Check</span> Analytics</h2></div>
+  <div class="nav-links">
+    <a href="index.html" class="home">🏠 Home</a>
+    <a href="task.html">🎯 Spot Check</a>
+    <a href="tasks-manager.html">📚 Tasks</a>
+    <button onclick="refreshData()" class="refresh">🔄 Refresh</button>
+    <button onclick="logout()" class="logout">🚪 Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>📊 Spot Check Analytics Dashboard</h1>
+      <div class="info" id="headerInfo">Loading data...</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:.72rem;opacity:.9">Last Updated</div>
+      <div style="font-weight:900" id="lastUpdated">—</div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <label>📅 Quick Range:</label>
+    <div class="range-buttons">
+      <button class="range-btn" data-range="today" onclick="setQuickRange('today')">Today</button>
+      <button class="range-btn" data-range="week" onclick="setQuickRange('week')">This Week</button>
+      <button class="range-btn" data-range="month" onclick="setQuickRange('month')">This Month</button>
+      <button class="range-btn" data-range="last30" onclick="setQuickRange('last30')">Last 30 Days</button>
+      <button class="range-btn" data-range="all" onclick="setQuickRange('all')">All Time</button>
+    </div>
+    
+    <div style="flex-basis:100%; height:0;"></div>
+    
+    <div class="date-filter-group">
+        <label>🗓️ Year:</label>
+        <select id="filterYear" onchange="onYearChange()">
+            <option value="">-- All Years --</option>
+        </select>
+        
+        <label>📅 Month:</label>
+        <select id="filterMonth" onchange="onMonthChange()" disabled>
+            <option value="">-- All Months --</option>
+        </select>
+        
+        <label>📆 Week:</label>
+        <select id="filterWeek" onchange="onWeekChange()" disabled>
+            <option value="">-- All Weeks --</option>
+        </select>
+        
+        <button class="btn btn-secondary" onclick="clearDateFilters()" style="padding:0.4rem 0.8rem; font-size:0.75rem;">✖ Clear</button>
+    </div>
+    
+    <div style="flex-basis:100%; height:0;"></div>
+    
+    <label>📆 Custom:</label>
+    <input type="date" id="dateFrom" onchange="applyCustomRange()">
+    <span>→</span>
+    <input type="date" id="dateTo" onchange="applyCustomRange()">
+    <button class="btn btn-primary" onclick="loadAnalytics()">🔄 Apply</button>
+  </div>
+
+  <!-- Overview Stats -->
+<div class="stats-grid" id="overviewStats">
+  <div class="stat-card emp">
+    <div class="icon">👥</div>
+    <div class="lbl">Employees</div>
+    <div class="val" id="statTotal">0</div>
+  </div>
+  <div class="stat-card know">
+    <div class="icon">🟢</div>
+    <div class="lbl">Know</div>
+    <div class="val" id="statKnow">0</div>
+  </div>
+  <div class="stat-card dont">
+    <div class="icon">🔴</div>
+    <div class="lbl">Don't Know</div>
+    <div class="val" id="statDont">0</div>
+  </div>
+  <div class="stat-card pct">
+    <div class="icon">📈</div>
+    <div class="lbl">Pass %</div>
+    <div class="val" id="statPct">0%</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon">🎯</div>
+    <div class="lbl">Tasks</div>
+    <div class="val" id="statTasks">0</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon">🏢</div>
+    <div class="lbl">Departments</div>
+    <div class="val" id="statDepts">0</div>
+  </div>
+</div>
+
+  <!-- Chart -->
+  <div class="chart-box">
+    <div class="section-title" style="border:none;padding:0;margin-bottom:.5rem">
+      <span>📈 Daily Trend (Unique Employees)</span>
+      <span class="badge" id="trendRange"></span>
+    </div>
+    <div class="chart-container">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Top/Bottom Employees -->
+  <div class="grid-2">
+    <div class="section">
+      <div class="section-title">
+        <span>🥇 Top 5 Employees (Highest Know %)</span>
+        <span class="badge" id="topEmpBadge">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th style="text-align:left">Name</th>
+              <th style="text-align:left">Dept</th>
+              <th>Results</th>
+              <th>Know</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="topEmpBody">
+            <tr><td colspan="6" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>🔻 Bottom 5 Employees (Lowest Know %)</span>
+        <span class="badge" id="bottomEmpBadge">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th style="text-align:left">Name</th>
+              <th style="text-align:left">Dept</th>
+              <th>Results</th>
+              <th>Don't</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="bottomEmpBody">
+            <tr><td colspan="6" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top/Bottom Departments -->
+  <div class="grid-2">
+    <div class="section">
+      <div class="section-title">
+        <span>🏆 Top Departments</span>
+        <span class="badge" id="topDeptBadge">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th style="text-align:left">Department</th>
+              <th>👥 Emp</th>
+              <th>Know</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="topDeptBody">
+            <tr><td colspan="5" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>⚠️ Bottom Departments</span>
+        <span class="badge" id="bottomDeptBadge">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th style="text-align:left">Department</th>
+              <th>👥 Emp</th>
+              <th>Don't</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="bottomDeptBody">
+            <tr><td colspan="5" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Report -->
+  <div class="section">
+    <div class="section-title">
+      <span>📅 Weekly Report (Last 8 Weeks) — Unique Employees</span>
+      <span class="badge" id="weeklyBadge">0 weeks</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Week</th>
+            <th>From</th>
+            <th>To</th>
+            <th>👥 Unique Emp</th>
+            <th>Know</th>
+            <th>Don't Know</th>
+            <th>%</th>
+            <th>Tasks</th>
+          </tr>
+        </thead>
+        <tbody id="weeklyBody">
+          <tr><td colspan="8" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Monthly Report -->
+  <div class="section">
+    <div class="section-title">
+      <span>📆 Monthly Report (Last 6 Months) — Unique Employees</span>
+      <span class="badge" id="monthlyBadge">0 months</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Month</th>
+            <th>👥 Unique Emp</th>
+            <th>Know</th>
+            <th>Don't Know</th>
+            <th>%</th>
+            <th>Tasks</th>
+            <th>Days</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyBody">
+          <tr><td colspan="7" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- قسم الموظفين اللي متسألوش قبل كدا -->
+  <div class="section" id="neverCheckedSection">
+    <div class="section-title">
+      <span id="neverCheckedTitle">🆕 الموظفين اللي متسألوش قبل كدا (Never Checked — Active Only)</span>
+      <span class="badge" id="neverCheckedBadge">0</span>
+    </div>
+
+    <div class="never-checked-controls">
+      <input type="text" id="neverCheckedSearch" placeholder="🔍 ابحث بالاسم أو الرقم الوظيفي..." autocomplete="off">
+      
+      <select id="neverCheckedDept">
+        <option value="">-- كل الأقسام --</option>
+      </select>
+
+      <!-- ⭐ Toggle النطاق -->
+      <div class="scope-toggle" role="tablist">
+        <button type="button" class="scope-btn active" data-scope="all" onclick="setNeverCheckedScope('all')">
+          🔴 Never Checked
+        </button>
+        <button type="button" class="scope-btn" data-scope="period" onclick="setNeverCheckedScope('period')">
+          📅 Not in Period
+        </button>
+      </div>
+
+      <button class="btn-export" onclick="exportNeverChecked()">📥 تصدير CSV</button>
+    </div>
+
+    <div class="table-wrap" style="max-height:500px;overflow-y:auto">
+      <table>
+        <thead style="position:sticky;top:0;z-index:10">
+          <tr>
+            <th style="width:50px">#</th>
+            <th style="text-align:left">الاسم</th>
+            <th style="text-align:left">القسم</th>
+            <th style="text-align:left">الوظيفة</th>
+            <th>الرقم الوظيفي</th>
+          </tr>
+        </thead>
+        <tbody id="neverCheckedBody">
+          <tr><td colspan="5" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- قسم استعلام عن موظف -->
+  <div class="emp-lookup">
+    <h3>🔍 استعلام عن موظف (بالرقم الوظيفي أو الاسم)</h3>
+    <div class="lookup-form">
+      <div class="input-group">
+        <label>👤 اكتب الرقم الوظيفي أو الاسم</label>
+        <input type="text" id="lookupInput" placeholder="مثال: 12230 أو أحمد محمد" autocomplete="off" list="lookupDatalist">
+        <datalist id="lookupDatalist"></datalist>
+      </div>
+      <button class="btn-lookup" onclick="lookupEmployee()">🔍 استعلام</button>
+      <button class="btn-clear" onclick="clearLookup()">✖ مسح</button>
+    </div>
+    <div id="lookupResult" class="lookup-result"></div>
+  </div>
+
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner">
+    <div class="spinner"></div>
+    <p>⏳ Loading analytics...</p>
+  </div>
+</div>
+
+<script type="module">
+import { auth, DB } from './database.js';
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+/* ===================== State ===================== */
+let employees = [];
+let savedSpotChecks = [];
+let savedResults = [];
+let currentRange = { from: null, to: null };
+let trendChartInstance = null;
+
+let dateFilter = { year: '', month: '', week: '' };
+let availableWeeks = [];
+let neverCheckedEmployees = [];
+let neverCheckedScope = 'all';  // ⭐ 'all' أو 'period'
+
+/* ===================== Helpers ===================== */
+function toast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2800);
+}
+
+function escapeHtml(s) {
+  return String(s||'').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function toISO(date) {
+  const d = new Date(date);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+// ⭐ استخراج employee_id من النتائج بكل الاحتمالات
+function extractEmployeeIdFromResult(r) {
+  if (!r) return null;
+  
+  if (r.employee_id != null && r.employee_id !== '') return String(r.employee_id).trim();
+  if (r.employeeId != null && r.employeeId !== '') return String(r.employeeId).trim();
+  if (r.empId != null && r.empId !== '') return String(r.empId).trim();
+  if (r.emp_id != null && r.emp_id !== '') return String(r.emp_id).trim();
+  
+  // استخراج من الـ id (آخر جزء بعد _)
+  if (r.id && typeof r.id === 'string' && r.id.includes('_')) {
+    const parts = r.id.split('_');
+    const lastPart = parts[parts.length - 1];
+    if (/^\d+$/.test(lastPart)) return lastPart;
+  }
+  
+  return null;
+}
+
+// ⭐ الموظف الفعّال (مش Left / Resigned / Terminated)
+function isActiveEmployee(emp) {
+  if (!emp || !emp.status) return true;
+  
+  const status = String(emp.status).trim().toLowerCase();
+  
+  const inactiveStatuses = [
+    'left', 'resigned', 'terminated', 'inactive',
+    'exited', 'dismissed', 'retired', 'suspended',
+    'استقالة', 'منتهي', 'موقوف', 'مستقيل'
+  ];
+  
+  return !inactiveStatuses.includes(status);
+}
+
+// ⭐ استبعاد المستويات الإدارية العليا من Never Checked
+function isExcludedLevel(emp) {
+  if (!emp) return false;
+  
+  const level = String(emp.level || '').trim().toLowerCase();
+  const position = String(emp.position || '').trim().toLowerCase();
+  
+  const excludedLevels = [
+    'gm', 'general manager',
+    'director',
+    'hods', 'hod',
+    'ahods', 'ahod'
+  ];
+  
+  return excludedLevels.includes(level) || excludedLevels.includes(position);
+}
+
+// ⭐ رقم الأسبوع داخل الشهر
+function getWeekNumInMonth(day) {
+    if (day >= 1 && day <= 7) return 1;
+    if (day >= 8 && day <= 14) return 2;
+    if (day >= 15 && day <= 21) return 3;
+    if (day >= 22 && day <= 28) return 4;
+    return 5;
+}
+
+function getWeekStartDayInMonth(day) {
+    if (day >= 1 && day <= 7) return 1;
+    if (day >= 8 && day <= 14) return 8;
+    if (day >= 15 && day <= 21) return 15;
+    if (day >= 22 && day <= 28) return 22;
+    return 29;
+}
+
+function getWeekEndDayInMonth(day, daysInMonth) {
+    if (day >= 1 && day <= 7) return 7;
+    if (day >= 8 && day <= 14) return 14;
+    if (day >= 15 && day <= 21) return 21;
+    if (day >= 22 && day <= 28) return 28;
+    return daysInMonth;
+}
+
+function getWeekStartISO(date) {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const weekStartDay = getWeekStartDayInMonth(day);
+    return `${year}-${String(month).padStart(2,'0')}-${String(weekStartDay).padStart(2,'0')}`;
+}
+
+function getWeekEndISO(date) {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const weekEndDay = getWeekEndDayInMonth(day, daysInMonth);
+    return `${year}-${String(month).padStart(2,'0')}-${String(weekEndDay).padStart(2,'0')}`;
+}
+
+/* ===================== Range Filtering ===================== */
+function setQuickRange(range) {
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.range-btn[data-range="${range}"]`)?.classList.add('active');
+
+  dateFilter = { year: '', month: '', week: '' };
+  const ySel = document.getElementById('filterYear');
+  const mSel = document.getElementById('filterMonth');
+  const wSel = document.getElementById('filterWeek');
+  if (ySel) ySel.value = '';
+  if (mSel) { mSel.innerHTML = '<option value="">-- All Months --</option>'; mSel.disabled = true; }
+  if (wSel) { wSel.innerHTML = '<option value="">-- All Weeks --</option>'; wSel.disabled = true; }
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  if (range === 'today') {
+    currentRange = { from: toISO(today), to: toISO(today) };
+  } else if (range === 'week') {
+    const day = today.getDate();
+    const year = today.getFullYear();
+    const month = today.getMonth() + 1;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const weekStartDay = getWeekStartDayInMonth(day);
+    const weekEndDay = getWeekEndDayInMonth(day, daysInMonth);
+    currentRange = {
+      from: `${year}-${String(month).padStart(2,'0')}-${String(weekStartDay).padStart(2,'0')}`,
+      to: `${year}-${String(month).padStart(2,'0')}-${String(weekEndDay).padStart(2,'0')}`
+    };
+  } else if (range === 'month') {
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    currentRange = { from: toISO(firstDay), to: toISO(new Date()) };
+  } else if (range === 'last30') {
+    const past = new Date(today);
+    past.setDate(past.getDate() - 30);
+    currentRange = { from: toISO(past), to: toISO(new Date()) };
+  } else if (range === 'all') {
+    currentRange = { from: null, to: null };
+  }
+
+  document.getElementById('dateFrom').value = currentRange.from || '';
+  document.getElementById('dateTo').value = currentRange.to || '';
+
+  loadAnalytics();
+}
+
+function applyCustomRange() {
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+  if (!from || !to) return;
+  currentRange = { from, to };
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  
+  dateFilter = { year: '', month: '', week: '' };
+  const ySel = document.getElementById('filterYear');
+  const mSel = document.getElementById('filterMonth');
+  const wSel = document.getElementById('filterWeek');
+  if (ySel) ySel.value = '';
+  if (mSel) { mSel.innerHTML = '<option value="">-- All Months --</option>'; mSel.disabled = true; }
+  if (wSel) { wSel.innerHTML = '<option value="">-- All Weeks --</option>'; wSel.disabled = true; }
+  
+  loadAnalytics();
+}
+
+function isDateInRange(iso) {
+  if (!iso) return false;
+  if (currentRange.from && iso < currentRange.from) return false;
+  if (currentRange.to && iso > currentRange.to) return false;
+  return true;
+}
+
+/* ===================== Year / Month / Week Filters ===================== */
+function extractYears() {
+    const years = new Set();
+    savedSpotChecks.forEach(sc => {
+        if (sc.date) years.add(sc.date.substring(0, 4));
+    });
+    return [...years].sort().reverse();
+}
+
+function extractMonths(year) {
+    const months = new Set();
+    savedSpotChecks.forEach(sc => {
+        if (sc.date && sc.date.startsWith(year)) {
+            months.add(sc.date.substring(0, 7));
+        }
+    });
+    return [...months].sort().reverse();
+}
+
+function extractWeeks(month) {
+    const [yearStr, monthStr] = month.split('-');
+    const year = parseInt(yearStr);
+    const monthNum = parseInt(monthStr);
+    const daysInMonth = new Date(year, monthNum, 0).getDate();
+    
+    const weekRanges = [
+        { weekNum: 1, from: 1, to: 7 },
+        { weekNum: 2, from: 8, to: 14 },
+        { weekNum: 3, from: 15, to: 21 },
+        { weekNum: 4, from: 22, to: 28 },
+    ];
+    
+    if (daysInMonth >= 29) {
+        weekRanges.push({ weekNum: 5, from: 29, to: daysInMonth });
+    }
+    
+    return weekRanges.map(r => {
+        const fromISO = `${yearStr}-${monthStr}-${String(r.from).padStart(2,'0')}`;
+        const toISO_ = `${yearStr}-${monthStr}-${String(r.to).padStart(2,'0')}`;
+        return {
+            start: fromISO,
+            end: toISO_,
+            weekNum: r.weekNum,
+            label: `Week ${r.weekNum} (${fmtDate(fromISO)} → ${fmtDate(toISO_)})`
+        };
+    }).reverse();
+}
+
+function getWeekNumber(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function populateYearFilter() {
+    const select = document.getElementById('filterYear');
+    if (!select) return;
+    const years = extractYears();
+    select.innerHTML = '<option value="">-- All Years --</option>' + 
+        years.map(y => `<option value="${y}">${y}</option>`).join('');
+}
+
+function onYearChange() {
+    const year = document.getElementById('filterYear').value;
+    dateFilter.year = year;
+    dateFilter.month = '';
+    dateFilter.week = '';
+    
+    const monthSelect = document.getElementById('filterMonth');
+    const weekSelect = document.getElementById('filterWeek');
+    
+    if (year) {
+        const months = extractMonths(year);
+        monthSelect.innerHTML = '<option value="">-- All Months --</option>' +
+            months.map(m => {
+                const label = new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+                return `<option value="${m}">${label}</option>`;
+            }).join('');
+        monthSelect.disabled = false;
+    } else {
+        monthSelect.innerHTML = '<option value="">-- All Months --</option>';
+        monthSelect.disabled = true;
+    }
+    
+    weekSelect.innerHTML = '<option value="">-- All Weeks --</option>';
+    weekSelect.disabled = true;
+    
+    applyDateFilters();
+}
+
+function onMonthChange() {
+    const month = document.getElementById('filterMonth').value;
+    dateFilter.month = month;
+    dateFilter.week = '';
+    
+    const weekSelect = document.getElementById('filterWeek');
+    
+    if (month) {
+        availableWeeks = extractWeeks(month);
+        weekSelect.innerHTML = '<option value="">-- All Weeks --</option>' +
+            availableWeeks.map(w => `<option value="${w.start}">${w.label}</option>`).join('');
+        weekSelect.disabled = false;
+    } else {
+        weekSelect.innerHTML = '<option value="">-- All Weeks --</option>';
+        weekSelect.disabled = true;
+    }
+    
+    applyDateFilters();
+}
+
+function onWeekChange() {
+    const weekStart = document.getElementById('filterWeek').value;
+    dateFilter.week = weekStart;
+    
+    if (weekStart) {
+        const week = availableWeeks.find(w => w.start === weekStart);
+        if (week) {
+            document.getElementById('dateFrom').value = week.start;
+            document.getElementById('dateTo').value = week.end;
+        }
+    }
+    
+    applyDateFilters();
+}
+
+function applyDateFilters() {
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+    
+    let from = null, to = null;
+    
+    if (dateFilter.week) {
+        const week = availableWeeks.find(w => w.start === dateFilter.week);
+        if (week) {
+            from = week.start;
+            to = week.end;
+        }
+    } else if (dateFilter.month) {
+        const [y, m] = dateFilter.month.split('-');
+        const firstDay = `${y}-${m}-01`;
+        const lastDay = new Date(parseInt(y), parseInt(m), 0).getDate();
+        const lastDayStr = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+        from = firstDay;
+        to = lastDayStr;
+    } else if (dateFilter.year) {
+        from = `${dateFilter.year}-01-01`;
+        to = `${dateFilter.year}-12-31`;
+    }
+    
+    currentRange = { from, to };
+    
+    document.getElementById('dateFrom').value = from || '';
+    document.getElementById('dateTo').value = to || '';
+    
+    loadAnalytics();
+}
+
+function clearDateFilters() {
+    dateFilter = { year: '', month: '', week: '' };
+    document.getElementById('filterYear').value = '';
+    document.getElementById('filterMonth').innerHTML = '<option value="">-- All Months --</option>';
+    document.getElementById('filterMonth').disabled = true;
+    document.getElementById('filterWeek').innerHTML = '<option value="">-- All Weeks --</option>';
+    document.getElementById('filterWeek').disabled = true;
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    currentRange = { from: null, to: null };
+    
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.range-btn[data-range="all"]')?.classList.add('active');
+    
+    loadAnalytics();
+}
+
+function setCurrentPeriodFilters() {
+    const now = new Date();
+    const currentYear = String(now.getFullYear());
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    const yearSelect = document.getElementById('filterYear');
+    if (!yearSelect) return;
+    
+    const yearExists = [...yearSelect.options].some(o => o.value === currentYear);
+    if (!yearExists) {
+        const opt = document.createElement('option');
+        opt.value = currentYear;
+        opt.textContent = currentYear;
+        yearSelect.appendChild(opt);
+        const opts = [...yearSelect.options].slice(1);
+        opts.sort((a, b) => b.value.localeCompare(a.value));
+        opts.forEach(o => yearSelect.appendChild(o));
+    }
+    
+    yearSelect.value = currentYear;
+    dateFilter.year = currentYear;
+    
+    const monthSelect = document.getElementById('filterMonth');
+    let months = extractMonths(currentYear);
+    
+    if (!months.includes(currentMonth)) {
+        months.push(currentMonth);
+        months.sort().reverse();
+    }
+    
+    monthSelect.innerHTML = '<option value="">-- All Months --</option>' +
+        months.map(m => {
+            const label = new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+            return `<option value="${m}">${label}</option>`;
+        }).join('');
+    monthSelect.disabled = false;
+    monthSelect.value = currentMonth;
+    dateFilter.month = currentMonth;
+    
+    const weekSelect = document.getElementById('filterWeek');
+    availableWeeks = extractWeeks(currentMonth);
+    
+    const weekStart = getWeekStartISO(now);
+    const weekExists = availableWeeks.some(w => w.start === weekStart);
+    
+    if (!weekExists) {
+        const weekEnd = getWeekEndISO(now);
+        const weekNum = getWeekNumInMonth(now.getDate());
+        availableWeeks.unshift({
+            start: weekStart,
+            end: weekEnd,
+            weekNum: weekNum,
+            label: `Week ${weekNum} (${fmtDate(weekStart)} → ${fmtDate(weekEnd)})`
+        });
+        availableWeeks.sort((a, b) => b.start.localeCompare(a.start));
+    }
+    
+    weekSelect.innerHTML = '<option value="">-- All Weeks --</option>' +
+        availableWeeks.map(w => `<option value="${w.start}">${w.label}</option>`).join('');
+    weekSelect.disabled = false;
+    weekSelect.value = weekStart;
+    dateFilter.week = weekStart;
+    
+    const week = availableWeeks.find(w => w.start === weekStart);
+    if (week) {
+        currentRange = { from: week.start, to: week.end };
+        document.getElementById('dateFrom').value = week.start;
+        document.getElementById('dateTo').value = week.end;
+    }
+    
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+}
+
+/* ===================== Load Data ===================== */
+async function loadData() {
+  try {
+    const emps = await DB.getAll('employees') || [];
+    
+    employees = emps.map(e => {
+      const docId = String(e.id || '');
+      const realEmpId = String(
+        e.employeeId || e.employee_id || e.empId || e.emp_id ||
+        e.employeeNumber || e.code || e.staffId || docId
+      );
+      
+      return {
+        id: realEmpId,
+        docId: docId,
+        name: e.fullName || e.name || e.full_name || e.employeeName || '',
+        department: (e.department || e.administration || e.admin || e.dept || '').trim(),
+        position: (e.position || e.jobTitle || e.job_title || '').trim(),
+        status: String(e.status || '').trim(),
+        level: String(e.level || '').trim()
+      };
+    });
+
+    savedSpotChecks = await DB.getAll('spot_checks') || [];
+    savedResults    = await DB.getAll('spot_check_results') || [];
+
+    console.log('✅ Data loaded:', {
+      employees: employees.length,
+      spotChecks: savedSpotChecks.length,
+      results: savedResults.length
+    });
+
+    const statuses = {};
+    employees.forEach(e => {
+      const s = e.status || '(empty)';
+      statuses[s] = (statuses[s] || 0) + 1;
+    });
+    console.log('📊 Employee statuses:', statuses);
+
+    const levels = {};
+    employees.forEach(e => {
+      const l = e.level || '(empty)';
+      levels[l] = (levels[l] || 0) + 1;
+    });
+    console.log('📊 Employee levels:', levels);
+
+    populateYearFilter();
+    populateLookupDatalist();
+    populateNeverCheckedDepts();
+  } catch (err) {
+    console.error('Load error:', err);
+    toast('Failed to load data', 'error');
+  }
+}
+
+/* ===================== Main Analytics ===================== */
+function loadAnalytics() {
+  showLoading(true);
+  try {
+    const filteredChecks = savedSpotChecks.filter(sc => isDateInRange(sc.date));
+    const filteredCheckIds = new Set(filteredChecks.map(sc => String(sc.id)));
+    
+    const filteredResults = savedResults
+      .filter(r => filteredCheckIds.has(String(r.spot_check_id)))
+      .map(r => ({
+        ...r,
+        _empId: extractEmployeeIdFromResult(r)
+      }));
+
+    document.getElementById('headerInfo').textContent =
+      `${filteredChecks.length} spot checks • ${filteredResults.length} total results`;
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+
+    renderOverview(filteredChecks, filteredResults);
+    renderTrendChart(filteredChecks, filteredResults);
+    renderTopEmployees(filteredResults);
+    renderBottomEmployees(filteredResults);
+    renderTopDepartments(filteredResults);
+    renderBottomDepartments(filteredResults);
+    renderWeeklyReport();
+    renderMonthlyReport();
+    computeNeverCheckedEmployees(filteredResults);  // ⭐ نمرر filteredResults
+
+    showLoading(false);
+    toast('✅ Analytics updated');
+  } catch (err) {
+    console.error(err);
+    showLoading(false);
+    toast('Failed to render analytics', 'error');
+  }
+}
+
+function showLoading(show) {
+  document.getElementById('loadingOverlay').classList.toggle('active', show);
+}
+
+/* ===================== Overview Stats (Unique Employees) ===================== */
+function renderOverview(checks, results) {
+  const validResults = results.filter(r => r._empId);
+  
+  const uniqueEmpIds = new Set(validResults.map(r => r._empId));
+  const totalUniqueEmp = uniqueEmpIds.size;
+
+  const empResults = {};
+  validResults.forEach(r => {
+    const eid = r._empId;
+    if (!empResults[eid]) empResults[eid] = { know: 0, dont: 0 };
+    if (r.result === 'KNOW') empResults[eid].know++;
+    else empResults[eid].dont++;
+  });
+
+  let knowEmp = 0, dontEmp = 0;
+  Object.values(empResults).forEach(e => {
+    if (e.know > 0) knowEmp++;
+    else dontEmp++;
+  });
+
+  const pct = totalUniqueEmp ? (knowEmp / totalUniqueEmp * 100) : 0;
+
+  const uniqueDates = new Set(checks.map(c => c.date)).size;
+  const uniqueTasks = new Set(checks.map(c => c.task_id)).size;
+  const uniqueDepts = new Set(validResults.map(r => r.department)).size;
+
+  // ⭐ الأرقام الأساسية
+  document.getElementById('statTotal').textContent = totalUniqueEmp;
+  document.getElementById('statKnow').textContent = knowEmp;
+  document.getElementById('statDont').textContent = dontEmp;
+  document.getElementById('statPct').textContent = `${pct.toFixed(2)}%`;
+  document.getElementById('statTasks').textContent = uniqueTasks;
+  document.getElementById('statDepts').textContent = uniqueDepts;
+
+  document.getElementById('trendRange').textContent = currentRange.from
+    ? `${fmtDate(currentRange.from)} → ${fmtDate(currentRange.to)}`
+    : 'All Time';
+}
+
+/* ===================== Trend Chart (Unique Employees per Day) ===================== */
+function renderTrendChart(checks, results) {
+  const byDate = {};
+  
+  checks.forEach(sc => {
+    if (!byDate[sc.date]) {
+      byDate[sc.date] = { 
+        empKnow: new Set(),
+        empDont: new Set(),
+        allEmp: new Set()
+      };
+    }
+  });
+
+  results.forEach(r => {
+    const eid = r._empId;
+    if (!eid) return;
+    
+    const sc = checks.find(c => String(c.id) === String(r.spot_check_id));
+    if (!sc) return;
+    
+    byDate[sc.date].allEmp.add(eid);
+    if (r.result === 'KNOW') {
+      byDate[sc.date].empKnow.add(eid);
+    }
+  });
+
+  Object.keys(byDate).forEach(d => {
+    byDate[d].allEmp.forEach(eid => {
+      if (!byDate[d].empKnow.has(eid)) {
+        byDate[d].empDont.add(eid);
+      }
+    });
+  });
+
+  const dates = Object.keys(byDate).sort();
+  const knowData = dates.map(d => byDate[d].empKnow.size);
+  const dontData = dates.map(d => byDate[d].empDont.size);
+  const pctData = dates.map(d => {
+    const t = byDate[d].allEmp.size;
+    return t ? +(byDate[d].empKnow.size / t * 100).toFixed(2) : 0;
+  });
+
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  if (trendChartInstance) trendChartInstance.destroy();
+
+  if (typeof ChartDataLabels !== 'undefined' && !Chart.registry.plugins.get('datalabels')) {
+    Chart.register(ChartDataLabels);
+  }
+
+  const maxCount = Math.max(...knowData, ...dontData, 1);
+
+  trendChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: dates.map(d => fmtDate(d)),
+      datasets: [
+        {
+          label: 'Employees (Know)',
+          data: knowData,
+          backgroundColor: '#38a169',
+          borderColor: '#2f855a',
+          borderWidth: 1,
+          order: 2,
+          yAxisID: 'y1',
+          datalabels: {
+            display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
+            anchor: 'end',
+            align: 'end',
+            offset: 2,
+            color: '#22543d',
+            backgroundColor: 'rgba(240, 255, 244, 0.9)',
+            borderRadius: 4,
+            padding: { top: 2, bottom: 2, left: 4, right: 4 },
+            font: { family: 'Tajawal', size: 11, weight: 'bold' },
+            formatter: (value) => value > 0 ? value : ''
+          }
+        },
+        {
+          label: "Employees (Don't Know)",
+          data: dontData,
+          backgroundColor: '#e53e3e',
+          borderColor: '#c53030',
+          borderWidth: 1,
+          order: 2,
+          yAxisID: 'y1',
+          datalabels: {
+            display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
+            anchor: 'end',
+            align: 'end',
+            offset: 2,
+            color: '#742a2a',
+            backgroundColor: 'rgba(255, 245, 245, 0.9)',
+            borderRadius: 4,
+            padding: { top: 2, bottom: 2, left: 4, right: 4 },
+            font: { family: 'Tajawal', size: 11, weight: 'bold' },
+            formatter: (value) => value > 0 ? value : ''
+          }
+        },
+        {
+          label: 'Employee Pass %',
+          data: pctData,
+          type: 'line',
+          borderColor: '#d69e2e',
+          backgroundColor: '#fefcbf',
+          borderWidth: 3,
+          pointRadius: 6,
+          pointBackgroundColor: '#fefcbf',
+          pointBorderColor: '#d69e2e',
+          pointBorderWidth: 2,
+          tension: 0.3,
+          order: 1,
+          yAxisID: 'y2',
+          datalabels: {
+            display: true,
+            anchor: 'top',
+            align: 'top',
+            offset: 6,
+            color: '#744210',
+            backgroundColor: 'rgba(254, 252, 191, 0.95)',
+            borderRadius: 4,
+            padding: { top: 2, bottom: 2, left: 4, right: 4 },
+            font: { family: 'Tajawal', size: 11, weight: 'bold' },
+            formatter: (value) => value.toFixed(1) + '%'
+          }
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 30, bottom: 5 } },
+      plugins: {
+        legend: { 
+          position: 'bottom', 
+          labels: { 
+            font: { family: 'Tajawal', size: 12, weight: '700' }, 
+            usePointStyle: true, 
+            padding: 15 
+          } 
+        },
+        tooltip: { 
+          backgroundColor: '#1e3a5f', 
+          titleFont: { family: 'Tajawal' }, 
+          bodyFont: { family: 'Tajawal' } 
+        },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { 
+          grid: { display: false }, 
+          ticks: { 
+            font: { family: 'Tajawal', size: 11 },
+            maxRotation: 45,
+            minRotation: 0
+          } 
+        },
+        y1: { 
+          type: 'linear', 
+          position: 'left', 
+          beginAtZero: true, 
+          title: { display: true, text: 'Unique Employees', font: { family: 'Tajawal', size: 11 } }, 
+          ticks: { font: { family: 'Tajawal', size: 11 }, precision: 0 },
+          suggestedMax: maxCount * 1.2
+        },
+        y2: { 
+          type: 'linear', 
+          position: 'right', 
+          beginAtZero: true, 
+          max: 100, 
+          title: { display: true, text: 'Pass %', font: { family: 'Tajawal', size: 11 }, color: '#d69e2e' }, 
+          ticks: { font: { family: 'Tajawal', size: 11 }, color: '#d69e2e', callback: v => v + '%' }, 
+          grid: { drawOnChartArea: false } 
+        }
+      }
+    }
+  });
+}
+
+/* ===================== Employee Analytics ===================== */
+function getEmployeeStats(results) {
+  const stats = {};
+  results.forEach(r => {
+    const eid = r._empId;
+    if (!eid) return;
+    
+    if (!stats[eid]) stats[eid] = { id: eid, know: 0, dont: 0, total: 0 };
+    if (r.result === 'KNOW') stats[eid].know++;
+    else stats[eid].dont++;
+    stats[eid].total++;
+  });
+
+  return Object.values(stats).map(s => {
+    const emp = employees.find(e => 
+      String(e.id) === s.id || String(e.docId) === s.id
+    );
+    return {
+      ...s,
+      name: emp?.name || `#${s.id}`,
+      department: emp?.department || '—',
+      position: emp?.position || '',
+      pct: s.total ? (s.know / s.total * 100) : 0
+    };
+  });
+}
+
+function renderTopEmployees(results) {
+  const stats = getEmployeeStats(results);
+  const filtered = stats.filter(s => s.total >= 1);
+
+  const top = [...filtered]
+    .sort((a, b) => {
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      return b.total - a.total;
+    })
+    .slice(0, 5);
+
+  const body = document.getElementById('topEmpBody');
+  document.getElementById('topEmpBadge').textContent = `${filtered.length} employees`;
+
+  if (top.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = top.map((s, i) => {
+    const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    return `<tr>
+      <td><span class="rank-badge ${rankCls}">${i+1}</span></td>
+      <td class="name-cell">${escapeHtml(s.name)}</td>
+      <td class="dept-cell">${escapeHtml(s.department)}</td>
+      <td>${s.total}</td>
+      <td class="know-cell">${s.know}</td>
+      <td class="pct-cell good">${s.pct.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBottomEmployees(results) {
+  const stats = getEmployeeStats(results);
+  const filtered = stats.filter(s => s.total >= 1);
+
+  const bottom = [...filtered]
+    .sort((a, b) => {
+      if (a.pct !== b.pct) return a.pct - b.pct;
+      return b.total - a.total;
+    })
+    .slice(0, 5);
+
+  const body = document.getElementById('bottomEmpBody');
+  document.getElementById('bottomEmpBadge').textContent = `${filtered.length} employees`;
+
+  if (bottom.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = bottom.map((s, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td class="name-cell">${escapeHtml(s.name)}</td>
+      <td class="dept-cell">${escapeHtml(s.department)}</td>
+      <td>${s.total}</td>
+      <td class="dont-cell">${s.dont}</td>
+      <td class="pct-cell bad">${s.pct.toFixed(1)}%</td>
+    </tr>
+  `).join('');
+}
+
+/* ===================== Department Analytics (Unique Employees) ===================== */
+function getDeptStats(results) {
+  const stats = {};
+  results.forEach(r => {
+    const eid = r._empId;
+    if (!eid) return;
+    
+    const d = r.department || '—';
+    if (!stats[d]) stats[d] = { 
+      department: d, 
+      empKnow: new Set(),
+      empDont: new Set(),
+      allEmp: new Set()
+    };
+    stats[d].allEmp.add(eid);
+    if (r.result === 'KNOW') stats[d].empKnow.add(eid);
+    else stats[d].empDont.add(eid);
+  });
+
+  return Object.values(stats).map(s => {
+    const dontOnly = new Set();
+    s.allEmp.forEach(eid => {
+      if (!s.empKnow.has(eid)) dontOnly.add(eid);
+    });
+
+    const totalEmp = s.allEmp.size;
+    const knowEmp = s.empKnow.size;
+    const dontEmp = dontOnly.size;
+    const pct = totalEmp ? (knowEmp / totalEmp * 100) : 0;
+
+    return {
+      department: s.department,
+      total: totalEmp,
+      know: knowEmp,
+      dont: dontEmp,
+      pct
+    };
+  });
+}
+
+function renderTopDepartments(results) {
+  const stats = getDeptStats(results);
+  const top = [...stats].sort((a, b) => {
+    if (b.pct !== a.pct) return b.pct - a.pct;
+    return b.total - a.total;
+  }).slice(0, 7);
+
+  const body = document.getElementById('topDeptBody');
+  document.getElementById('topDeptBadge').textContent = `${stats.length} departments`;
+
+  if (top.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = top.map((s, i) => {
+    const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    return `<tr>
+      <td><span class="rank-badge ${rankCls}">${i+1}</span></td>
+      <td class="dept-cell">${escapeHtml(s.department)}</td>
+      <td><strong>${s.total}</strong></td>
+      <td class="know-cell">${s.know}</td>
+      <td class="pct-cell good">${s.pct.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBottomDepartments(results) {
+  const stats = getDeptStats(results);
+  const bottom = [...stats].sort((a, b) => {
+    if (a.pct !== b.pct) return a.pct - b.pct;
+    return b.total - a.total;
+  }).slice(0, 7);
+
+  const body = document.getElementById('bottomDeptBody');
+  document.getElementById('bottomDeptBadge').textContent = `${stats.length} departments`;
+
+  if (bottom.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = bottom.map((s, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td class="dept-cell">${escapeHtml(s.department)}</td>
+      <td><strong>${s.total}</strong></td>
+      <td class="dont-cell">${s.dont}</td>
+      <td class="pct-cell bad">${s.pct.toFixed(1)}%</td>
+    </tr>
+  `).join('');
+}
+
+/* ===================== Weekly Report (Unique Employees) ===================== */
+function renderWeeklyReport() {
+  const byWeek = {};
+  
+  savedSpotChecks.forEach(sc => {
+    if (!sc.date) return;
+    
+    const [yearStr, monthStr, dayStr] = sc.date.split('-');
+    const day = parseInt(dayStr);
+    const weekStartDay = getWeekStartDayInMonth(day);
+    const daysInMonth = new Date(parseInt(yearStr), parseInt(monthStr), 0).getDate();
+    const weekEndDay = getWeekEndDayInMonth(day, daysInMonth);
+    
+    const weekStart = `${yearStr}-${monthStr}-${String(weekStartDay).padStart(2,'0')}`;
+    const weekEnd = `${yearStr}-${monthStr}-${String(weekEndDay).padStart(2,'0')}`;
+    
+    if (!byWeek[weekStart]) byWeek[weekStart] = {
+      start: weekStart,
+      end: weekEnd,
+      taskIds: new Set(),
+      empKnow: new Set(),
+      empDont: new Set(),
+      allEmp: new Set()
+    };
+    byWeek[weekStart].taskIds.add(String(sc.task_id));
+  });
+
+  savedResults.forEach(r => {
+    const eid = extractEmployeeIdFromResult(r);
+    if (!eid) return;
+    
+    const sc = savedSpotChecks.find(c => String(c.id) === String(r.spot_check_id));
+    if (!sc || !sc.date) return;
+    
+    const [yearStr, monthStr, dayStr] = sc.date.split('-');
+    const day = parseInt(dayStr);
+    const weekStartDay = getWeekStartDayInMonth(day);
+    const weekStart = `${yearStr}-${monthStr}-${String(weekStartDay).padStart(2,'0')}`;
+    
+    if (!byWeek[weekStart]) return;
+    
+    byWeek[weekStart].allEmp.add(eid);
+    if (r.result === 'KNOW') byWeek[weekStart].empKnow.add(eid);
+  });
+
+  Object.values(byWeek).forEach(w => {
+    w.allEmp.forEach(eid => {
+      if (!w.empKnow.has(eid)) w.empDont.add(eid);
+    });
+  });
+
+  const weeks = Object.values(byWeek)
+    .sort((a, b) => b.start.localeCompare(a.start))
+    .slice(0, 8);
+
+  const body = document.getElementById('weeklyBody');
+  document.getElementById('weeklyBadge').textContent = `${weeks.length} weeks`;
+
+  if (weeks.length === 0) {
+    body.innerHTML = '<tr><td colspan="8" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = weeks.map(w => {
+    const totalEmp = w.allEmp.size;
+    const knowEmp = w.empKnow.size;
+    const dontEmp = w.empDont.size;
+    const pct = totalEmp ? (knowEmp / totalEmp * 100) : 0;
+    const pctCls = pct >= 95 ? 'good' : pct >= 80 ? 'mid' : 'bad';
+    
+    const [y, m, d] = w.start.split('-');
+    const weekNum = getWeekNumInMonth(parseInt(d));
+    const monthLabel = new Date(w.start + 'T00:00:00').toLocaleDateString('en-GB', {month:'short', year:'numeric'});
+    
+    return `<tr>
+      <td class="dept-cell">${monthLabel} — Week ${weekNum}</td>
+      <td>${fmtDate(w.start)}</td>
+      <td>${fmtDate(w.end)}</td>
+      <td><strong>${totalEmp}</strong></td>
+      <td class="know-cell">${knowEmp}</td>
+      <td class="dont-cell">${dontEmp}</td>
+      <td class="pct-cell ${pctCls}">${pct.toFixed(1)}%</td>
+      <td>${w.taskIds.size}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ===================== Monthly Report (Unique Employees) ===================== */
+function renderMonthlyReport() {
+  const byMonth = {};
+  
+  savedSpotChecks.forEach(sc => {
+    if (!sc.date) return;
+    const monthKey = sc.date.substring(0, 7);
+    if (!byMonth[monthKey]) byMonth[monthKey] = {
+      month: monthKey,
+      taskIds: new Set(),
+      dates: new Set(),
+      empKnow: new Set(),
+      empDont: new Set(),
+      allEmp: new Set()
+    };
+    byMonth[monthKey].taskIds.add(String(sc.task_id));
+    byMonth[monthKey].dates.add(sc.date);
+  });
+
+  savedResults.forEach(r => {
+    const eid = extractEmployeeIdFromResult(r);
+    if (!eid) return;
+    
+    const sc = savedSpotChecks.find(c => String(c.id) === String(r.spot_check_id));
+    if (!sc || !sc.date) return;
+    const monthKey = sc.date.substring(0, 7);
+    if (!byMonth[monthKey]) return;
+    
+    byMonth[monthKey].allEmp.add(eid);
+    if (r.result === 'KNOW') byMonth[monthKey].empKnow.add(eid);
+  });
+
+  Object.values(byMonth).forEach(m => {
+    m.allEmp.forEach(eid => {
+      if (!m.empKnow.has(eid)) m.empDont.add(eid);
+    });
+  });
+
+  const months = Object.values(byMonth)
+    .sort((a, b) => b.month.localeCompare(a.month))
+    .slice(0, 6);
+
+  const body = document.getElementById('monthlyBody');
+  document.getElementById('monthlyBadge').textContent = `${months.length} months`;
+
+  if (months.length === 0) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">No data</td></tr>';
+    return;
+  }
+
+  body.innerHTML = months.map(m => {
+    const totalEmp = m.allEmp.size;
+    const knowEmp = m.empKnow.size;
+    const dontEmp = m.empDont.size;
+    const pct = totalEmp ? (knowEmp / totalEmp * 100) : 0;
+    const pctCls = pct >= 95 ? 'good' : pct >= 80 ? 'mid' : 'bad';
+    const monthLabel = new Date(m.month + '-01T00:00:00').toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+    
+    return `<tr>
+      <td class="dept-cell">${monthLabel}</td>
+      <td><strong>${totalEmp}</strong></td>
+      <td class="know-cell">${knowEmp}</td>
+      <td class="dont-cell">${dontEmp}</td>
+      <td class="pct-cell ${pctCls}">${pct.toFixed(1)}%</td>
+      <td>${m.taskIds.size}</td>
+      <td>${m.dates.size}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ===================== Never Checked Employees ===================== */
+// ⭐ تغيير نطاق Never Checked
+function setNeverCheckedScope(scope) {
+  neverCheckedScope = scope;
+  
+  // تحديث active class
+  document.querySelectorAll('.scope-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.scope === scope);
+  });
+  
+  // تحديث العنوان
+  const titleSpan = document.getElementById('neverCheckedTitle');
+  if (titleSpan) {
+    titleSpan.textContent = scope === 'all'
+      ? '🆕 الموظفين اللي متسألوش قبل كدا (Never Checked — Active Only)'
+      : '🆕 الموظفين اللي متسألوش في الفترة المختارة (Not in Period — Active Only)';
+  }
+  
+  // إعادة الحساب
+  loadAnalytics();
+}
+
+function computeNeverCheckedEmployees(filteredResults = null) {
+  // ⭐ اختيار المصدر حسب النطاق
+  const sourceResults = (neverCheckedScope === 'period' && filteredResults)
+    ? filteredResults
+    : savedResults;
+
+  const checkedIds = new Set();
+  let missingCount = 0;
+  
+  sourceResults.forEach(r => {
+    const eid = r._empId || extractEmployeeIdFromResult(r);
+    if (eid) {
+      checkedIds.add(String(eid).trim());
+    } else {
+      missingCount++;
+    }
+  });
+
+  console.log(`🔍 Scope: ${neverCheckedScope} | Source: ${sourceResults.length} results | Unique checked: ${checkedIds.size} | Missing: ${missingCount}`);
+
+  // فلترة: (مش متسأل) + (فعّال) + (مش إدارة عليا)
+  neverCheckedEmployees = employees
+    .filter(e => {
+      const empId = String(e.id).trim();
+      const docId = String(e.docId || '').trim();
+      const isChecked = checkedIds.has(empId) || checkedIds.has(docId);
+      
+      if (isChecked) return false;
+      if (!isActiveEmployee(e)) return false;
+      if (isExcludedLevel(e)) return false;
+      
+      return true;
+    })
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+  console.log(`🔍 Never checked (${neverCheckedScope}):`, neverCheckedEmployees.length);
+  
+  const leftCount = employees.filter(e => !isActiveEmployee(e)).length;
+  const mgmtCount = employees.filter(e => isActiveEmployee(e) && isExcludedLevel(e)).length;
+  console.log('🔍 Inactive excluded:', leftCount, '| Management excluded:', mgmtCount);
+
+  renderNeverChecked();
+}
+
+function renderNeverChecked() {
+  const body = document.getElementById('neverCheckedBody');
+  const badge = document.getElementById('neverCheckedBadge');
+  
+  const search = (document.getElementById('neverCheckedSearch')?.value || '').trim().toLowerCase();
+  const dept = (document.getElementById('neverCheckedDept')?.value || '').trim();
+
+  let list = neverCheckedEmployees;
+  if (search) {
+    list = list.filter(e => 
+      (e.name || '').toLowerCase().includes(search) || String(e.id).includes(search)
+    );
+  }
+  if (dept) {
+    list = list.filter(e => (e.department || '') === dept);
+  }
+
+  // ⭐ الـ badge بيوضح النطاق
+  const scopeLabel = neverCheckedScope === 'all' ? 'never checked' : 'not in period';
+  badge.textContent = `${list.length} / ${neverCheckedEmployees.length} ${scopeLabel}`;
+  
+  if (list.length === 0) {
+    const msg = neverCheckedScope === 'all'
+      ? '🎉 كل الموظفين الفعّالين اتسألوا قبل كدا'
+      : '🎉 كل الموظفين الفعّالين اتسألوا في الفترة المختارة';
+    body.innerHTML = `<tr><td colspan="5" class="empty">${msg}</td></tr>`;
+    return;
+  }
+
+  const displayList = list.slice(0, 300);
+  body.innerHTML = displayList.map((e, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td class="name-cell">${escapeHtml(e.name) || '—'}</td>
+      <td class="dept-cell">${escapeHtml(e.department) || '—'}</td>
+      <td style="text-align:left;color:#4a5568">${escapeHtml(e.position) || '—'}</td>
+      <td><strong>${escapeHtml(e.id)}</strong></td>
+    </tr>
+  `).join('') + (list.length > 300 ? 
+    `<tr><td colspan="5" class="empty">... و ${list.length - 300} موظف آخر (استخدم البحث أو التصدير)</td></tr>` : '');
+}
+
+function populateNeverCheckedDepts() {
+  const select = document.getElementById('neverCheckedDept');
+  if (!select) return;
+  
+  const depts = [...new Set(
+    employees
+      .filter(e => isActiveEmployee(e) && !isExcludedLevel(e))
+      .map(e => e.department)
+      .filter(Boolean)
+  )].sort();
+  
+  select.innerHTML = '<option value="">-- كل الأقسام --</option>' +
+    depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+}
+
+function exportNeverChecked() {
+  const search = (document.getElementById('neverCheckedSearch')?.value || '').trim().toLowerCase();
+  const dept = (document.getElementById('neverCheckedDept')?.value || '').trim();
+  
+  let list = neverCheckedEmployees;
+  if (search) {
+    list = list.filter(e => 
+      (e.name || '').toLowerCase().includes(search) || String(e.id).includes(search)
+    );
+  }
+  if (dept) list = list.filter(e => (e.department || '') === dept);
+
+  if (list.length === 0) {
+    toast('لا يوجد بيانات للتصدير', 'error');
+    return;
+  }
+
+  const csv = '\uFEFF' +
+    'الرقم الوظيفي,الاسم,القسم,الوظيفة\n' +
+    list.map(e => 
+      `"${e.id}","${(e.name||'').replace(/"/g,'""')}","${(e.department||'').replace(/"/g,'""')}","${(e.position||'').replace(/"/g,'""')}"`
+    ).join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  
+  // ⭐ اسم الملف بيوضح النطاق
+  const scopeSuffix = neverCheckedScope === 'all' ? 'never-checked' : 'not-in-period';
+  const periodSuffix = (neverCheckedScope === 'period' && currentRange.from)
+    ? `-${currentRange.from}_to_${currentRange.to}`
+    : '';
+  a.download = `${scopeSuffix}${periodSuffix}-${toISO(new Date())}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`✅ تم تصدير ${list.length} موظف`);
+}
+
+/* ===================== Employee Lookup ===================== */
+function populateLookupDatalist() {
+    const dl = document.getElementById('lookupDatalist');
+    if (!dl) return;
+    const slice = employees.slice(0, 800);
+    dl.innerHTML = 
+        slice.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.id)} — ${escapeHtml(e.department)}</option>`).join('') +
+        slice.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} — ${escapeHtml(e.department)}</option>`).join('');
+}
+
+function findEmployee(input) {
+    if (!input) return null;
+    const trimmed = String(input).trim();
+    
+    if (/^\d+$/.test(trimmed)) {
+        return employees.find(e => 
+          String(e.id) === trimmed || String(e.docId) === trimmed
+        ) || null;
+    }
+    
+    const lower = trimmed.toLowerCase();
+    let emp = employees.find(e => e.name.toLowerCase() === lower);
+    if (!emp) {
+        emp = employees.find(e => e.name.toLowerCase().includes(lower));
+    }
+    return emp || null;
+}
+
+function lookupEmployee() {
+    const input = document.getElementById('lookupInput').value.trim();
+    const resultDiv = document.getElementById('lookupResult');
+    
+    if (!input) {
+        resultDiv.innerHTML = `<div class="lookup-error">⚠️ الرجاء إدخال الرقم الوظيفي أو الاسم</div>`;
+        return;
+    }
+    
+    const emp = findEmployee(input);
+    if (!emp) {
+        resultDiv.innerHTML = `<div class="lookup-error">❌ لم يتم العثور على موظف مطابق: "${escapeHtml(input)}"</div>`;
+        return;
+    }
+    
+    const empResults = savedResults.filter(r => {
+      const eid = extractEmployeeIdFromResult(r);
+      if (!eid) return false;
+      return String(eid) === String(emp.id) || String(eid) === String(emp.docId);
+    });
+    
+    const enriched = empResults.map(r => {
+        const sc = savedSpotChecks.find(c => String(c.id) === String(r.spot_check_id));
+        return {
+            ...r,
+            date: sc?.date || '',
+            task_id: sc?.task_id || '',
+            task_title: sc?.task_title || sc?.task_name || sc?.title || sc?.standard || `Task #${sc?.task_id || '—'}`,
+        };
+    });
+    
+    enriched.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    
+    const knowList = enriched.filter(r => r.result === 'KNOW');
+    const dontList = enriched.filter(r => r.result !== 'KNOW');
+    const total = enriched.length;
+    const pct = total ? (knowList.length / total * 100) : 0;
+    
+    const initials = (emp.name || '?').split(' ').map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
+    
+    let html = `
+        <div class="lookup-emp-header">
+            <div class="emp-info">
+                <div class="emp-avatar">${escapeHtml(initials) || '👤'}</div>
+                <div>
+                    <div class="emp-name">${escapeHtml(emp.name) || 'بدون اسم'}</div>
+                    <div class="emp-meta">
+                        🆔 ${escapeHtml(emp.id)} • 🏢 ${escapeHtml(emp.department) || '—'}
+                        ${emp.position ? ` • 💼 ${escapeHtml(emp.position)}` : ''}
+                        ${emp.status ? ` • 📌 ${escapeHtml(emp.status)}` : ''}
+                    </div>
+                </div>
+            </div>
+            <div class="emp-stats">
+                <div class="emp-stat">
+                    <div class="val">${total}</div>
+                    <div class="lbl">إجمالي</div>
+                </div>
+                <div class="emp-stat know">
+                    <div class="val">${knowList.length}</div>
+                    <div class="lbl">✅ Know</div>
+                </div>
+                <div class="emp-stat dont">
+                    <div class="val">${dontList.length}</div>
+                    <div class="lbl">❌ Don't Know</div>
+                </div>
+                <div class="emp-stat pct">
+                    <div class="val">${pct.toFixed(1)}%</div>
+                    <div class="lbl">📊 النسبة</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="lookup-columns">
+            <div class="lookup-col know">
+                <h4>
+                    <span>✅Know </span>
+                    <span class="count">${knowList.length}</span>
+                </h4>
+                <div class="lookup-topic-list">
+                    ${knowList.length === 0 ? `<div class="lookup-empty">لا توجد مواضيع معروفة</div>` : 
+                        knowList.map(r => `
+                            <div class="lookup-topic know">
+                                <span class="topic-name">📚 ${escapeHtml(r.task_title)}</span>
+                                <div class="topic-meta">
+                                    <span>📅 ${r.date ? fmtDate(r.date) : '—'}</span>
+                                    <span>🎯 Task #${escapeHtml(r.task_id) || '—'}</span>
+                                    ${r.department ? `<span>🏢 ${escapeHtml(r.department)}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            </div>
+            
+            <div class="lookup-col dont">
+                <h4>
+                    <span>❌ Don't Know</span>
+                    <span class="count">${dontList.length}</span>
+                </h4>
+                <div class="lookup-topic-list">
+                    ${dontList.length === 0 ? `<div class="lookup-empty">🎉 ممتاز! لا توجد مواضيع غير معروفة</div>` : 
+                        dontList.map(r => `
+                            <div class="lookup-topic dont">
+                                <span class="topic-name">📚 ${escapeHtml(r.task_title)}</span>
+                                <div class="topic-meta">
+                                    <span>📅 ${r.date ? fmtDate(r.date) : '—'}</span>
+                                    <span>🎯 Task #${escapeHtml(r.task_id) || '—'}</span>
+                                    ${r.department ? `<span>🏢 ${escapeHtml(r.department)}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            </div>
+        </div>
+    `;
+    
+    resultDiv.innerHTML = html;
+}
+
+function clearLookup() {
+    document.getElementById('lookupInput').value = '';
+    document.getElementById('lookupResult').innerHTML = '';
+}
+
+/* ===================== Refresh & Logout ===================== */
+window.refreshData = async function() {
+  showLoading(true);
+  try {
+    if (DB.refresh) {
+      await Promise.all([
+        DB.refresh('employees').catch(()=>null),
+        DB.refresh('spot_checks').catch(()=>null),
+        DB.refresh('spot_check_results').catch(()=>null)
+      ]);
+    }
+    await loadData();
+    setCurrentPeriodFilters();
+    loadAnalytics();
+    toast('✅ Data refreshed');
+  } catch (err) {
+    console.error(err);
+    toast('❌ Refresh failed', 'error');
+    showLoading(false);
+  }
+};
+
+window.logout = async function() {
+  if (confirm('Log out?')) {
+    await signOut(auth);
+    window.location.href = 'login.html';
+  }
+};
+
+/* ===================== Exports ===================== */
+window.setQuickRange = setQuickRange;
+window.applyCustomRange = applyCustomRange;
+window.loadAnalytics = loadAnalytics;
+window.onYearChange = onYearChange;
+window.onMonthChange = onMonthChange;
+window.onWeekChange = onWeekChange;
+window.clearDateFilters = clearDateFilters;
+window.lookupEmployee = lookupEmployee;
+window.clearLookup = clearLookup;
+window.setCurrentPeriodFilters = setCurrentPeriodFilters;
+window.getWeekStartISO = getWeekStartISO;
+window.getWeekEndISO = getWeekEndISO;
+window.getWeekNumInMonth = getWeekNumInMonth;
+window.exportNeverChecked = exportNeverChecked;
+window.renderNeverChecked = renderNeverChecked;
+window.setNeverCheckedScope = setNeverCheckedScope;  // ⭐ جديد
+
+/* ===================== Init ===================== */
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('lookupInput');
+    if (input) {
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') lookupEmployee();
+        });
+    }
+    document.getElementById('neverCheckedSearch')?.addEventListener('input', renderNeverChecked);
+    document.getElementById('neverCheckedDept')?.addEventListener('change', renderNeverChecked);
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+
+  showLoading(true);
+  await loadData();
+
+  setCurrentPeriodFilters();
+  loadAnalytics();
+
+  console.log('✅ Analytics ready');
+});
+</script>
+</body>
+</html>

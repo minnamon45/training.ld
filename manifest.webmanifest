@@ -1,0 +1,27 @@
+{
+  "name": "نظام إدارة التعليم والتطوير — Long Beach Resort Hurghada",
+  "short_name": "L&D System",
+  "description": "المنصة المتكاملة لإدارة تدريبات On-Job وOff-Job والمتدربين وLobster Ink وفحوصات الجودة والتقارير التنفيذية",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B2A6B",
+  "theme_color": "#0B2A6B",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

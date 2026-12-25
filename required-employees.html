@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموظفين المطلوبين للتدريب </title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- مكتبات إكسل وجوجل -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0B3B82">
+    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="database.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: #f0f4f8; }
+
+        .navbar { background: white; padding: 1rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo h2 { color: #1e3a5f; } .logo span { color: #2b7a4b; }
+        .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .nav-links a, .nav-links button { text-decoration: none; padding: 0.5rem 1rem; border-radius: 2rem; font-weight: 500; cursor: pointer; border: none; font-size: 0.85rem; transition: 0.3s; }
+        .nav-links a:hover, .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
+        .nav-links .home { background: #2b7a4b; color: white; } .nav-links .logout { background: #e53e3e; color: white; }
+        .nav-links .settings { background: #4285f4; color: white; }
+
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1.5rem; }
+        .page-header { margin-bottom: 2rem; } .page-header h1 { color: #1e3a5f; font-size: 2rem; }
+
+        .refresh-btn { background: #4299e1; color: white; border: none; padding: 0.5rem 1rem; border-radius: 2rem; cursor: pointer; font-size: 0.8rem; margin-right: 1rem; transition: 0.3s; }
+        .refresh-btn:hover { background: #3182ce; }
+
+        .selection-card { background: white; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .selection-card h3 { color: #1e3a5f; margin-bottom: 1rem; border-right: 4px solid #2b7a4b; padding-right: 1rem; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-weight: bold; color: #4a5568; }
+        .form-group select, .form-group input[type="number"], .form-group input[type="text"] { padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 0.8rem; font-size: 1rem; background: white; cursor: pointer; outline: none; }
+        .form-group select:focus, .form-group input:focus { border-color: #2b7a4b; }
+
+        .levels-group { display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 0.8rem; margin-bottom: 1.5rem; }
+        .level-item { background: white; border: 1px solid #cbd5e0; padding: 0.5rem 1rem; border-radius: 2rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .level-item:hover { background: #edf2f7; }
+        .level-item input { width: 16px; height: 16px; cursor: pointer; }
+
+        .btn { padding: 0.8rem 1.5rem; border: none; border-radius: 0.8rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-primary { background: #2b7a4b; color: white; width: 100%; font-size: 1.1rem;}
+        .btn-primary:hover { background: #1e5a38; transform: translateY(-2px); }
+        .btn-secondary { background: #4299e1; color: white; }
+        .btn-secondary:hover { background: #3182ce; transform: translateY(-2px); }
+        .btn-google { background: #4285f4; color: white; }
+        .btn-google:hover { background: #357ae8; transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        .results-card { background: white; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: none; }
+        .stats-summary { background: #fef5e7; border-radius: 1rem; padding: 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .table-wrapper { overflow-x: auto; border-radius: 1rem; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th, td { padding: 1rem; text-align: center; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f7fafc; color: #1e3a5f; font-weight: bold; }
+        tr:hover { background: #f7fafc; }
+        .checkbox-col { width: 40px; }
+        .export-btn { background: #48bb78; color: white; }
+        .export-btn:hover { background: #38a169; }
+        .footer { text-align: center; padding: 2rem; color: #718096; }
+
+        .status-badge-not-attended { background: #fed7d7; color: #c53030; padding: 0.3rem 0.8rem; border-radius: 1rem; font-weight: bold; font-size: 0.85rem;}
+        .status-badge-failed { background: #fef5e7; color: #dd6b20; padding: 0.3rem 0.8rem; border-radius: 1rem; font-weight: bold; font-size: 0.85rem;}
+        .status-badge-passed { background: #c6f6d5; color: #22543d; padding: 0.3rem 0.8rem; border-radius: 1rem; font-weight: bold; font-size: 0.85rem;}
+
+        .toast-msg { position: fixed; bottom: 2rem; right: 2rem; background: #2b7a4b; color: white; padding: 0.8rem 1.5rem; border-radius: 2rem; z-index: 10000; animation: slideIn 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width: 420px; }
+        .toast-msg.error { background: #e53e3e; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .distribution-card { background: #f8fafc; border-radius: 0.8rem; padding: 1rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; display: none; }
+        .distribution-card h3 { color: #1e3a5f; font-size: 1rem; margin-bottom: 0.75rem; padding-right: 0.5rem; border-right: 3px solid #4299e1; }
+        .distribution-card .form-row { gap: 0.75rem; margin-bottom: 0.5rem; }
+        .distribution-card .form-group input { padding: 0.6rem 0.8rem; font-size: 0.95rem; }
+
+/* تعديل جدول التوزيع ليكون على اليسار بالكامل مع محتواه */
+.summary-table-wrapper {
+  margin-top: 1rem;
+  margin-left: 0;
+  margin-right: auto;
+  overflow-x: auto;
+  border-radius: 0.8rem;
+  border: 1px solid #e2e8f0;
+  max-width: 520px;
+  width: fit-content; /* أو 100% إذا أردته بعرض البطاقة مع بقاء الجدول والنصوص يسار */
+  direction: ltr;
+  text-align: left;
+}
+
+.summary-table-wrapper table {
+  min-width: 100%;
+  width: auto;
+  margin: 0;
+  direction: ltr;
+  text-align: left;
+}
+
+.summary-table-wrapper th {
+  background: #0B3B82;
+  color: white;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  text-align: left !important;
+}
+
+.summary-table-wrapper td {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  text-align: left !important;
+}
+
+/* إجبار العمود الثاني والثالث وصف الإجمالي على اليسار */
+.summary-table-wrapper td:nth-child(2),
+.summary-table-wrapper td:nth-child(3),
+.summary-table-wrapper tr.total-row td {
+  text-align: left !important;
+}
+
+.summary-table-wrapper tr.total-row {
+  background: #e0e7ff;
+  font-weight: bold;
+}
+
+.summary-table-wrapper tr.total-row td {
+  border-top: 2px solid #0B3B82;
+  color: #1e3a5f;
+}
+
+        .connection-status { padding: 0.8rem 1rem; border-radius: 0.8rem; font-weight: bold; }
+        .connection-status.ok { background: #c6f6d5; color: #22543d; }
+        .connection-status.err { background: #fed7d7; color: #c53030; }
+        .connection-status.info { background: #e6fffa; color: #2c7a7b; }
+
+        .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .loading-overlay.show { display: flex; }
+        .loading-box { background: white; padding: 2rem 3rem; border-radius: 1rem; text-align: center; font-size: 1.1rem; color: #1e3a5f; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #2b7a4b; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-link-box { background: #f0fff4; border: 2px solid #48bb78; border-radius: 1rem; padding: 1rem; margin-top: 1rem; }
+        .success-link-box a { color: #2b7a4b; font-weight: bold; text-decoration: underline; word-break: break-all; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 10001; padding: 1rem; backdrop-filter: blur(2px); }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content { background: white; border-radius: 1.5rem; padding: 1.75rem; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalUp 0.25s ease; }
+        @keyframes modalUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 2px solid #f0f4f8; }
+        .modal-header h3 { color: #1e3a5f; font-size: 1.25rem; border-right: 4px solid #4285f4; padding-right: 0.75rem; }
+        .modal-close { background: transparent; border: none; font-size: 1.75rem; line-height: 1; cursor: pointer; color: #a0aec0; padding: 0 0.25rem; transition: color 0.2s; }
+        .modal-close:hover { color: #e53e3e; }
+
+        .modal-body .form-group { margin-bottom: 1.25rem; }
+        .modal-body .hint { font-size: 0.75rem; color: #718096; margin-top: 0.35rem; line-height: 1.5; }
+
+        .modal-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .modal-actions .btn { flex: 1; min-width: 140px; }
+
+        .modal-info { background: #eff6ff; border-right: 4px solid #4285f4; padding: 0.85rem 1rem; border-radius: 0.6rem; font-size: 0.85rem; color: #1e3a5f; margin-top: 1rem; line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .stats-summary { flex-direction: column; text-align: center; }
+            .modal-content { padding: 1.25rem; }
+            .modal-actions .btn { min-width: 0; }
+        }
+    </style>
+
+  <!-- Unified L&D Theme, Permissions Guard & Layout -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme-unified.css">
+  <script type="module" src="layout-unified.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div style="text-align:center; padding:100px; font-size:1.5rem; color:#1e3a5f;">
+            ⏳ جاري تحميل البيانات من السيرفر وتحليل النواقص...
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <div id="loadingText">جاري المعالجة...</div>
+        </div>
+    </div>
+
+    <!-- Google Settings Modal -->
+    <div id="googleSettingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ إعدادات Google Sheets</h3>
+                <button class="modal-close" id="btnCloseGoogleModal" type="button" aria-label="إغلاق">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Google OAuth Client ID *</label>
+                    <input type="text" id="googleClientId" placeholder="xxxxx.apps.googleusercontent.com">
+                    <span class="hint">يُستخدم لتسجيل الدخول إلى Google عند التصدير.</span>
+                </div>
+                <div class="form-group">
+                    <label>Google API Key (اختياري)</label>
+                    <input type="text" id="googleApiKey" placeholder="AIza...">
+                    <span class="hint">يُستخدم لبعض واجهات Google العامة فقط.</span>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="btnTestGoogle" type="button">🔗 اختبار الاتصال</button>
+                    <button class="btn btn-primary" id="btnSaveGoogle" type="button" style="width:auto;">💾 حفظ الإعدادات</button>
+                </div>
+                <div id="googleConnectionStatus" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, DB } from './database.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        let fsDb = null;
+        try { fsDb = getFirestore(); } catch (e) { console.warn('Firestore not initialized:', e.message); }
+
+        let courses = [];
+        let sessions = [];
+        let enrollments = [];
+        let employees = [];
+        let currentYear = new Date().getFullYear();
+
+        let currentRequiredEmployees = [];
+        let lastDistribution = null;
+        let currentSessionName = '';
+
+        let googleSettings = null;
+        let googleAccessToken = null;
+        let googleTokenExpiresAt = 0;
+
+        const EXAM_REQUIRED_COURSES = ['food safety', 'سلامة الغذاء', 'haccp'];
+        const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
+
+        // ================= Helpers =================
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg' + (isError ? ' error' : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function showLoading(text = 'جاري المعالجة...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        function parseDateSafely(dateValue) {
+            if (!dateValue) return new Date(NaN);
+            if (typeof dateValue === 'number') return new Date((dateValue - 25569) * 86400000);
+            return new Date(dateValue);
+        }
+
+        function getHireYear(employee) {
+            if (!employee || !employee.hireDate) return null;
+            const d = parseDateSafely(employee.hireDate);
+            if (isNaN(d.getTime())) return null;
+            return d.getFullYear();
+        }
+
+        function isNewHire(employee) { return getHireYear(employee) === currentYear; }
+
+        function isExamRequired(courseName) {
+            if (!courseName) return false;
+            const cn = courseName.toLowerCase();
+            return EXAM_REQUIRED_COURSES.some(ex => cn.includes(ex));
+        }
+
+        function isCompletedStatus(status) {
+            if (!status) return false;
+            const s = String(status).trim().toLowerCase();
+            return s === 'completed' || s === 'مكتمل' || s === 'pass' || s === 'حضر';
+        }
+
+        function sanitizeFileName(name) {
+            if (!name) return 'Required_Employees';
+            return String(name).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().substring(0, 100);
+        }
+
+        // ================= Data Loading =================
+        async function loadAllDataFromServer() {
+            try {
+                const employeesData = await DB.getAll('employees');
+                if (employeesData && employeesData.length > 0) {
+                    employees = employeesData.filter(emp => emp.status !== 'Left');
+                    employees.sort((a, b) => (getHireYear(b) || 0) - (getHireYear(a) || 0));
+                } else {
+                    employees = [];
+                }
+                courses = await DB.getAll('offjob_courses') || [];
+                sessions = await DB.getAll('offjob_sessions') || [];
+                enrollments = await DB.getAll('offjob_enrollments') || [];
+                console.log(`📊 تم الجلب: ${courses.length} كورس, ${sessions.length} جلسة, ${enrollments.length} تسجيل, ${employees.length} موظف نشط`);
+            } catch (error) {
+                console.error("❌ خطأ في تحميل البيانات:", error);
+                showToast("❌ حدث خطأ في الاتصال بقاعدة البيانات", true);
+            }
+        }
+
+        async function refreshAllData() {
+            showToast("🔄 جاري تحديث البيانات من السيرفر...");
+            await loadAllDataFromServer();
+            buildUI();
+            await initGoogleIntegration();
+            showToast("✅ تم تحديث البيانات بنجاح");
+        }
+
+        // ================= Business Logic =================
+        function hasAttendedNewHireInduction(employeeId) {
+            const newHireCourseNames = ['new hire induction', 'تعريف الموظفين الجدد', 'new hire', 'employee induction', 'induction'];
+            const newHireCourse = courses.find(c => {
+                const cName = (c.course_name || '').toLowerCase();
+                const cCode = String(c.course_code || '').toLowerCase();
+                return newHireCourseNames.some(n => cName.includes(n) || cCode.includes(n));
+            });
+            if (!newHireCourse) return false;
+            const newHireSessionCodes = sessions
+                .filter(s => String(s.course_code).trim() === String(newHireCourse.course_code).trim())
+                .map(s => String(s.session_code).trim());
+            if (newHireSessionCodes.length === 0) return false;
+            return enrollments.some(e =>
+                String(e.employee_id).trim() === String(employeeId).trim() &&
+                newHireSessionCodes.includes(String(e.session_code).trim()) &&
+                isCompletedStatus(e.enrollment_status)
+            );
+        }
+
+        function getEmployeesWhoAttendedCourse(courseCode, requiredYear) {
+            const targetCourseCode = String(courseCode).trim();
+            const course = courses.find(c => String(c.course_code).trim() === targetCourseCode);
+            const examRequired = course && isExamRequired(course.course_name);
+
+            const courseSessions = sessions.filter(s => String(s.course_code).trim() === targetCourseCode);
+            const sessionCodes = new Set(courseSessions.map(s => String(s.session_code).trim()));
+
+            const employeeAttendance = new Map();
+            const employeeScores = new Map();
+
+            enrollments.forEach(e => {
+                const eSessionCode = String(e.session_code).trim();
+                if (!sessionCodes.has(eSessionCode)) return;
+                const empIdStr = String(e.employee_id).trim();
+
+                if (requiredYear) {
+                    const sessionObj = courseSessions.find(s => String(s.session_code).trim() === eSessionCode);
+                    const sessionDateVal = sessionObj ? (sessionObj.date || sessionObj.session_date || sessionObj.start_date) : null;
+                    if (sessionDateVal) {
+                        const d = parseDateSafely(sessionDateVal);
+                        if (!isNaN(d.getTime()) && d.getFullYear() !== requiredYear) return;
+                    }
+                }
+
+                if (!isCompletedStatus(e.enrollment_status || e.status)) return;
+                employeeAttendance.set(empIdStr, true);
+
+                if (e.score !== undefined && e.score !== null && e.score !== "") {
+                    const currentScore = parseFloat(e.score);
+                    if (!isNaN(currentScore)) {
+                        const prevScore = employeeScores.get(empIdStr) || 0;
+                        if (currentScore > prevScore) employeeScores.set(empIdStr, currentScore);
+                    }
+                }
+            });
+
+            return { employeeAttendance, employeeScores, examRequired };
+        }
+
+        function findRequiredEmployees() {
+            const courseCode = document.getElementById('courseSelect').value;
+            const minScore = parseFloat(document.getElementById('minScore')?.value || '75') || 75;
+            const excludeNewHire = document.getElementById('excludeNewHireCheckbox')?.checked || false;
+            const newHireOnly = document.getElementById('newHireOnlyCheckbox')?.checked || false;
+            const isAnnualTraining = document.getElementById('annualTrainingCheckbox')?.checked || false;
+
+            const selectedLevels = Array.from(document.querySelectorAll('.level-cb:checked')).map(cb => cb.value.trim().toLowerCase());
+            const selectedDepts = Array.from(document.querySelectorAll('.dept-cb:checked')).map(cb => cb.value.trim().toLowerCase());
+
+            if (!courseCode) return showToast('❌ الرجاء اختيار الكورس', true);
+            if (selectedDepts.length === 0) return showToast('❌ الرجاء اختيار قسم واحد على الأقل', true);
+            if (selectedLevels.length === 0) return showToast('❌ الرجاء اختيار فئة واحدة على الأقل', true);
+
+            const course = courses.find(c => String(c.course_code).trim() === String(courseCode).trim());
+            const targetYearFilter = isAnnualTraining ? currentYear : null;
+            const { employeeAttendance, employeeScores, examRequired } = getEmployeesWhoAttendedCourse(courseCode, targetYearFilter);
+
+            const courseNameLower = (course?.course_name || '').toLowerCase();
+            const isNewHireCourse = courseNameLower.includes('new hire') || courseNameLower.includes('تعريف الموظفين');
+            const effectiveNewHireOnly = isNewHireCourse ? true : newHireOnly;
+            const isHaccpCourse = courseNameLower.includes('haccp') || courseNameLower.includes('الهاسب');
+            const isFoodSafetyCourse = !isHaccpCourse && (courseNameLower.includes('food safety') || courseNameLower.includes('سلامة الغذاء'));
+
+            if (isFoodSafetyCourse) {
+                const newHireCourseNames = ['new hire induction', 'تعريف الموظفين الجدد', 'new hire', 'employee induction', 'induction'];
+                const newHireCourse = courses.find(c => {
+                    const cName = (c.course_name || '').toLowerCase();
+                    const cCode = String(c.course_code || '').toLowerCase();
+                    return newHireCourseNames.some(n => cName.includes(n) || cCode.includes(n));
+                });
+
+                if (newHireCourse && String(newHireCourse.course_code).trim() !== String(courseCode).trim()) {
+                    const nhData = getEmployeesWhoAttendedCourse(newHireCourse.course_code, targetYearFilter);
+                    nhData.employeeAttendance.forEach((attended, empId) => {
+                        if (attended) employeeAttendance.set(empId, true);
+                    });
+                    nhData.employeeScores.forEach((nhScore, empId) => {
+                        const existingScore = employeeScores.get(empId);
+                        if (existingScore === undefined || nhScore > existingScore) {
+                            employeeScores.set(empId, nhScore);
+                        }
+                    });
+                }
+            }
+
+            const requiredEmployees = [];
+
+            employees.forEach(emp => {
+                const empDept = String(emp.department || '').trim().toLowerCase();
+                const empLevel = String(emp.level || '').trim().toLowerCase();
+                const empIdStr = String(emp.id).trim();
+
+                if (!selectedDepts.includes(empDept) || !selectedLevels.includes(empLevel)) return;
+
+                if (isFoodSafetyCourse) {
+                    const empPosition = String(emp.position || '').trim().toLowerCase();
+                    const allowedDepts = ['f&b', 'kit', 'stew'];
+                    const allowedPositions = [
+                        'store keeper', 'porter', 'head store keeper', 'receiving supervisor',
+                        'supervisor store keeper', 'assistant stores manager', 'receving clerk',
+                        'receiving clerk', 'cost controller mgr.', 'acct. cost controller mgr.',
+                        'team restaurant shift leader', 'team restaurant s.supervisor',
+                        'team rest. supervisor', 'team restaurant attendant'
+                    ];
+                    if (!allowedDepts.includes(empDept) && !allowedPositions.includes(empPosition)) return;
+                }
+
+                if (isHaccpCourse) {
+                    const empPosition = String(emp.position || '').trim().toLowerCase();
+                    const haccpAllowedDepts = ['f&b', 'kit', 'stew'];
+                    const haccpAllowedPositions = [
+                        'shift leader team rest.', 'team rest. supervisor', 'team res. att.', 'shift leader housing',
+                        'team restaurant shift leader', 'staff housing att.', 'senior supervisor staff housing',
+                        'team restaurant s.supervisor', 'team restaurant attendant', 'head store keeper', 'porter',
+                        'receving clerk', 'store keeper', 'stors manager', 'asst .cost controller mgr.',
+                        'cost controller mgr.', 'a/c forman', 'a/c tech.', 'a/c shift leader', 'a/c supervisor',
+                        'plumber forman', 'shift leader plumber', 'plumber senior supervisor', 'plumber supervisor',
+                        's.supervisor staff housing'
+                    ];
+                    if (!haccpAllowedDepts.includes(empDept) && !haccpAllowedPositions.includes(empPosition)) return;
+                }
+
+                if (effectiveNewHireOnly && !isNewHire(emp)) return;
+                if (excludeNewHire && !isNewHireCourse && hasAttendedNewHireInduction(empIdStr)) return;
+
+                const hasAttended = employeeAttendance.get(empIdStr) === true;
+                const score = employeeScores.get(empIdStr);
+
+                if (isHaccpCourse && hasAttended) return;
+
+                if (!hasAttended) {
+                    requiredEmployees.push(emp);
+                } else if (examRequired && (score === undefined || score < minScore)) {
+                    requiredEmployees.push(emp);
+                }
+            });
+
+            requiredEmployees.sort((a, b) => {
+                const deptA = String(a.department || '').trim();
+                const deptB = String(b.department || '').trim();
+                if (deptA === deptB) return String(a.id || '').trim().localeCompare(String(b.id || '').trim(), undefined, { numeric: true });
+                return deptA.localeCompare(deptB, 'ar');
+            });
+
+            currentSessionName = course ? `${course.course_code} - ${course.course_name}` : courseCode;
+
+            displayResults(requiredEmployees, course, minScore, employeeScores, employeeAttendance, examRequired);
+        }
+
+        // ================= Display Results =================
+        function displayResults(employeesList, course, minScore, employeeScores, employeeAttendance, examRequired) {
+            const resultsDiv = document.getElementById('resultsCard');
+            const tbody = document.getElementById('resultsTableBody');
+
+            currentRequiredEmployees = employeesList;
+            lastDistribution = null;
+
+            document.getElementById('requiredCount').textContent = employeesList.length;
+
+            const summarySection = document.getElementById('summarySection');
+            if (summarySection) summarySection.style.display = 'none';
+
+            if (employeesList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:3rem; font-size:1.1rem; color:#2b7a4b;">🎉 جميع الموظفين أكملوا هذا التدريب بنجاح</td></tr>';
+                resultsDiv.style.display = 'block';
+                const distCard = document.getElementById('distributionCard');
+                if (distCard) distCard.style.display = 'none';
+                return;
+            }
+
+            tbody.innerHTML = employeesList.map((emp, i) => {
+                const empIdStr = String(emp.id).trim();
+                const hasAttended = employeeAttendance.get(empIdStr) === true;
+                const score = employeeScores.get(empIdStr);
+
+                const statusBadge = !hasAttended ? '<span class="status-badge-not-attended">❌ لم يحضر</span>' :
+                    (examRequired && (score === undefined || score < minScore)) ? `<span class="status-badge-failed">⚠️ رسب (${score || 'بدون درجة'})</span>` :
+                    '<span class="status-badge-passed">✅ ناجح</span>';
+
+                const scoreBadge = score !== undefined ?
+                    ((examRequired && score < minScore) ? `<span style="background:#fed7d7; color:#c53030; padding:4px 12px; border-radius:20px; font-weight:bold;">${score}</span>` :
+                    `<span style="background:#c6f6d5; color:#22543d; padding:4px 12px; border-radius:20px; font-weight:bold;">${score}</span>`) :
+                    '<span style="color:#a0aec0;">-</span>';
+
+                let hireDateFormatted = '-';
+                if (emp.hireDate) {
+                    const d = parseDateSafely(emp.hireDate);
+                    if (!isNaN(d.getTime())) hireDateFormatted = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                }
+
+                return `
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" class="employee-select" data-id="${emp.id}" data-name="${emp.fullName}" data-dept="${emp.department||'-'}" data-position="${emp.position||'-'}" data-level="${emp.level||'-'}" data-score="${score!==undefined ? score : ''}" data-hire-date="${hireDateFormatted}"></td>
+                        <td>${i+1}</td><td><strong>${emp.id}</strong></td>
+                        <td style="text-align:right; font-weight:500;">${emp.fullName}</td>
+                        <td><span style="background:#e2e8f0; padding:4px 8px; border-radius:1rem; font-size:0.8rem;">${emp.department || '-'}</span></td>
+                        <td>${emp.position || '-'}</td>
+                        <td><span style="background:#edf2f7; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">${emp.level || '-'}</span></td>
+                        <td>${hireDateFormatted}</td><td>${scoreBadge}</td><td>${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('selectAllCheckbox').checked = false;
+            document.getElementById('selectedCount').textContent = '0 / ' + employeesList.length;
+            resultsDiv.style.display = 'block';
+
+            document.querySelectorAll('.employee-select').forEach(cb => {
+                cb.addEventListener('change', () => { updateSelectedCount(); });
+            });
+
+            const distCard = document.getElementById('distributionCard');
+            distCard.style.display = 'block';
+            document.getElementById('totalRequiredAttendance').max = employeesList.length;
+            document.getElementById('totalRequiredAttendance').value = '';
+        }
+
+        // ================= Distribution =================
+        function calculateDistribution() {
+            const totalInput = document.getElementById('totalRequiredAttendance');
+            const totalToAttend = parseInt(totalInput.value, 10);
+
+            if (!totalToAttend || totalToAttend <= 0) {
+                return showToast('❌ الرجاء إدخال عدد صحيح أكبر من صفر', true);
+            }
+            if (currentRequiredEmployees.length === 0) {
+                return showToast('❌ لا توجد نتائج لتوزيعها، يرجى البحث أولاً', true);
+            }
+
+            const totalAvailable = currentRequiredEmployees.length;
+            if (totalToAttend > totalAvailable) {
+                return showToast(`⚠️ العدد المطلوب (${totalToAttend}) يتجاوز إجمالي الموظفين المتاحين (${totalAvailable})`, true);
+            }
+
+            const deptCounts = {};
+            currentRequiredEmployees.forEach(emp => {
+                const dept = String(emp.department || 'غير محدد').trim() || 'غير محدد';
+                deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+            });
+
+            const depts = Object.keys(deptCounts).sort((a, b) => deptCounts[b] - deptCounts[a]);
+
+            const allocations = depts.map(d => ({
+                dept: d,
+                available: deptCounts[d],
+                assigned: 0,
+                exact: 0,
+                remainder: 0
+            }));
+
+            if (totalToAttend >= depts.length) {
+                allocations.forEach(a => { a.assigned = 1; });
+            }
+
+            let remainingAfterMin = totalToAttend - allocations.reduce((s, a) => s + a.assigned, 0);
+            const totalRemainingAvailable = allocations.reduce((s, a) => s + Math.max(0, a.available - a.assigned), 0);
+
+            if (remainingAfterMin > 0 && totalRemainingAvailable > 0) {
+                const proportional = allocations.map(a => {
+                    const availableForExtra = Math.max(0, a.available - a.assigned);
+                    const exact = (availableForExtra / totalRemainingAvailable) * remainingAfterMin;
+                    const floor = Math.floor(exact);
+                    return { a, exact, floor, rem: exact - floor, availableForExtra };
+                });
+
+                proportional.forEach(p => {
+                    const add = Math.min(p.floor, p.availableForExtra);
+                    p.a.assigned += add;
+                });
+
+                let assignedSoFar = allocations.reduce((s, a) => s + a.assigned, 0);
+                let leftover = totalToAttend - assignedSoFar;
+
+                proportional.sort((x, y) => y.rem - x.rem);
+                let idx = 0;
+                let safety = 0;
+                while (leftover > 0 && safety < proportional.length * 10) {
+                    const p = proportional[idx % proportional.length];
+                    if (p.a.assigned < p.a.available) {
+                        p.a.assigned++;
+                        leftover--;
+                    }
+                    idx++;
+                    safety++;
+                }
+
+                if (leftover > 0) {
+                    for (const a of allocations) {
+                        while (leftover > 0 && a.assigned < a.available) {
+                            a.assigned++;
+                            leftover--;
+                        }
+                        if (leftover === 0) break;
+                    }
+                }
+            }
+
+            let distribution = allocations.map(a => ({
+                department: a.dept,
+                requiredEmployees: a.available,
+                requiredAttendance: a.assigned
+            }));
+
+            distribution.sort((a, b) => b.requiredEmployees - a.requiredEmployees || b.requiredAttendance - a.requiredAttendance);
+
+            lastDistribution = distribution;
+            renderDepartmentSummary(distribution);
+
+            const finalTotal = distribution.reduce((s, r) => s + r.requiredAttendance, 0);
+            showToast(`✅ تم التوزيع: ${finalTotal} من ${totalAvailable} موظف على ${distribution.length} إدارة`);
+        }
+
+        function renderDepartmentSummary(distribution) {
+            const summarySection = document.getElementById('summarySection');
+            if (!summarySection) return;
+
+            const tbody = document.getElementById('summaryTableBody');
+            const totalEmp = distribution.reduce((s, r) => s + r.requiredEmployees, 0);
+            const totalAtt = distribution.reduce((s, r) => s + r.requiredAttendance, 0);
+
+            tbody.innerHTML = distribution.map(r => `
+                <tr>
+                    <td style="text-align:right; font-weight:500;">${r.department}</td>
+                    <td>${r.requiredEmployees}</td>
+                    <td><strong style="color:#2b7a4b;">${r.requiredAttendance}</strong></td>
+                </tr>
+            `).join('') + `
+                <tr class="total-row">
+                    <td style="text-align:right;">Total</td>
+                    <td>${totalEmp}</td>
+                    <td style="color:#2b7a4b;">${totalAtt}</td>
+                </tr>
+            `;
+
+            summarySection.style.display = 'block';
+        }
+
+        // ================= حفظ التوزيع في Firebase =================
+        async function saveDistributionToFirebase() {
+            if (!lastDistribution || lastDistribution.length === 0) {
+                return; // لا يوجد توزيع ليتم حفظه
+            }
+            if (!fsDb) {
+                console.warn('Firestore not initialized. Cannot save distribution.');
+                return;
+            }
+
+            const courseCode = document.getElementById('courseSelect').value;
+            const course = courses.find(c => String(c.course_code).trim() === String(courseCode).trim());
+            const courseName = course ? course.course_name : courseCode;
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+
+            const dataToSave = {
+                courseCode: courseCode,
+                courseName: courseName,
+                date: today,
+                distribution: lastDistribution,
+                createdAt: new Date().toISOString(),
+                createdBy: auth.currentUser ? auth.currentUser.uid : 'unknown'
+            };
+
+            try {
+                await addDoc(collection(fsDb, 'offjob_required_attendance'), dataToSave);
+                console.log('✅ Distribution saved to Firestore successfully.');
+            } catch (e) {
+                console.error('❌ Error saving distribution to Firestore:', e);
+                showToast('⚠️ فشل حفظ التوزيع في قاعدة البيانات', true);
+            }
+        }
+
+        // ================= UI =================
+        function onCourseChange() {
+            const courseCode = document.getElementById('courseSelect').value;
+            const filtersSection = document.getElementById('filtersSection');
+            const excludeNewHireSection = document.getElementById('excludeNewHireSection');
+            const newHireOnlySection = document.getElementById('newHireOnlySection');
+
+            if (!courseCode) { if (filtersSection) filtersSection.style.display = 'none'; return; }
+            if (filtersSection) filtersSection.style.display = 'block';
+
+            const course = courses.find(c => String(c.course_code).trim() === String(courseCode).trim());
+            const examRequired = course && isExamRequired(course.course_name);
+            const scoreSection = document.getElementById('scoreSection');
+            const courseName = (course?.course_name || '').toLowerCase();
+            const isNewHireCourse = courseName.includes('new hire') || courseName.includes('تعريف الموظفين');
+
+            if (excludeNewHireSection) excludeNewHireSection.style.display = isNewHireCourse ? 'none' : 'flex';
+            if (newHireOnlySection) newHireOnlySection.style.display = isNewHireCourse ? 'none' : 'flex';
+            if (scoreSection) scoreSection.style.display = examRequired ? 'block' : 'none';
+
+            if (course) currentSessionName = `${course.course_code} - ${course.course_name}`;
+        }
+
+        function updateSelectedCount() {
+            const cbs = document.querySelectorAll('.employee-select');
+            const selected = Array.from(cbs).filter(cb => cb.checked).length;
+            document.getElementById('selectedCount').textContent = `${selected} / ${cbs.length}`;
+        }
+
+        function toggleSelectAll(source) {
+            document.querySelectorAll('.employee-select').forEach(cb => cb.checked = source.checked);
+            updateSelectedCount();
+        }
+
+        function toggleAllLevels(source) {
+            document.querySelectorAll('.level-cb').forEach(cb => cb.checked = source.checked);
+        }
+
+        function toggleAllDepts(source) {
+            document.querySelectorAll('.dept-cb').forEach(cb => cb.checked = source.checked);
+        }
+
+        // ================= Build Export Rows =================
+        function buildExportRows() {
+            const summary = lastDistribution || buildDefaultSummary();
+            const totalEmp = summary.reduce((s, r) => s + r.requiredEmployees, 0);
+            const totalAtt = summary.reduce((s, r) => s + r.requiredAttendance, 0);
+
+            const headerRow = [
+                '#', 'Employee ID', 'Full Name', 'Dep', 'Position', 'Level', ' ',
+                'Department', 'Required Employees', 'Required Attendance'
+            ];
+            const rows = [headerRow];
+
+            const empCount = currentRequiredEmployees.length;
+            const deptCount = summary.length;
+            const maxRows = Math.max(empCount, deptCount + 1);
+
+            for (let i = 0; i < maxRows; i++) {
+                const row = [];
+                if (i < empCount) {
+                    const emp = currentRequiredEmployees[i];
+                    row[0] = i + 1; row[1] = emp.id || ''; row[2] = emp.fullName || ''; row[3] = emp.department || ''; row[4] = emp.position || ''; row[5] = emp.level || '';
+                } else { row[0] = ''; row[1] = ''; row[2] = ''; row[3] = ''; row[4] = ''; row[5] = ''; }
+                row[6] = '';
+                if (i < deptCount) {
+                    row[7] = summary[i].department; row[8] = summary[i].requiredEmployees; row[9] = summary[i].requiredAttendance;
+                } else if (i === deptCount) {
+                    row[7] = 'Total'; row[8] = totalEmp; row[9] = totalAtt;
+                } else { row[7] = ''; row[8] = ''; row[9] = ''; }
+                rows.push(row);
+            }
+            return { rows, deptCount, empCount, totalEmp, totalAtt };
+        }
+
+        function buildDefaultSummary() {
+            const counts = {};
+            currentRequiredEmployees.forEach(emp => {
+                const dept = String(emp.department || 'غير محدد').trim() || 'غير محدد';
+                counts[dept] = (counts[dept] || 0) + 1;
+            });
+            return Object.keys(counts)
+                .map(d => ({ department: d, requiredEmployees: counts[d], requiredAttendance: 0 }))
+                .sort((a, b) => b.requiredEmployees - a.requiredEmployees);
+        }
+
+        function computeColumnWidths(rows) {
+            const minWidths = [5, 13, 24, 10, 22, 11, 3, 18, 19, 20];
+            const maxWidths = [6, 16, 42, 14, 36, 15, 3, 28, 22, 22];
+            const widths = [...minWidths];
+            rows.forEach(row => {
+                for (let c = 0; c < 10; c++) {
+                    if (c === 6) continue;
+                    const val = row[c] !== undefined && row[c] !== null ? String(row[c]) : '';
+                    const len = val.length + 3;
+                    if (len > widths[c]) widths[c] = Math.min(len, maxWidths[c]);
+                }
+            });
+            return widths;
+        }
+
+        // ================= Excel Export =================
+        async function exportToExcel() {
+            if (currentRequiredEmployees.length === 0) return showToast('❌ لا توجد بيانات للتصدير، يرجى البحث أولاً', true);
+            
+            try {
+                showLoading('جاري حفظ التوزيع وتجهيز ملف Excel...');
+                await saveDistributionToFirebase(); // حفظ البيانات قبل التصدير
+
+                const { rows, deptCount, empCount } = buildExportRows();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                const colWidths = computeColumnWidths(rows);
+                ws['!cols'] = colWidths.map(w => ({ wch: w }));
+                ws['!rows'] = [{ hpt: 32 }];
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    const nameLines = Math.ceil((String(row[2] || '').length) / Math.max(colWidths[2] - 2, 1));
+                    const posLines = Math.ceil((String(row[4] || '').length) / Math.max(colWidths[4] - 2, 1));
+                    const lines = Math.max(1, nameLines, posLines);
+                    ws['!rows'].push({ hpt: Math.max(22, lines * 16 + 6) });
+                }
+                ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                const headerStyle = { fill: { fgColor: { rgb: '0B3B82' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11, name: 'Tajawal' }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { top: { style: 'medium', color: { rgb: '0B3B82' } }, bottom: { style: 'medium', color: { rgb: '0B3B82' } }, left: { style: 'thin', color: { rgb: 'FFFFFF' } }, right: { style: 'thin', color: { rgb: 'FFFFFF' } } } };
+                for (let C = range.s.c; C <= range.e.c; C++) {
+                    const ref = XLSX.utils.encode_cell({ r: 0, c: C });
+                    if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+                    if (C === 6) { ws[ref].v = ''; ws[ref].s = {}; } else { ws[ref].s = headerStyle; }
+                }
+                const borderThin = { style: 'thin', color: { rgb: 'CBD5E0' } };
+                const borderMedium = { style: 'medium', color: { rgb: '0B3B82' } };
+                for (let R = 1; R <= range.e.r; R++) {
+                    const dataRowIndex = R - 1;
+                    const isAltRow = dataRowIndex % 2 === 1;
+                    const isEmpRow = dataRowIndex < empCount;
+                    const isSummaryRow = dataRowIndex < deptCount;
+                    const isTotalRow = dataRowIndex === deptCount;
+                    for (let C = range.s.c; C <= range.e.c; C++) {
+                        const ref = XLSX.utils.encode_cell({ r: R, c: C });
+                        if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+                        if (C === 6) { ws[ref].s = {}; continue; }
+                        if (C <= 5) {
+                            if (!isEmpRow) { ws[ref].s = {}; continue; }
+                            const isLtrTextCol = (C === 2 || C === 3 || C === 4 || C === 5);
+                            const empStyle = { font: { sz: 11, name: 'Tajawal', color: { rgb: '1E293B' } }, alignment: { horizontal: C === 2 ? 'left' : 'center', vertical: 'center', wrapText: (C === 2 || C === 4), readingOrder: isLtrTextCol ? 1 : 0 }, border: { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin } };
+                            if (isAltRow) empStyle.fill = { fgColor: { rgb: 'F8FAFC' } };
+                            ws[ref].s = empStyle;
+                        } else if (C >= 7) {
+                            if (!isSummaryRow && !isTotalRow) { ws[ref].s = {}; continue; }
+                            const sumStyle = { font: { sz: 11, name: 'Tajawal', color: { rgb: '1E293B' } }, alignment: { horizontal: C === 7 ? 'left' : 'center', vertical: 'center', wrapText: true, readingOrder: 1 } };
+                            if (isSummaryRow) {
+                                sumStyle.border = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
+                                sumStyle.fill = { fgColor: { rgb: isAltRow ? 'EFF6FF' : 'DBEAFE' } };
+                                if (C === 8 && ws[ref].v !== '') sumStyle.font = { bold: true, sz: 11, name: 'Tajawal', color: { rgb: '0B3B82' } };
+                                else if (C === 9 && ws[ref].v !== '') sumStyle.font = { bold: true, sz: 12, name: 'Tajawal', color: { rgb: '2B7A4B' } };
+                            } else if (isTotalRow) {
+                                sumStyle.font = { bold: true, sz: 11, name: 'Tajawal', color: { rgb: '0B3B82' } };
+                                sumStyle.fill = { fgColor: { rgb: 'E0E7FF' } };
+                                sumStyle.border = { top: borderMedium, bottom: borderMedium, left: borderThin, right: borderThin };
+                            }
+                            ws[ref].s = sumStyle;
+                        }
+                    }
+                }
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Required Employees');
+                const baseName = sanitizeFileName(currentSessionName || 'Required_Employees');
+                XLSX.writeFile(wb, `${baseName}.xlsx`);
+                showToast(`✅ تم تصدير ${currentRequiredEmployees.length} موظف بنجاح`);
+            } catch (e) {
+                console.error(e);
+                showToast('❌ فشل التصدير: ' + e.message, true);
+            } finally { hideLoading(); }
+        }
+
+        // ================= Google Integration =================
+        async function initGoogleIntegration() {
+            await loadGoogleSettings();
+            const gsBtn = document.getElementById('btnExportGoogle');
+            if (gsBtn) {
+                gsBtn.disabled = !googleSettings?.clientId;
+                gsBtn.title = googleSettings?.clientId ? '' : 'يجب إعداد Google Integration أولاً من زر ⚙️ إعدادات Google';
+            }
+        }
+
+        async function loadGoogleSettings() {
+            if (!fsDb) return null;
+            try {
+                const ref = doc(fsDb, 'system_integrations', 'google_sheets');
+                const snap = await getDoc(ref);
+                if (snap.exists()) { googleSettings = snap.data(); return googleSettings; }
+            } catch (e) { console.warn('تعذر تحميل إعدادات Google:', e.message); }
+            googleSettings = null;
+            return null;
+        }
+
+        async function saveGoogleSettings() {
+            if (!fsDb) return showToast('❌ Firestore غير متاح', true);
+            if (!auth.currentUser) return showToast('❌ يجب تسجيل الدخول أولاً', true);
+            const clientId = document.getElementById('googleClientId').value.trim();
+            const apiKey = document.getElementById('googleApiKey').value.trim();
+            if (!clientId) return showToast('❌ يرجى إدخال Google OAuth Client ID', true);
+            if (!clientId.endsWith('.apps.googleusercontent.com')) return showToast('⚠️ Client ID لا يبدو صحيحاً', true);
+            try {
+                showLoading('جاري حفظ الإعدادات...');
+                const ref = doc(fsDb, 'system_integrations', 'google_sheets');
+                await setDoc(ref, { clientId, apiKey: apiKey || '', updatedAt: new Date().toISOString(), updatedBy: auth.currentUser.uid }, { merge: true });
+                googleSettings = { clientId, apiKey };
+                updateGoogleConnectionStatus('saved', '✅ تم حفظ الإعدادات بنجاح');
+                showToast('✅ تم حفظ الإعدادات');
+                const gsBtn = document.getElementById('btnExportGoogle');
+                if (gsBtn) { gsBtn.disabled = false; gsBtn.title = ''; }
+            } catch (e) {
+                let msg = e.message || 'خطأ غير معروف';
+                if (e.code === 'permission-denied' || msg.includes('insufficient permissions')) msg = 'صلاحية مرفوضة: تأكد من نشر Security Rules.';
+                updateGoogleConnectionStatus('err', '❌ فشل الحفظ: ' + msg);
+                showToast('❌ ' + msg, true);
+            } finally { hideLoading(); }
+        }
+
+        async function testGoogleConnection() {
+            if (!googleSettings?.clientId) return updateGoogleConnectionStatus('err', '❌ لا يوجد Client ID محفوظ للاختبار');
+            try {
+                showLoading('جاري اختبار الاتصال بـ Google...');
+                await ensureGoogleToken();
+                updateGoogleConnectionStatus('ok', '✅ الاتصال بـ Google ناجح - يمكنك التصدير الآن');
+                showToast('✅ الاتصال بـ Google ناجح');
+            } catch (e) {
+                updateGoogleConnectionStatus('err', '❌ فشل الاختبار: ' + e.message);
+                showToast('❌ ' + e.message, true);
+            } finally { hideLoading(); }
+        }
+
+        function updateGoogleConnectionStatus(status, text) {
+            const el = document.getElementById('googleConnectionStatus');
+            if (!el) return;
+            el.className = 'connection-status ' + (status === 'ok' || status === 'saved' ? 'ok' : status === 'err' ? 'err' : 'info');
+            el.textContent = text;
+            el.style.display = 'block';
+        }
+
+        function ensureGoogleToken() {
+            return new Promise((resolve, reject) => {
+                if (!window.google?.accounts?.oauth2) return reject(new Error('Google Identity Services غير محمل'));
+                if (!googleSettings?.clientId) return reject(new Error('لم يتم إعداد Client ID'));
+                if (googleAccessToken && Date.now() < googleTokenExpiresAt - 60000) return resolve(googleAccessToken);
+                const client = google.accounts.oauth2.initTokenClient({
+                    client_id: googleSettings.clientId,
+                    scope: GOOGLE_SCOPES,
+                    callback: (resp) => {
+                        if (resp.error) return reject(new Error('OAuth Error: ' + resp.error));
+                        if (!resp.access_token) return reject(new Error('لم يتم استلام access token'));
+                        googleAccessToken = resp.access_token;
+                        googleTokenExpiresAt = Date.now() + (parseInt(resp.expires_in, 10) * 1000 || 3600000);
+                        resolve(googleAccessToken);
+                    },
+                    error_callback: (err) => reject(new Error('OAuth: ' + (err?.message || 'فشل تسجيل الدخول')))
+                });
+                client.requestAccessToken();
+            });
+        }
+
+        async function exportToGoogleSheets() {
+            if (!googleSettings?.clientId) return showToast('❌ يجب إعداد Google Integration أولاً', true);
+            if (currentRequiredEmployees.length === 0) return showToast('❌ لا توجد بيانات للتصدير', true);
+            
+            try {
+                showLoading('جاري حفظ التوزيع...');
+                await saveDistributionToFirebase(); // حفظ البيانات قبل التصدير
+
+                showLoading('جاري تسجيل الدخول إلى Google...');
+                const token = await ensureGoogleToken();
+                showLoading('جاري إنشاء Google Spreadsheet...');
+                const fileTitle = sanitizeFileName(currentSessionName || `Required Employees - ${new Date().toISOString().slice(0,10)}`);
+                const createResp = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+                    method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ properties: { title: fileTitle, locale: 'ar', timeZone: 'Africa/Cairo' }, sheets: [{ properties: { title: 'Required Employees', index: 0, gridProperties: { frozenRowCount: 1 } } }] })
+                });
+                if (!createResp.ok) throw new Error('فشل إنشاء الملف: ' + (await createResp.text()));
+                const spreadsheet = await createResp.json();
+                const spreadsheetId = spreadsheet.spreadsheetId;
+                const sheetId = spreadsheet.sheets[0].properties.sheetId;
+
+                showLoading('جاري كتابة البيانات...');
+                const { rows, deptCount, empCount } = buildExportRows();
+                const valuesResp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`, {
+                    method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data: [{ range: 'Required Employees!A1', values: rows }] })
+                });
+                if (!valuesResp.ok) throw new Error('فشل كتابة البيانات: ' + (await valuesResp.text()));
+
+                showLoading('جاري تنسيق الجدول...');
+                const empEndRow = empCount + 1;
+                const summaryEndRow = deptCount + 2;
+                const totalRowIndex = deptCount + 1;
+                const colWidths = computeColumnWidths(rows);
+                const toPx = (wch, minPx, maxPx) => Math.min(maxPx, Math.max(minPx, Math.round(wch * 8.2)));
+
+                const requests = [
+                    { repeatCell: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 6 }, cell: { userEnteredFormat: { backgroundColor: { red: 0.043, green: 0.231, blue: 0.51 }, textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 }, fontSize: 11, fontFamily: 'Tajawal' }, horizontalAlignment: 'CENTER', verticalAlignment: 'MIDDLE', wrapStrategy: 'WRAP' } }, fields: 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 7, endColumnIndex: 10 }, cell: { userEnteredFormat: { backgroundColor: { red: 0.043, green: 0.231, blue: 0.51 }, textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 }, fontSize: 11, fontFamily: 'Tajawal' }, horizontalAlignment: 'CENTER', verticalAlignment: 'MIDDLE', wrapStrategy: 'WRAP' } }, fields: 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 0, endRowIndex: Math.max(empEndRow, summaryEndRow), startColumnIndex: 6, endColumnIndex: 7 }, cell: { userEnteredFormat: { backgroundColor: { red: 1, green: 1, blue: 1 } } }, fields: 'userEnteredFormat.backgroundColor' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'ROWS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 42 }, fields: 'pixelSize' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: empEndRow, startColumnIndex: 0, endColumnIndex: 6 }, cell: { userEnteredFormat: { horizontalAlignment: 'CENTER', verticalAlignment: 'MIDDLE', wrapStrategy: 'WRAP', textDirection: 'LEFT_TO_RIGHT', textFormat: { fontFamily: 'Tajawal', fontSize: 10, foregroundColor: { red: 0.118, green: 0.161, blue: 0.231 } } } }, fields: 'userEnteredFormat(horizontalAlignment,verticalAlignment,wrapStrategy,textDirection,textFormat)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: empEndRow, startColumnIndex: 2, endColumnIndex: 3 }, cell: { userEnteredFormat: { horizontalAlignment: 'LEFT', textDirection: 'LEFT_TO_RIGHT' } }, fields: 'userEnteredFormat(horizontalAlignment,textDirection)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: totalRowIndex, startColumnIndex: 7, endColumnIndex: 10 }, cell: { userEnteredFormat: { horizontalAlignment: 'CENTER', verticalAlignment: 'MIDDLE', wrapStrategy: 'WRAP', textDirection: 'LEFT_TO_RIGHT', textFormat: { fontFamily: 'Tajawal', fontSize: 10, foregroundColor: { red: 0.118, green: 0.161, blue: 0.231 } } } }, fields: 'userEnteredFormat(horizontalAlignment,verticalAlignment,wrapStrategy,textDirection,textFormat)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: summaryEndRow, startColumnIndex: 7, endColumnIndex: 8 }, cell: { userEnteredFormat: { horizontalAlignment: 'LEFT', textDirection: 'LEFT_TO_RIGHT' } }, fields: 'userEnteredFormat(horizontalAlignment,textDirection)' } },
+                    { addBanding: { bandedRange: { bandedRangeId: 1, range: { sheetId, startRowIndex: 1, endRowIndex: empEndRow, startColumnIndex: 0, endColumnIndex: 6 }, rowProperties: { firstBandColor: { red: 1, green: 1, blue: 1 }, secondBandColor: { red: 0.969, green: 0.980, blue: 0.988 } } } } },
+                    { addBanding: { bandedRange: { bandedRangeId: 2, range: { sheetId, startRowIndex: 1, endRowIndex: totalRowIndex, startColumnIndex: 7, endColumnIndex: 10 }, rowProperties: { firstBandColor: { red: 0.937, green: 0.965, blue: 1.0 }, secondBandColor: { red: 0.859, green: 0.918, blue: 0.996 } } } } },
+                    { updateBorders: { range: { sheetId, startRowIndex: 0, endRowIndex: empEndRow, startColumnIndex: 0, endColumnIndex: 6 }, top: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, bottom: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, left: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, right: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, innerHorizontal: { style: 'SOLID', color: { red: 0.796, green: 0.835, blue: 0.882 } }, innerVertical: { style: 'SOLID', color: { red: 0.796, green: 0.835, blue: 0.882 } } } },
+                    { updateBorders: { range: { sheetId, startRowIndex: 0, endRowIndex: summaryEndRow, startColumnIndex: 7, endColumnIndex: 10 }, top: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, bottom: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, left: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, right: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, innerHorizontal: { style: 'SOLID', color: { red: 0.796, green: 0.835, blue: 0.882 } }, innerVertical: { style: 'SOLID', color: { red: 0.796, green: 0.835, blue: 0.882 } } } },
+                    { repeatCell: { range: { sheetId, startRowIndex: totalRowIndex, endRowIndex: summaryEndRow, startColumnIndex: 7, endColumnIndex: 10 }, cell: { userEnteredFormat: { backgroundColor: { red: 0.878, green: 0.906, blue: 1.0 }, verticalAlignment: 'MIDDLE', textFormat: { bold: true, foregroundColor: { red: 0.043, green: 0.231, blue: 0.51 }, fontFamily: 'Tajawal', fontSize: 11 } } }, fields: 'userEnteredFormat(backgroundColor,verticalAlignment,textFormat)' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: totalRowIndex, endRowIndex: summaryEndRow, startColumnIndex: 8, endColumnIndex: 10 }, cell: { userEnteredFormat: { horizontalAlignment: 'CENTER' } }, fields: 'userEnteredFormat.horizontalAlignment' } },
+                    { updateBorders: { range: { sheetId, startRowIndex: totalRowIndex, endRowIndex: summaryEndRow, startColumnIndex: 7, endColumnIndex: 10 }, top: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } }, bottom: { style: 'SOLID_MEDIUM', color: { red: 0.043, green: 0.231, blue: 0.51 } } } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: totalRowIndex, startColumnIndex: 8, endColumnIndex: 9 }, cell: { userEnteredFormat: { textFormat: { bold: true, foregroundColor: { red: 0.043, green: 0.231, blue: 0.51 }, fontFamily: 'Tajawal', fontSize: 11 } } }, fields: 'userEnteredFormat.textFormat' } },
+                    { repeatCell: { range: { sheetId, startRowIndex: 1, endRowIndex: totalRowIndex, startColumnIndex: 9, endColumnIndex: 10 }, cell: { userEnteredFormat: { textFormat: { bold: true, foregroundColor: { red: 0.169, green: 0.478, blue: 0.294 }, fontFamily: 'Tajawal', fontSize: 11 } } }, fields: 'userEnteredFormat.textFormat' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: toPx(colWidths[0], 45, 65) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 1, endIndex: 2 }, properties: { pixelSize: toPx(colWidths[1], 100, 140) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 2, endIndex: 3 }, properties: { pixelSize: toPx(colWidths[2], 220, 340) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 3, endIndex: 4 }, properties: { pixelSize: toPx(colWidths[3], 85, 130) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 4, endIndex: 5 }, properties: { pixelSize: toPx(colWidths[4], 190, 300) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 5, endIndex: 6 }, properties: { pixelSize: toPx(colWidths[5], 95, 130) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 6, endIndex: 7 }, properties: { pixelSize: 28 }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 7, endIndex: 8 }, properties: { pixelSize: toPx(colWidths[7], 150, 240) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 8, endIndex: 9 }, properties: { pixelSize: toPx(colWidths[8], 150, 185) }, fields: 'pixelSize' } },
+                    { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 9, endIndex: 10 }, properties: { pixelSize: toPx(colWidths[9], 160, 195) }, fields: 'pixelSize' } },
+                    { autoResizeDimensions: { dimensions: { sheetId, dimension: 'ROWS', startIndex: 1, endIndex: Math.max(empEndRow, summaryEndRow) } } }
+                ];
+
+                const formatResp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`, {
+                    method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ requests })
+                });
+                if (!formatResp.ok) console.warn('التنسيق فشل جزئياً:', await formatResp.text());
+
+                const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}`;
+                showSuccessLink(url);
+                showToast('✅ تم التصدير إلى Google Sheets بنجاح');
+            } catch (e) {
+                console.error(e);
+                showToast('❌ فشل التصدير إلى Google Sheets: ' + e.message, true);
+            } finally { hideLoading(); }
+        }
+
+        function showSuccessLink(url) {
+            const el = document.getElementById('googleSuccessBox');
+            if (!el) return;
+            el.innerHTML = `<strong>✅ تم إنشاء الملف بنجاح!</strong><br><a href="${url}" target="_blank" rel="noopener">🔗 فتح Google Sheets</a>`;
+            el.style.display = 'block';
+        }
+
+        // ================= Modal Control =================
+        function openGoogleModal() {
+            const modal = document.getElementById('googleSettingsModal');
+            if (!modal) return;
+            if (googleSettings?.clientId) {
+                document.getElementById('googleClientId').value = googleSettings.clientId;
+                document.getElementById('googleApiKey').value = googleSettings.apiKey || '';
+                updateGoogleConnectionStatus('saved', 'تم تحميل الإعدادات المحفوظة');
+            } else {
+                document.getElementById('googleClientId').value = '';
+                document.getElementById('googleApiKey').value = '';
+                updateGoogleConnectionStatus('info', 'لم يتم إعداد Google Integration بعد.');
+            }
+            modal.classList.add('show');
+        }
+
+        function closeGoogleModal() {
+            const modal = document.getElementById('googleSettingsModal');
+            if (!modal) return;
+            modal.classList.remove('show');
+        }
+
+        // ================= Build UI =================
+        function buildUI() {
+            const yearOptionsHTML = [2024, 2025, 2026, 2027, 2028].map(y =>
+                `<option value="${y}" ${currentYear === y ? 'selected' : ''}>${y}</option>`
+            ).join('');
+
+            const newHiresCount = employees.filter(emp => isNewHire(emp)).length;
+            const uniqueDepts = [...new Set(employees.map(e => String(e.department || '').trim()).filter(Boolean))].sort();
+
+            const sortedCourses = [...courses].sort((a, b) => parseInt(a.course_code) - parseInt(b.course_code));
+            const coursesOptions = sortedCourses.map(c => `<option value="${c.course_code}">${c.course_code} - ${c.course_name} ${isExamRequired(c.course_name) ? '📝' : ''}</option>`).join('');
+
+            document.getElementById('app').innerHTML = `
+                <div class="navbar">
+                    <div class="logo"><h2>🎓 <span>نظام</span> إدارة التعليم والتطوير</h2></div>
+                    <div class="nav-links">
+                        <a href="index.html" class="home">🏠 الرئيسية</a>
+                        <button id="btnOpenGoogleModal" class="settings">⚙️ إعدادات Google</button>
+                        <button id="logoutBtn" class="logout">🚪 تسجيل خروج</button>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="page-header">
+                        <h1>📋 الموظفين المطلوبين للتدريب</h1>
+                    </div>
+                    <div class="selection-card">
+                        <h3>🎯 إعدادات الفلترة والبحث</h3>
+                        <div class="form-row">
+                            <div class="form-group"><label>اختر الكورس *</label><select id="courseSelect"><option value="">-- اختر الكورس --</option>${coursesOptions}</select></div>
+                            <div class="form-group"><label>📅 سنة التوظيف (للموظفين الجدد)</label><select id="yearSelect">${yearOptionsHTML}</select><span style="font-size:0.75rem; color:#718096; margin-top:5px;">🆕 الموظفين الجدد المسجلين: <strong id="newHireCount">${newHiresCount}</strong></span></div>
+                            <div class="form-group" id="scoreSection" style="display:none;"><label>الحد الأدنى للاختبار</label><input type="number" id="minScore" value="75" min="0" max="100"></div>
+                            <div class="form-group"><button class="refresh-btn" id="refreshBtn" style="margin-top:0.8rem; height: 46px;">🔄 تحديث من السيرفر</button></div>
+                        </div>
+
+                        <div id="filtersSection" style="display:none;">
+                            <div id="excludeNewHireSection" style="background:#fef5e7; padding:0.8rem 1rem; border-radius:0.8rem; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.8rem;"><input type="checkbox" id="excludeNewHireCheckbox"><label for="excludeNewHireCheckbox" style="font-weight:bold; color:#dd6b20;">🆕 استبعاد الموظفين اللي حضروا "تعريف الموظفين الجدد"</label></div>
+                            <div id="newHireOnlySection" style="background:#e0e7ff; padding:0.8rem 1rem; border-radius:0.8rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.8rem;"><input type="checkbox" id="newHireOnlyCheckbox"><label id="newHireOnlyLabel" for="newHireOnlyCheckbox" style="font-weight:bold; color:#3730a3;">🆕 إظهار الموظفين الجدد فقط (المعينين في <span id="lblYear">${currentYear}</span>)</label></div>
+                            <div style="background:#e6fffa; padding:0.8rem 1rem; border-radius:0.8rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.8rem;"><input type="checkbox" id="annualTrainingCheckbox"><label for="annualTrainingCheckbox" style="font-weight:bold; color:#2c7a7b;">📅 تدريب سنوي إلزامي (استبعاد الحضور قبل <span id="lblAnnualYear">${currentYear}</span>)</label></div>
+
+                            <label style="font-weight:bold; color:#4a5568; display:block; margin-bottom:0.8rem;">🏢 الأقسام (متوفر: ${uniqueDepts.length}) *</label>
+                            <div class="levels-group" id="deptContainer">
+                                <label class="level-item" style="background: #e2e8f0;"><input type="checkbox" id="selectAllDepts"> <strong>تحديد الكل</strong></label>
+                                ${uniqueDepts.map(d => `<label class="level-item"><input type="checkbox" class="dept-cb" value="${d}"> ${d}</label>`).join('')}
+                            </div>
+
+                            <label style="font-weight:bold; color:#4a5568; display:block; margin-bottom:0.8rem;">🏷️ الفئات الوظيفية *</label>
+                            <div class="levels-group">
+                                <label class="level-item" style="background:#e2e8f0;"><input type="checkbox" id="selectAllLevels"><strong>تحديد الكل</strong></label>
+                                ${['KPs', 'Supervisor', 'AHODs', 'R&F', 'HODs', '5%', 'Director', 'GM'].map(l => `<label class="level-item"><input type="checkbox" class="level-cb" value="${l}">${l}</label>`).join('')}
+                            </div>
+                            <button class="btn btn-primary" id="btnFindRequired">🔍 عرض الموظفين المطلوبين للتدريب</button>
+                        </div>
+                    </div>
+
+                    <div id="resultsCard" class="results-card">
+                        <div class="stats-summary">
+                            <div><strong>📊 عدد الموظفين المطلوبين:</strong> <span id="requiredCount" style="color:#e53e3e; font-size:1.2rem; font-weight:bold;">0</span></div>
+                            <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+                                <label style="background:white; padding:0.4rem 1rem; border-radius:2rem; cursor:pointer;"><input type="checkbox" id="selectAllCheckbox"> <strong>تحديد الكل</strong></label>
+                                <span id="selectedCount" style="font-weight:bold;">0 / 0</span>
+                                <button class="btn export-btn" id="btnExport">📥 تصدير Excel</button>
+                                <button class="btn btn-google" id="btnExportGoogle" disabled title="يجب إعداد Google Integration أولاً">📤 تصدير Google Sheets</button>
+                            </div>
+                        </div>
+
+                        <!-- ✅ بطاقة التوزيع فوق جدول الموظفين -->
+                        <div id="distributionCard" class="distribution-card">
+                            <h3>📊 توزيع العدد المطلوب على الإدارات</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Number of Required Attendance *</label>
+                                    <input type="number" id="totalRequiredAttendance" min="1" placeholder="أدخل إجمالي العدد المطلوب حضوره">
+                                </div>
+                                <div class="form-group">
+                                    <label>&nbsp;</label>
+                                    <button class="btn btn-secondary" id="btnCalculateDistribution" style="height:46px;">📊 Calculate Distribution</button>
+                                </div>
+                            </div>
+
+                            <div id="summarySection" style="display:none;">
+                                <h4 style="color:#1e3a5f; margin:0.5rem 0; font-size:0.95rem;">📋 Department Summary</h4>
+                                <div class="summary-table-wrapper">
+                                    <table>
+                                        <thead>
+                                            <tr><th>Department</th><th>Required Employees</th><th>Required Attendance</th></tr>
+                                        </thead>
+                                        <tbody id="summaryTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="googleSuccessBox" class="success-link-box" style="display:none;"></div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th class="checkbox-col"></th><th>#</th><th>كود</th><th>الاسم</th><th>القسم</th><th>الوظيفة</th><th>الفئة</th><th>تاريخ التعيين</th><th>آخر درجة</th><th>الحالة</th></tr></thead>
+                                <tbody id="resultsTableBody"><tr><td colspan="10" style="text-align:center; padding:2rem; color:#718096;">يرجى اختيار الكورس والأقسام والفئات ثم الضغط على "عرض الموظفين"</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><p>© 2026 Learning & Development Management System</p></div>`;
+
+            // Event listeners
+            document.getElementById('courseSelect').addEventListener('change', onCourseChange);
+            document.getElementById('refreshBtn').addEventListener('click', refreshAllData);
+            document.getElementById('btnFindRequired').addEventListener('click', findRequiredEmployees);
+            document.getElementById('selectAllCheckbox').addEventListener('change', (e) => toggleSelectAll(e.target));
+            document.getElementById('selectAllLevels').addEventListener('change', (e) => toggleAllLevels(e.target));
+            document.getElementById('selectAllDepts').addEventListener('change', (e) => toggleAllDepts(e.target));
+            document.getElementById('btnExport').addEventListener('click', exportToExcel);
+            document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+
+            document.getElementById('yearSelect').addEventListener('change', (e) => {
+                currentYear = parseInt(e.target.value);
+                document.getElementById('lblYear').textContent = currentYear;
+                document.getElementById('lblAnnualYear').textContent = currentYear;
+                document.getElementById('newHireCount').textContent = employees.filter(emp => isNewHire(emp)).length;
+            });
+
+            document.getElementById('btnCalculateDistribution').addEventListener('click', calculateDistribution);
+            document.getElementById('totalRequiredAttendance').addEventListener('input', () => {
+                if (lastDistribution) {
+                    const val = parseInt(document.getElementById('totalRequiredAttendance').value, 10);
+                    if (val > 0) calculateDistribution();
+                    else {
+                        lastDistribution = null;
+                        const s = document.getElementById('summarySection');
+                        if (s) s.style.display = 'none';
+                    }
+                }
+            });
+
+            const btnGoogle = document.getElementById('btnExportGoogle');
+            if (btnGoogle) btnGoogle.addEventListener('click', exportToGoogleSheets);
+
+            const btnSave = document.getElementById('btnSaveGoogle');
+            if (btnSave) btnSave.addEventListener('click', saveGoogleSettings);
+
+            const btnTest = document.getElementById('btnTestGoogle');
+            if (btnTest) btnTest.addEventListener('click', testGoogleConnection);
+
+            document.getElementById('btnOpenGoogleModal').addEventListener('click', openGoogleModal);
+            document.getElementById('btnCloseGoogleModal').addEventListener('click', closeGoogleModal);
+
+            document.getElementById('googleSettingsModal').addEventListener('click', (e) => {
+                if (e.target.id === 'googleSettingsModal') closeGoogleModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const m = document.getElementById('googleSettingsModal');
+                    if (m && m.classList.contains('show')) closeGoogleModal();
+                }
+            });
+        }
+
+        // ================= Init =================
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                await loadAllDataFromServer();
+                buildUI();
+                await initGoogleIntegration();
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+
+<script>
+  (function() {
+    // زر إرسال قائمة المتبقين مباشرة لواتساب مدير القسم
+    function mountReqDispatchBtn() {
+      const expBtn = document.getElementById('btnExport');
+      if (!expBtn || document.getElementById('btnDispatchReqWa')) return;
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.id = 'btnDispatchReqWa';
+      waBtn.className = expBtn.className;
+      waBtn.style.cssText = 'background:#D89A2B; color:#0b1b3a; font-weight:800; margin-right:6px;';
+      waBtn.textContent = '💬 إرسال المتبقين لواتساب';
+      waBtn.addEventListener('click', () => {
+        const rows = Array.from(document.querySelectorAll('#resultsTableBody tr'));
+        if (!rows.length) return alert('اضغط "بحث عن المطلوبين" أولاً لعرض المتبقين.');
+        const courseText = document.getElementById('courseSelect')?.selectedOptions?.[0]?.textContent || 'التدريب المطلوب';
+        const items = rows.slice(0, 35).map((tr, i) => {
+          const tds = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+          return `${i + 1}. ${tds.slice(0, 4).filter(Boolean).join(' — ')}`;
+        });
+        const msg = `📋 *قائمة الموظفين المتبقين للتدريب*\n📚 التدريب: ${courseText}\n⏳ الإجمالي: ${rows.length} موظف\n\n` +
+          items.join('\n') + (rows.length > 35 ? `\n... وعدد (${rows.length - 35}) آخرين في ملف Excel.` : '');
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      });
+      expBtn.parentElement?.insertBefore(waBtn, expBtn.nextSibling);
+    }
+    const obs = new MutationObserver(mountReqDispatchBtn);
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(mountReqDispatchBtn, 800);
+  })();
+</script>
+
+</body>
+</html>

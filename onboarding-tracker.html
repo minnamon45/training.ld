@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متابعة التعيينات الجديدة (30-60-90 Day Onboarding) — L&amp;D</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0B2A6B" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme-unified.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+  <script type="module" src="layout-unified.js"></script>
+  <style>
+    .ob-wrap { max-width: 1460px; margin: 0 auto; padding: 20px 20px 52px; }
+    .ob-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .ob-head h1 { font-size: 1.44rem; font-weight: 800; color: var(--ld-primary); }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--ld-surface); border: 1px solid var(--ld-border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--ld-shadow); border-right: 4px solid var(--ld-primary); }
+    .kpi.gold { border-right-color: var(--ld-accent); }
+    .kpi.green { border-right-color: var(--ld-success); }
+    .kpi.red { border-right-color: var(--ld-danger); }
+    .kpi-lbl { font-size: 0.78rem; color: var(--ld-muted); font-weight: 700; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--ld-primary); }
+    .card { background: var(--ld-surface); border: 1px solid var(--ld-border); border-radius: 14px; padding: 18px; box-shadow: var(--ld-shadow); margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    input, select { width: 100%; padding: 8px 11px; border: 1.5px solid var(--ld-border); border-radius: 10px; font-family: inherit; font-size: 0.88rem; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: none; font-family: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .btn-success { background: var(--ld-success); color: #fff; }
+    .btn-gold { background: var(--ld-accent); color: #0b1b3a; }
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--ld-border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { background: var(--ld-primary-soft); color: var(--ld-primary); padding: 10px 12px; text-align: right; font-weight: 800; white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--ld-border); vertical-align: middle; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .pill.ok { background: #e7f7f0; color: #0f8a5f; }
+    .pill.warn { background: #fdf4e3; color: #8c5a00; }
+    .pill.red { background: #fdecec; color: #c62828; }
+  </style>
+</head>
+<body>
+  <main class="ob-wrap">
+    <div class="ob-head">
+      <div>
+        <h1>🚀 متابعة التعيينات الجديدة </h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnExportOb" class="btn btn-success">📥 تصدير Excel للمتابعة</button>
+        <button type="button" id="btnWaOb" class="btn btn-gold">💬 نسخ قائمة المتابعة لواتساب</button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">تعيينات آخر 90 يوم</div><div id="obTotal" class="kpi-val">0</div></div>
+      <div class="kpi gold"><div class="kpi-lbl">أول 30 يوم </div><div id="ob30" class="kpi-val">0</div></div>
+      <div class="kpi green"><div class="kpi-lbl">حضر تدريبات (1 فأكثر)</div><div id="obTrained" class="kpi-val">0</div></div>
+      <div class="kpi red"><div class="kpi-lbl">لم يحضر أي تدريب بعد (0)</div><div id="obZero" class="kpi-val" style="color:var(--ld-danger);">0</div></div>
+    </div>
+
+    <section class="card">
+      <div class="grid-4" style="margin-bottom:12px;">
+        <select id="obWindow">
+          <option value="90" selected>آخر 90 يوماً (فترة الاختبار)</option>
+          <option value="30">آخر 30 يوماً فقط</option>
+          <option value="60">آخر 60 يوماً</option>
+          <option value="180">آخر 6 أشهر</option>
+        </select>
+        <select id="obDept"></select>
+        <select id="obStatus">
+          <option value="all">الكل (تدرب + لم يتدرب)</option>
+          <option value="zero">❌ لم يحضر أي تدريب بعد (0)</option>
+          <option value="trained">✅ حضر تدريبات</option>
+        </select>
+        <input type="search" id="obSearch" placeholder="🔍 ابحث بالكود أو الاسم..." />
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>الكود</th><th>اسم الموظف</th><th>القسم</th><th>الوظيفة</th><th>تاريخ التعيين</th><th>الأيام منذ التعيين</th><th>مرحلة الاختبار</th><th>تدريبات Off-Job</th><th>حالة التأهيل</th></tr></thead>
+          <tbody id="obBody"><tr><td colspan="10" style="text-align:center; padding:24px;">جاري تحليل التعيينات الجديدة...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { DB } from './database.js';
+
+    let ALL_ACTIVE = [], ENR_COUNT_BY_EMP = new Map(), FILTERED = [];
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function parseHireDate(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'number' && raw > 20000) return new Date(Math.round((raw - 25569) * 86400 * 1000));
+      const s = String(raw).trim();
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    async function loadData() {
+      const [emps, enrs] = await Promise.all([
+        DB.getAll('employees').catch(() => []),
+        DB.getAll('offjob_enrollments').catch(() => [])
+      ]);
+
+      ENR_COUNT_BY_EMP = new Map();
+      (enrs || []).forEach(e => {
+        const st = String(e.enrollment_status || e.status || 'Completed').toLowerCase();
+        if (st.includes('absent') || st.includes('cancel')) return;
+        const id = String(e.employee_id || '').trim();
+        if (id) ENR_COUNT_BY_EMP.set(id, (ENR_COUNT_BY_EMP.get(id) || 0) + 1);
+      });
+
+      const nowMs = Date.now();
+      ALL_ACTIVE = (emps || []).filter(e => String(e.status || 'Active').toLowerCase() !== 'left').map(e => {
+        const hd = parseHireDate(e.hireDate || e.hire_date || e.HireDate);
+        const days = hd ? Math.floor((nowMs - hd.getTime()) / 86400000) : null;
+        return {
+          id: String(e.id || '').trim(),
+          name: e.fullName || e.name || '',
+          department: e.department || '-',
+          position: e.position || '-',
+          hireDateISO: hd ? hd.toISOString().slice(0, 10) : '',
+          daysSinceHire: days,
+          trainingsCount: ENR_COUNT_BY_EMP.get(String(e.id || '').trim()) || 0
+        };
+      }).filter(e => e.daysSinceHire !== null && e.daysSinceHire >= 0);
+
+      const depts = [...new Set(ALL_ACTIVE.map(e => e.department).filter(Boolean))].sort();
+      document.getElementById('obDept').innerHTML = `<option value="">كل الأقسام</option>` + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      render();
+    }
+
+    function render() {
+      const winDays = Number(document.getElementById('obWindow').value || 90);
+      const dep = document.getElementById('obDept').value;
+      const st = document.getElementById('obStatus').value;
+      const q = document.getElementById('obSearch').value.trim().toLowerCase();
+
+      const inWin = ALL_ACTIVE.filter(e => e.daysSinceHire <= winDays);
+      document.getElementById('obTotal').textContent = inWin.length;
+      document.getElementById('ob30').textContent = inWin.filter(e => e.daysSinceHire <= 30).length;
+      document.getElementById('obTrained').textContent = inWin.filter(e => e.trainingsCount > 0).length;
+      document.getElementById('obZero').textContent = inWin.filter(e => e.trainingsCount === 0).length;
+
+      FILTERED = inWin.filter(e => {
+        if (dep && e.department !== dep) return false;
+        if (st === 'zero' && e.trainingsCount > 0) return false;
+        if (st === 'trained' && e.trainingsCount === 0) return false;
+        if (q && !e.name.toLowerCase().includes(q) && !e.id.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => a.trainingsCount - b.trainingsCount || b.daysSinceHire - a.daysSinceHire);
+
+      document.getElementById('obBody').innerHTML = FILTERED.length
+        ? FILTERED.map((e, i) => {
+            const stage = e.daysSinceHire <= 30 ? '0–30 يوم (توجيه)' : (e.daysSinceHire <= 60 ? '31–60 يوم' : '61–90 يوم (نهاية الاختبار)');
+            const stBadge = e.trainingsCount === 0
+              ? '<span class="pill red">⚠️ يحتاج توجيه فوري</span>'
+              : (e.trainingsCount >= 3 ? '<span class="pill ok">✅ مؤهّل جيداً</span>' : '<span class="pill warn">⏳ جاري الاستكمال</span>');
+            return `<tr><td>${i+1}</td><td class="mono">${esc(e.id)}</td><td><strong>${esc(e.name)}</strong></td><td>${esc(e.department)}</td><td>${esc(e.position)}</td><td class="mono">${esc(e.hireDateISO)}</td><td><strong>${e.daysSinceHire} يوم</strong></td><td>${stage}</td><td><strong>${e.trainingsCount}</strong></td><td>${stBadge}</td></tr>`;
+          }).join('')
+        : `<tr><td colspan="10" style="text-align:center; padding:24px; color:var(--ld-muted);">لا يوجد تعيينات جديدة مطابقة للفلتر.</td></tr>`;
+    }
+
+    ['obWindow','obDept','obStatus'].forEach(id => document.getElementById(id).addEventListener('change', render));
+    document.getElementById('obSearch').addEventListener('input', render);
+
+    document.getElementById('btnExportOb').addEventListener('click', () => {
+      if (!FILTERED.length || typeof XLSX === 'undefined') return alert('لا توجد بيانات للتصدير.');
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['ID','Full Name','Department','Position','Hire Date','Days Since Hire','Completed Trainings'], ...FILTERED.map(e=>[e.id,e.name,e.department,e.position,e.hireDateISO,e.daysSinceHire,e.trainingsCount])]), 'New_Hires_Onboarding');
+      XLSX.writeFile(wb, `Onboarding_Tracker_${new Date().toISOString().slice(0,10)}.xlsx`);
+    });
+
+    document.getElementById('btnWaOb').addEventListener('click', () => {
+      const pending = FILTERED.filter(e => e.trainingsCount === 0).slice(0, 30);
+      if (!pending.length) return alert('لا يوجد موظفون جدد بـ 0 تدريبات في القائمة المعروضة.');
+      const msg = `🚀 *متابعة التعيينات الجديدة (بدون تدريبات بعد):*\n\n` + pending.map((e, i) => `${i+1}. ${e.name} (${e.id}) — ${e.department} | تعيين ${e.hireDateISO}`).join('\n');
+      navigator.clipboard?.writeText(msg).then(() => alert('✅ تم نسخ قائمة المتابعة لواتساب!')).catch(() => window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank'));
+    });
+
+    if (window.LD_USER) loadData();
+    window.addEventListener('ld:user-ready', loadData);
+  </script>
+</body>
+</html>
