@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/lobasterink", "destination": "/lobasterink.html" }
+  ],
+  "redirects": [
+    { "source": "/lobasterink.html", "destination": "/lobasterink", "permanent": true }
+  ]
+}
