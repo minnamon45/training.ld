@@ -137,7 +137,7 @@ function buildQuickNav(profile) {
     { href: 'employees.html',        label: '👥 الموظفون' },
     { href: 'reports-offjob.html',   label: '📘 Off-Job' },
     { href: 'reports-onjob.html',     label: '⚡ On-Job' },
-    { href: 'lobasterink.html',  label: '🦞 Lobster Ink' },
+    { href: 'LobsterInkGroupStatus.html',  label: '🦞 Lobster Ink' },
     { href: 'trainees.html',         label: '🎓 المتدربون' }
   ].filter(item => canAccessPage(profile, item.href));
 }
@@ -164,7 +164,7 @@ function mountUnifiedShell(cfg, profile) {
       (item.href === 'reports-offjob.html' && mod === 'offjob') ||
       (item.href === 'employees.html' && mod === 'people') ||
       (item.href === 'trainees.html' && mod === 'trainees') ||
-      (item.href === 'lobasterink.html' && mod === 'lobster') ||
+      (item.href === 'LobsterInkGroupStatus.html' && mod === 'lobster') ||
       (item.href === 'gm-report.html' && mod === 'executive');
     return `<a href="${item.href}" class="ld-nav-btn ${isAct ? 'active' : ''}">${item.label}</a>`;
   }).join('');
