@@ -18,7 +18,7 @@ const MODULE_SUBBARS = {
   onjob: [
     { href: 'onjob-record.html', label: '⚡ تسجيل سريع ' },
     { href: 'onjob-records.html', label: '📋 السجل والتصدير' },
-    { href: 'onjob-reports.html', label: '📊 التقارير الموحّدة (AR/EN)' },
+    { href: 'onjob-reports.html', label: '📊 التقارير ' },
     { href: 'onjob-courses.html', label: '📚 قائمة الدورات' },
     { href: 'onjob-settings.html', label: '⚙️ إعدادات On-Job' }
   ],
@@ -32,13 +32,13 @@ const MODULE_SUBBARS = {
     { href: 'attendance-summary.html', label: '📋 ملخص الحضور' }
   ],
   people: [
-    { href: 'employees.html', label: '👥 الموظفون' },
+    { href: 'employees.html', label: '👥 Employees' },
     { href: 'Employee-birthdays.html', label: '🎂 أعياد الميلاد ' },
     { href: 'onboarding-tracker.html', label: '🚀 التعيينات الجديدة ' },
     { href: 'employee-training.html', label: '🪪 سجل تدريب موظف' }
   ],
   trainees: [
-    { href: 'trainees.html', label: '🎓 المتدربون' },
+    { href: 'trainees.html', label: '🎓 Trainees' },
     { href: 'trainees-offjob.html', label: '📝 تسجيل تدريب' },
     { href: 'trainees-offjob-history.html', label: '📋 سجل التدريب' },
     { href: 'trainees-offjob-reports.html', label: '📊 التقارير' },
@@ -132,13 +132,13 @@ function mountCommandPalette(profile) {
 
 function buildQuickNav(profile) {
   return [
-    { href: 'index.html',            label: '🏠 الرئيسية' },
+    { href: 'index.html',            label: '🏠 Home' },
     { href: 'dashboard.html',        label: '🏆 Dashboard' },
-    { href: 'employees.html',        label: '👥 الموظفون' },
+    { href: 'employees.html',        label: '👥 Employees' },
     { href: 'reports-offjob.html',   label: '📘 Off-Job' },
     { href: 'reports-onjob.html',     label: '⚡ On-Job' },
     { href: 'LobsterInkGroupStatus.html',  label: '🦞 Lobster Ink' },
-    { href: 'trainees.html',         label: '🎓 المتدربون' }
+    { href: 'trainees.html',         label: '🎓 Trainees' }
   ].filter(item => canAccessPage(profile, item.href));
 }
 
@@ -200,7 +200,7 @@ function mountUnifiedShell(cfg, profile) {
       <div class="ld-nav-links">
         ${quickLinks}
         ${hasDiagnosticFn ? `<button type="button" id="ldDiagBtn" class="ld-nav-btn warn-btn">🔍 فحص الأخطاء</button>` : ''}
-        ${isAdmin ? `<a href="admin.html" class="ld-nav-btn admin-btn ${CURRENT_PAGE === 'admin.html' ? 'active' : ''}">👑 لوحة الأدمن</a>` : ''}
+        ${isAdmin ? `<a href="admin.html" class="ld-nav-btn admin-btn ${CURRENT_PAGE === 'admin.html' ? 'active' : ''}">👑 Admin </a>` : ''}
       </div>
       <div class="ld-user-area">
         <button type="button" id="ldInstallPwaBtn" class="ld-nav-btn" style="display:${_deferredPwaPrompt ? 'inline-flex' : 'none'};" title="تثبيت كتطبيق">📲 تثبيت</button>
