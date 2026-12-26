@@ -136,7 +136,7 @@ function buildQuickNav(profile) {
     { href: 'dashboard.html',        label: '🏆 Dashboard' },
     { href: 'employees.html',        label: '👥 الموظفون' },
     { href: 'reports-offjob.html',   label: '📘 Off-Job' },
-    { href: 'onjob-record.html',     label: '⚡ On-Job' },
+    { href: 'reports-onjob.html',     label: '⚡ On-Job' },
     { href: 'lobasterink.html',  label: '🦞 Lobster Ink' },
     { href: 'trainees.html',         label: '🎓 المتدربون' }
   ].filter(item => canAccessPage(profile, item.href));
@@ -160,7 +160,7 @@ function mountUnifiedShell(cfg, profile) {
 
   const quickLinks = buildQuickNav(profile).map(item => {
     const isAct = item.href === CURRENT_PAGE ||
-      (item.href === 'onjob-record.html' && mod === 'onjob') ||
+      (item.href === 'reports-onjob.html' && mod === 'onjob') ||
       (item.href === 'reports-offjob.html' && mod === 'offjob') ||
       (item.href === 'employees.html' && mod === 'people') ||
       (item.href === 'trainees.html' && mod === 'trainees') ||
