@@ -23,20 +23,27 @@ body{background:#f0f4f8;padding-bottom:60px}
 .nav-links{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .nav-links a,.nav-links button{text-decoration:none;padding:.45rem .9rem;border-radius:2rem;font-weight:600;cursor:pointer;border:none;font-size:.82rem;transition:.2s;font-family:'Tajawal',sans-serif}
 .nav-links .home{background:#2b7a4b;color:#fff}
-.nav-links .refresh{background:#4299e1;color:#fff}
-.nav-links .refresh:hover{background:#3182ce}
-.nav-links .export{background:#217346;color:#fff}
-.nav-links .export:hover{background:#185c37}
-.nav-links .print{background:#805ad5;color:#fff}
-.nav-links .print:hover{background:#6b46c1}
 .nav-links .logout{background:#e53e3e;color:#fff}
-.nav-links .settings{background:#d69e2e;color:#fff}
-.nav-links .settings:hover{background:#b7791f}
-.nav-links .settings.active{background:#1e3a5f;box-shadow:inset 0 0 0 2px #fff}
-.nav-links .export-img{background:#dd6b20;color:#fff}
-.nav-links .export-img:hover{background:#c05621}
-.nav-links .export-pdf{background:#c53030;color:#fff}
-.nav-links .export-pdf:hover{background:#9b2c2c}
+
+/* شريط الأزرار المستقل */
+.toolbar-bar{background:#fff;border-radius:1rem;padding:.75rem 1rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.toolbar-group{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.toolbar-bar button{padding:.5rem .95rem;border-radius:2rem;font-weight:700;cursor:pointer;border:none;font-size:.82rem;transition:.2s;font-family:'Tajawal',sans-serif;color:#fff}
+.toolbar-bar .daily-btn{background:#718096}
+.toolbar-bar .daily-btn:hover{background:#4a5568}
+.toolbar-bar .settings{background:#d69e2e}
+.toolbar-bar .settings:hover{background:#b7791f}
+.toolbar-bar .settings.active{background:#1e3a5f;box-shadow:inset 0 0 0 2px #fff}
+.toolbar-bar .refresh{background:#4299e1}
+.toolbar-bar .refresh:hover{background:#3182ce}
+.toolbar-bar .export{background:#217346}
+.toolbar-bar .export:hover{background:#185c37}
+.toolbar-bar .export-img{background:#dd6b20}
+.toolbar-bar .export-img:hover{background:#c05621}
+.toolbar-bar .export-pdf{background:#c53030}
+.toolbar-bar .export-pdf:hover{background:#9b2c2c}
+.toolbar-bar .print{background:#805ad5}
+.toolbar-bar .print:hover{background:#6b46c1}
 
 .container{max-width:1400px;margin:1.2rem auto;padding:0 1rem}
 
@@ -345,14 +352,6 @@ td.status-cell.no{background:#fed7d7 !important;color:#822727 !important;font-we
   }
 }
 </style>
-
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="auth-guard.js"></script>
-  <script type="module" src="layout-unified.js"></script>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#0B2A6B" />
 </head>
 <body>
 
@@ -361,18 +360,26 @@ td.status-cell.no{background:#fed7d7 !important;color:#822727 !important;font-we
   <div class="logo"><h2>📋 <span>Checklist</span> Management</h2></div>
   <div class="nav-links">
     <a href="index.html" class="home">🏠 Home</a>
-    <button onclick="switchTab('main')" id="tabMainBtn" style="background:#2b7a4b;color:#fff">📋 Daily View</button>
-    <button onclick="switchTab('settings')" id="tabSettingsBtn" class="settings">⚙️ Settings</button>
-    <button onclick="refreshData()" class="refresh">🔄 Refresh</button>
-    <button onclick="exportExcel()" class="export">📊 Export Excel</button>
-    <button onclick="exportImage()" class="export-img">🖼️ Export Image</button>
-    <button onclick="exportPDF()" class="export-pdf">📄 Export PDF</button>
-    <button onclick="printReport()" class="print">🖨️ Print</button>
     <button onclick="logout()" class="logout">🚪 Logout</button>
   </div>
 </div>
 
 <div class="container no-print">
+
+  <!-- شريط الأدوات والتنقل المستقل -->
+  <div class="toolbar-bar no-print">
+    <div class="toolbar-group">
+      <button onclick="switchTab('main')" id="tabMainBtn" class="daily-btn" style="background:#2b7a4b">📋 Daily View</button>
+      <button onclick="switchTab('settings')" id="tabSettingsBtn" class="settings">⚙️ Settings</button>
+    </div>
+    <div class="toolbar-group">
+      <button onclick="refreshData()" class="refresh">🔄 Refresh</button>
+      <button onclick="exportExcel()" class="export">📊 Export Excel</button>
+      <button onclick="exportImage()" class="export-img">🖼️ Export Image</button>
+      <button onclick="exportPDF()" class="export-pdf">📄 Export PDF</button>
+      <button onclick="printReport()" class="print">🖨️ Print</button>
+    </div>
+  </div>
 
   <!-- ================= MAIN TAB ================= -->
   <div id="mainTab">
@@ -1638,3 +1645,4 @@ onAuthStateChanged(auth, async (user) => {
 </script>
 </body>
 </html>
+```[cite: 1]
