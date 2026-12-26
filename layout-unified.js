@@ -28,7 +28,7 @@ const MODULE_SUBBARS = {
     { href: 'training_data_offjob.html', label: '📑 السجلات' },
     { href: 'reports-offjob.html', label: '📊 تقارير Off-Job' },
     { href: 'manage-offjob.html', label: '⚙️ إدارة الجلسات' },
-    { href: 'required-employees.html', label: '🎯 المطلوبون والمتبقون' },
+    { href: 'required-employees.html', label: '🎯 المطلوبين ' },
     { href: 'attendance-summary.html', label: '📋 ملخص الحضور' }
   ],
   people: [
@@ -45,11 +45,11 @@ const MODULE_SUBBARS = {
     { href: 'trainees-required-training.html', label: '🎯 التدريبات المطلوبة' }
   ],
   lobster: [
-    { href: 'lobasterink.html', label: '📊 اللوحة الرئيسية' },
-    { href: 'Lobsterink-Department.html', label: '🏢 حسب القسم' },
-    { href: 'LobsterInkGroupStatus.html', label: '📋 حالة المجموعات' },
-    { href: 'LobsterInkUsers.html', label: '👥 المستخدمون' },
-    { href: 'unregistered.html', label: '⚠️ غير المسجلين' }
+    { href: 'lobasterink.html', label: '📊 Top Lobster Ink' },
+    { href: 'Lobsterink-Department.html', label: '🏢 Departments Performance' },
+    { href: 'LobsterInkGroupStatus.html', label: '📋 Group Status' },
+    { href: 'LobsterInkUsers.html', label: '👥 Inactive Users' },
+    { href: 'unregistered.html', label: '⚠️ Unregistered ' }
   ],
   cross: [
     { href: 'cross-training.html', label: '🔄 الخطط' },
