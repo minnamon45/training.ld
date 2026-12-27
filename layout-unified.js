@@ -34,7 +34,7 @@ const MODULE_SUBBARS = {
     { href: 'employees.html', label: '👥 Employees' },
     { href: 'Employee-birthdays.html', label: '🎂 أعياد الميلاد ' },
     { href: 'onboarding-tracker.html', label: '🚀 التعيينات الجديدة ' },
-    { href: 'employee-training.html', label: '🪪 سجل تدريب موظف' }
+    { href: 'Off-Job-training.html', label: '🪪 سجل تدريب موظف' }
   ],
   trainees: [
     { href: 'trainees.html', label: '🎓 Trainees' },
@@ -61,7 +61,7 @@ function detectModuleGroup(page) {
   if (['gm-report.html','dashboard.html','top-performers.html','Training-Compliance.html','Course-Report.html'].includes(page)) return 'executive';
   if (page.startsWith('onjob-') || page === 'reports-onjob.html') return 'onjob';
   if (['offfjob_record.html','Off-Job-training.html','training_data_offjob.html','reports-offjob.html','manage-offjob.html','required-employees.html','attendance-summary.html'].includes(page)) return 'offjob';
-  if (['employees.html','birthdays.html','Employee-birthdays.html','onboarding-tracker.html','employee-training.html'].includes(page)) return 'people';
+  if (['employees.html','birthdays.html','Employee-birthdays.html','onboarding-tracker.html','Off-Job-training.html'].includes(page)) return 'people';
   if (page.startsWith('trainees')) return 'trainees';
   if (page.toLowerCase().includes('lobster') || page === 'lobasterink.html' || page === 'unregistered.html') return 'lobster';
   if (page.startsWith('cross-training')) return 'cross';
