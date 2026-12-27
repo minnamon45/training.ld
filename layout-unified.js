@@ -1,11 +1,10 @@
-// ============================================================
-// layout-unified.js — الغلاف الموحّد + PWA + Offline + Command Palette (Ctrl+K)
-// ============================================================
+
 import { auth, DB } from './database.js';
 import { signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { canAccessPage, isUserAdmin, PAGE_REGISTRY } from './permissions.js';
 
-const CURRENT_PAGE = window.location.pathname.split('/').pop() || 'index.html';
+const rawPage = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+const CURRENT_PAGE = rawPage.includes('.') ? rawPage : `${rawPage}.html`;
 const NO_SHELL_PAGES = new Set(['login.html', 'certificate.html', 'task_of_the_day.html']);
 
 const MODULE_SUBBARS = {
