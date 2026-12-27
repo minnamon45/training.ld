@@ -10,12 +10,12 @@ const NO_SHELL_PAGES = new Set(['login.html', 'certificate.html', 'task_of_the_d
 const MODULE_SUBBARS = {
   executive: [
     { href: 'dashboard.html', label: '📊 Dashboard' },
-    { href: 'top-performers.html', label: '🌟 الأفضل أداءً' },
-    { href: 'Training-Compliance.html', label: '✅ الالتزام' },
-    { href: 'Course-Report.html', label: '📚 تقرير الدورات' }
+    { href: 'top-performers.html', label: '🏆 Performance Analysis' },
+    { href: 'Training-Compliance.html', label: '✅ Compliance' },
+    { href: 'Course-Report.html', label: '📚 Course Report' }
   ],
   onjob: [
-    { href: 'onjob-record.html', label: '⚡ تسجيل سريع ' },
+    { href: 'onjob-record.html', label: '⚡ تسجيل On-Job ' },
     { href: 'onjob-records.html', label: '📋 السجل والتصدير' },
     { href: 'onjob-reports.html', label: '📊 التقارير ' },
     { href: 'onjob-courses.html', label: '📚 قائمة الدورات' },
@@ -41,7 +41,7 @@ const MODULE_SUBBARS = {
     { href: 'trainees-offjob.html', label: '📝 تسجيل تدريب' },
     { href: 'trainees-offjob-history.html', label: '📋 سجل التدريب' },
     { href: 'trainees-offjob-reports.html', label: '📊 التقارير' },
-    { href: 'trainees-required-training.html', label: '🎯 التدريبات المطلوبة' }
+    { href: 'trainees-required-training.html', label: '🎯 المطلوبين ' }
   ],
   lobster: [
     { href: 'lobasterink.html', label: '📊 Top Lobster Ink' },
