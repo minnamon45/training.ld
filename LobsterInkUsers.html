@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inactive Lobster Ink Users</title>
 
-<!-- ⭐ أيقونات الموقع (Favicon) -->
+<!-- Favicon -->
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#052c65">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
 
-<!-- ⭐ نظام الحماية - الطبقة 1 -->
+<!-- Auth & Database -->
 <script type="module" src="auth-guard.js"></script>
 <script type="module" src="database.js"></script>
 
@@ -28,66 +28,15 @@
     --primary:#052c65; --primary-light:#3b82f6; --accent:#0ea5e9;
     --bg:#f1f5f9; --card:#ffffff; --danger:#dc2626; --success:#16a34a;
     --purple:#052c65;
-
-    /* ألوان الهيدر الجديد (L&D) */
     --hdr-navy: #1e3a5f;
     --hdr-green: #2b7a4b;
     --hdr-blue: #4299e1;
     --hdr-red: #e53e3e;
   }
   *{font-family:'Segoe UI', Tahoma, sans-serif;}
-  body{background:linear-gradient(135deg,#eef2ff 0%, #f1f5f9 100%); min-height:100vh; margin:0; padding-top:0;}
-  body.lang-en{direction:ltr;}
+  body{background:linear-gradient(135deg,#eef2ff 0%, #f1f5f9 100%); min-height:100vh; margin:0; padding-top:0; direction:ltr;}
 
-  /* ============ ⭐ الهيدر الجديد (L&D Style) ============ */
-  .navbar {
-    background: white;
-    padding: 1rem 2rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 999;
-  }
-  .navbar .logo h2 { color: var(--hdr-navy); font-size: 1.3rem; margin: 0; font-weight: 800; }
-  .navbar .logo span { color: var(--hdr-green); }
-  .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-  .nav-links a, .nav-links button {
-    text-decoration: none;
-    padding: 0.5rem 1rem;
-    border-radius: 2rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    font-size: 0.85rem;
-    transition: 0.3s;
-    font-family: inherit;
-  }
-  .nav-links a:hover, .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
-  .nav-links .home { background: var(--hdr-green); color: white; }
-  .nav-links .refresh { background: var(--hdr-blue); color: white; }
-  .nav-links .logout { background: var(--hdr-red); color: white; }
-  .nav-links .lang-switch-nav { background: #6b7280; color: white; }
-
-  /* ============ ⭐ شارة الدور ============ */
-  .role-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 1rem;
-    font-size: 0.75rem;
-    font-weight: bold;
-    border: 1px solid transparent;
-  }
-  .role-badge.viewer { background: #e6fffa; color: #234e52; border-color: #b2f5ea; }
-  .role-badge.admin  { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-
-  /* شاشة التحميل */
+  /* Loading Overlay */
   .loading-overlay {
     position: fixed; inset: 0;
     background: rgba(255, 255, 255, 0.92);
@@ -106,23 +55,13 @@
   @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   .loading-overlay .loading-text { font-size: 1.1rem; color: var(--hdr-navy); font-weight: 500; }
 
-  /* ============ ⭐ الفوتر ============ */
-  .footer {
-    text-align: center;
-    padding: 2rem;
-    color: #718096;
-    margin-top: 2rem;
-    background: white;
-    border-top: 1px solid #e2e8f0;
-  }
-
-  /* ============ الهيدر الأصلي (Sub-header تحت الـ Navbar) ============ */
+  /* Sub-header */
   .page-title-bar{
     background:linear-gradient(135deg,#052c65 0%, #052c65 100%);
     color:#fff; padding:1.5rem 0; box-shadow:0 4px 20px rgba(30,64,175,.25);
   }
-  .page-title-bar h1{font-weight:700; margin:0; font-size:1.6rem;text-align: center;}
-  .page-title-bar p{margin:.3rem 0 0; opacity:.9; font-size:.9rem;text-align: center;}
+  .page-title-bar h1{font-weight:700; margin:0; font-size:1.6rem; text-align:center;}
+  .page-title-bar p{margin:.3rem 0 0; opacity:.9; font-size:.9rem; text-align:center;}
 
   .main-container{max-width:1400px; margin:auto; padding:2rem 1rem;}
   .card{border:none; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.06);}
@@ -134,81 +73,47 @@
   .upload-zone i{font-size:3.5rem; color:var(--primary-light);}
   .upload-zone h5{margin-top:1rem; color:#334155; font-weight:600;}
   .upload-zone p{color:#64748b; margin:.3rem 0;}
+
   .stat-card{
     background:#fff; border-radius:14px; padding:1.2rem; text-align:center;
-    box-shadow:0 2px 10px rgba(0,0,0,.05); border-right:4px solid var(--primary);
+    box-shadow:0 2px 10px rgba(0,0,0,.05); border-left:4px solid var(--primary);
   }
-  body.lang-en .stat-card{border-right:none; border-left:4px solid var(--primary);}
   .stat-card .num{font-size:2rem; font-weight:800; color:var(--primary); line-height:1;}
   .stat-card .lbl{color:#64748b; font-size:.85rem; margin-top:.4rem;}
-  .stat-card.danger{border-right-color:var(--danger);}
-  body.lang-en .stat-card.danger{border-left-color:var(--danger);}
+  .stat-card.danger{border-left-color:var(--danger);}
   .stat-card.danger .num{color:var(--danger);}
-  .stat-card.success{border-right-color:var(--success);}
-  body.lang-en .stat-card.success{border-left-color:var(--success);}
+  .stat-card.success{border-left-color:var(--success);}
   .stat-card.success .num{color:var(--success);}
+
   .filter-box{background:#fff; border-radius:16px; padding:1.2rem; box-shadow:0 4px 20px rgba(0,0,0,.06);}
 
-  /* ===== شريط الأقسام المستبعدة (المحذوفة) ===== */
+  /* Excluded Departments Bar */
   .excluded-depts-bar{
-    margin-top:1rem;
-    padding:.75rem 1rem;
-    background:#fef2f2;
-    border:1px solid #fecaca;
-    border-radius:12px;
-    display:none;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:.5rem;
+    margin-top:1rem; padding:.75rem 1rem;
+    background:#fef2f2; border:1px solid #fecaca; border-radius:12px;
+    display:none; flex-wrap:wrap; align-items:center; gap:.5rem;
   }
   .excluded-depts-bar.show{display:flex;}
   .excluded-depts-title{
-    font-weight:700;
-    color:#991b1b;
-    font-size:.85rem;
-    display:inline-flex;
-    align-items:center;
-    gap:.35rem;
+    font-weight:700; color:#991b1b; font-size:.85rem;
+    display:inline-flex; align-items:center; gap:.35rem;
   }
   .excluded-dept-chip{
-    display:inline-flex;
-    align-items:center;
-    gap:.4rem;
-    background:#dc2626;
-    color:#fff;
-    padding:.3rem .7rem;
-    border-radius:20px;
-    font-size:.8rem;
-    font-weight:600;
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:#dc2626; color:#fff; padding:.3rem .7rem;
+    border-radius:20px; font-size:.8rem; font-weight:600;
   }
   .excluded-dept-chip button{
-    background:rgba(255,255,255,.25);
-    border:none;
-    color:#fff;
-    width:20px;
-    height:20px;
-    border-radius:50%;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    cursor:pointer;
-    font-size:.85rem;
-    line-height:1;
-    padding:0;
-    transition:.2s;
+    background:rgba(255,255,255,.25); border:none; color:#fff;
+    width:20px; height:20px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:.85rem; line-height:1; padding:0; transition:.2s;
   }
-  .excluded-dept-chip button:hover{
-    background:#fff;
-    color:#dc2626;
-  }
+  .excluded-dept-chip button:hover{background:#fff; color:#dc2626;}
 
   .emp-id-badge{
-    color:#334155;
-    padding:.2rem .55rem;
-    border-radius:8px;
-    font-family:monospace;
-    font-weight:700;
-    font-size:.82rem;
+    color:#334155; padding:.2rem .55rem; border-radius:8px;
+    font-family:monospace; font-weight:700; font-size:.82rem;
   }
 
   .table thead th{
@@ -224,7 +129,7 @@
   .btn-export{background:var(--success); color:#fff; border:none; border-radius:10px; padding:.5rem 1rem; font-weight:600;}
   .btn-export:hover{background:#15803d; color:#fff;}
   .btn-save{background:#052c65; color:#fff; border:none; border-radius:10px; padding:.5rem 1rem; font-weight:600;}
-  .btn-save:hover{background:#052c65; color:#fff;}
+  .btn-save:hover{background:#031c42; color:#fff;}
   .btn-clear-cache{background:#fef3c7; color:#92400e; border:1px solid #fbbf24; border-radius:10px; padding:.5rem 1rem; font-weight:600;}
   .btn-clear-cache:hover{background:#fbbf24; color:#78350f;}
   .table-wrapper{max-height:600px; overflow:auto; border-radius:12px;}
@@ -257,8 +162,7 @@
     background:#eff6ff; border:1px solid #93c5fd; color:#052c65;
     padding:.8rem 1rem; border-radius:10px; font-size:.9rem; margin-bottom:1rem;
   }
-  .info-message i{font-size:1.1rem; margin-left:.4rem;}
-  body.lang-en .info-message i{margin-left:0; margin-right:.4rem;}
+  .info-message i{font-size:1.1rem; margin-right:.4rem;}
 
   .cache-banner{
     background:linear-gradient(135deg,#052c65 0%, #052c65 100%);
@@ -267,50 +171,30 @@
     align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
     box-shadow:0 4px 12px rgba(124,58,237,.25);
   }
-  .cache-banner i{font-size:1.2rem; margin-left:.5rem;}
-  body.lang-en .cache-banner i{margin-left:0; margin-right:.5rem;}
+  .cache-banner i{font-size:1.2rem; margin-right:.5rem;}
   .cache-banner .time-left{
     background:rgba(255,255,255,.2); padding:.3rem .8rem;
     border-radius:20px; font-size:.85rem;
   }
 
-  /* ===== Tabs ===== */
+  /* Tabs */
   .tabs-wrapper{
-    background:#fff;
-    border-radius:16px;
+    background:#fff; border-radius:16px;
     box-shadow:0 4px 20px rgba(0,0,0,.06);
-    padding:.5rem;
-    margin-bottom:1.5rem;
-    display:flex;
-    gap:.4rem;
-    flex-wrap:wrap;
+    padding:.5rem; margin-bottom:1.5rem;
+    display:flex; gap:.4rem; flex-wrap:wrap;
   }
   .tab-btn{
-    flex:1;
-    min-width:200px;
-    background:transparent;
-    border:none;
-    border-radius:12px;
-    padding:.9rem 1.2rem;
-    font-weight:700;
-    font-size:1rem;
-    color:#64748b;
-    cursor:pointer;
-    transition:.3s;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:.55rem;
+    flex:1; min-width:200px; background:transparent; border:none;
+    border-radius:12px; padding:.9rem 1.2rem; font-weight:700; font-size:1rem;
+    color:#64748b; cursor:pointer; transition:.3s;
+    display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
   }
   .tab-btn i{font-size:1.2rem;}
-  .tab-btn:hover{
-    background:#eff6ff;
-    color:#052c65;
-  }
+  .tab-btn:hover{background:#eff6ff; color:#052c65;}
   .tab-btn.active{
     background:linear-gradient(135deg,#052c65 0%, #052c65 100%);
-    color:#fff;
-    box-shadow:0 4px 14px rgba(30,64,175,.35);
+    color:#fff; box-shadow:0 4px 14px rgba(30,64,175,.35);
   }
   .tab-btn.active i{color:#fff;}
 
@@ -321,83 +205,37 @@
     to{opacity:1; transform:translateY(0);}
   }
 
-  /* ===== تحليل الإدارات ===== */
+  /* Department Analysis */
   .analysis-card{
     background:#fff; border-radius:16px;
     box-shadow:0 4px 20px rgba(0,0,0,.06);
-    overflow:hidden;
-    margin-bottom:1.5rem;
+    overflow:hidden; margin-bottom:1.5rem;
   }
-  .analysis-card .card-header{
-    background:#fff; padding:1rem 1.2rem;
-    font-weight:700; color:#052c65; font-size:1rem;
-    border-bottom:2px solid #052c65;
-    display:flex; align-items:center; gap:.5rem;
-  }
-  .analysis-card .card-body{
-    padding:1.2rem;
-  }
-
-  .chart-wrapper{
-    position:relative;
-    height:420px;
-    width:100%;
-  }
-
-  .dept-summary-inner{
-    max-width:500px;
-    margin: 0 auto;
-  }
+  .analysis-card .card-body{padding:1.2rem;}
+  .chart-wrapper{position:relative; height:420px; width:100%;}
+  .dept-summary-inner{max-width:500px; margin:0 auto;}
 
   #deptSummaryTable{
-    width:100%;
-    margin:0;
-    border-radius:12px;
-    overflow:hidden;
-    border:1px solid #e2e8f0;
+    width:100%; margin:0; border-radius:12px;
+    overflow:hidden; border:1px solid #e2e8f0;
   }
   #deptSummaryTable thead th{
-    background:#052c65;
-    color:#fff;
-    position:static;
-    padding:.5rem .75rem;
-    font-size:.82rem;
-    font-weight:600;
-    border:none;
+    background:#052c65; color:#fff; position:static;
+    padding:.5rem .75rem; font-size:.82rem; font-weight:600; border:none;
   }
   #deptSummaryTable tbody td{
-    padding:.4rem .75rem;
-    font-size:.82rem;
-    vertical-align:middle;
-    border-bottom:1px solid #e2e8f0;
-    background:#fff;
+    padding:.4rem .75rem; font-size:.82rem; vertical-align:middle;
+    border-bottom:1px solid #e2e8f0; background:#fff;
   }
   #deptSummaryTable tbody tr:last-child td{border-bottom:none;}
   #deptSummaryTable tbody tr:hover td{background:#eff6ff;}
-  #deptSummaryTable tbody td:first-child{
-    color:#64748b;
-    font-weight:600;
-    font-size:.78rem;
-  }
-  #deptSummaryTable tbody td:last-child{
-    text-align:center;
-    font-weight:700;
-    color:#dc2626;
-    font-size:.9rem;
-  }
+  #deptSummaryTable tbody td:first-child{color:#64748b; font-weight:600; font-size:.78rem;}
+  #deptSummaryTable tbody td:last-child{text-align:center; font-weight:700; color:#dc2626; font-size:.9rem;}
 
   .dept-summary-total{
-    max-width:500px;
-    margin: .5rem auto 0;
-    background:#052c65;
-    color:#fff;
-    font-weight:700;
-    padding:.55rem 1rem;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-radius:10px;
-    font-size:.88rem;
+    max-width:500px; margin:.5rem auto 0; background:#052c65; color:#fff;
+    font-weight:700; padding:.55rem 1rem; display:flex;
+    justify-content:space-between; align-items:center; border-radius:10px; font-size:.88rem;
   }
   .dept-summary-total span:last-child{font-size:1.05rem;}
 
@@ -405,26 +243,16 @@
     display:none; padding:1.5rem 0; border-bottom:3px double #052c65;
     margin-bottom:1.5rem; text-align:center;
   }
-  .print-header h2{
-    margin:0; color:#052c65; font-size:1.8rem; font-weight:800;
-    text-align:center; letter-spacing:.5px;
-  }
-  .print-header .info{
-    margin-top:.8rem; color:#334155; font-size:1rem;
-    text-align:center; line-height:1.7;
-  }
+  .print-header h2{margin:0; color:#052c65; font-size:1.8rem; font-weight:800; text-align:center; letter-spacing:.5px;}
+  .print-header .info{margin-top:.8rem; color:#334155; font-size:1rem; text-align:center; line-height:1.7;}
   .print-header .count-badge{
     display:inline-block; background:#052c65; color:#fff;
-    padding:.5rem 1.5rem; border-radius:25px; font-weight:700;
-    margin-top:1rem; font-size:1rem;
+    padding:.5rem 1.5rem; border-radius:25px; font-weight:700; margin-top:1rem; font-size:1rem;
   }
   .print-header .explain{
     margin-top:1rem; padding:.8rem 1rem; background:#f1f5f9;
-    border-right:4px solid #052c65; border-radius:8px;
-    font-size:.9rem; color:#334155; text-align:right; line-height:1.8;
-  }
-  body.lang-en .print-header .explain{
-    border-right:none; border-left:4px solid #052c65; text-align:left;
+    border-left:4px solid #052c65; border-radius:8px;
+    font-size:.9rem; color:#334155; text-align:left; line-height:1.8;
   }
   .print-header .explain strong{color:#052c65;}
 
@@ -432,19 +260,17 @@
     .tab-btn{min-width:140px; font-size:.9rem; padding:.75rem .8rem;}
     .tab-btn i{font-size:1rem;}
     .chart-wrapper{height:340px;}
-    .dept-summary-inner{max-width:100%;}
-    .dept-summary-total{max-width:100%;}
+    .dept-summary-inner, .dept-summary-total{max-width:100%;}
   }
 
   @media print{
     @page { size: A4 landscape; margin: 12mm 10mm; }
     body{background:#fff !important; font-size:11px !important;}
-    .no-print, .navbar, .footer, .page-title-bar, .filter-box, .upload-zone,
+    .no-print, #ldUnifiedHeader, #ldUnifiedFooter, #ldCmdPalette, .page-title-bar, .filter-box, .upload-zone,
     .actions-bar, #uploadSection, .stat-card.danger,
     .stat-card.success, .row.g-3.mb-4, .btn-delete,
     .deleted-info, .info-message, .cache-banner,
-    .tabs-wrapper,
-    th.col-delete, td.col-delete {display:none !important;}
+    .tabs-wrapper, th.col-delete, td.col-delete {display:none !important;}
     .main-container{padding:0 !important; max-width:100% !important; margin:0 !important;}
     .card{box-shadow:none !important; border-radius:0 !important; border:none !important; overflow:visible !important;}
     .table-wrapper{max-height:none !important; height:auto !important; overflow:visible !important; border-radius:0 !important;}
@@ -464,38 +290,21 @@
       font-size:10px !important; padding:2px 6px !important;
     }
     .print-header{display:block !important; text-align:center !important; page-break-after:avoid !important; break-after:avoid !important;}
-    .print-header h2, .print-header .info, .print-header .count-badge{text-align:center !important;}
     .print-header, .print-header *{page-break-inside:avoid !important; break-inside:avoid !important;}
   }
 </style>
 
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="layout-unified.js"></script>
+<!-- Unified L&D Theme & Layout -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-unified.css">
+<script type="module" src="layout-unified.js"></script>
 </head>
 <body>
 
-<!-- ⭐ شاشة التحميل -->
+<!-- Loading Overlay -->
 <div class="loading-overlay" id="loadingOverlay">
   <div class="loader"></div>
-  <div class="loading-text">⏳ جاري التحقق من الصلاحيات...</div>
-</div>
-
-<!-- ⭐ الهيدر الجديد (Navbar) -->
-<div class="navbar no-print">
-  <div class="logo">
-    <h2>🎓 <span>L&D</span> Management System</h2>
-  </div>
-  <div class="nav-links">
-    <span class="role-badge viewer" id="roleBadge">👤 User</span>
-    <button class="lang-switch-nav" onclick="toggleLang()">
-      <i class="bi bi-translate"></i> <span id="langBtnText">English</span>
-    </button>
-    <a href="index.html" class="home">🏠 Home</a>
-    <button onclick="window.refreshPage()" class="refresh">🔄 Refresh</button>
-    <button onclick="window.logout()" class="logout">🚪 Logout</button>
-  </div>
+  <div class="loading-text">⏳ Checking permissions...</div>
 </div>
 
 <div class="page-title-bar no-print">
@@ -510,109 +319,107 @@
   <div id="cacheBanner" class="cache-banner no-print" style="display:none;">
     <div>
       <i class="bi bi-cloud-check-fill"></i>
-      <span id="cacheBannerText">تم استرجاع البيانات المحفوظة من المتصفح</span>
+      <span id="cacheBannerText">Data restored from browser cache</span>
     </div>
     <div class="time-left" id="cacheTimeLeft">—</div>
   </div>
 
-  <!-- ===== قسم الرفع ===== -->
+  <!-- Upload Section -->
   <div id="uploadSection">
     <div class="upload-zone" id="uploadZone">
       <i class="bi bi-cloud-arrow-up-fill"></i>
-      <h5 id="uploadTitle">اسحب ملف Excel هنا أو اضغط للاختيار</h5>
-      <p id="uploadHint">يدعم ملفات .xlsx و .xls و .csv</p>
+      <h5 id="uploadTitle">Drag Excel file here or click to select</h5>
+      <p id="uploadHint">Supports .xlsx, .xls and .csv files</p>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
     </div>
   </div>
 
-  <!-- ===== الـ Dashboard ===== -->
+  <!-- Dashboard -->
   <div id="dashboard" style="display:none;">
 
-    <!-- كروت الإحصائيات -->
+    <!-- Stat Cards -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="stat-card">
           <div class="num" id="statTotal">0</div>
-          <div class="lbl" id="lblTotal">إجمالي الموظفين</div>
+          <div class="lbl" id="lblTotal">Total Employees</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="stat-card success">
           <div class="num" id="statDepts">0</div>
-          <div class="lbl" id="lblDepts">عدد الإدارات</div>
+          <div class="lbl" id="lblDepts">Departments Count</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="stat-card danger">
           <div class="num" id="statInactive">0</div>
-          <div class="lbl" id="lblInactive">غير نشطين خلال الفترة</div>
+          <div class="lbl" id="lblInactive">Inactive in Period</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="stat-card">
           <div class="num" id="statFiltered">0</div>
-          <div class="lbl" id="lblFiltered">النتائج المعروضة</div>
+          <div class="lbl" id="lblFiltered">Displayed Results</div>
         </div>
       </div>
     </div>
 
-    <!-- ===== Tabs ===== -->
+    <!-- Tabs -->
     <div class="tabs-wrapper no-print">
       <button class="tab-btn active" id="tabBtnEmployees" onclick="switchTab('employees')">
         <i class="bi bi-list-ul"></i>
-        <span id="tabEmployeesText">قائمة الموظفين</span>
+        <span id="tabEmployeesText">Employees List</span>
       </button>
       <button class="tab-btn" id="tabBtnAnalysis" onclick="switchTab('analysis')">
         <i class="bi bi-bar-chart-line-fill"></i>
-        <span id="tabAnalysisText">تحليل الإدارات</span>
+        <span id="tabAnalysisText">Departments Analysis</span>
       </button>
     </div>
 
-    <!-- ===== الفلاتر (مشتركة) ===== -->
+    <!-- Filters -->
     <div class="filter-box mb-4 no-print">
       <div class="row g-3 align-items-end">
-        <!-- ⭐ بحث بالاسم أو الرقم الوظيفي -->
         <div class="col-md-4">
-          <label class="form-label fw-bold"><i class="bi bi-search"></i> <span id="lblSearch">بحث بالاسم أو الرقم الوظيفي</span></label>
+          <label class="form-label fw-bold"><i class="bi bi-search"></i> <span id="lblSearch">Search by Name or Employee ID</span></label>
           <div class="input-group">
-            <input type="text" class="form-control" id="searchInput" placeholder="اكتب الاسم أو الرقم الوظيفي...">
-            <button class="btn btn-outline-secondary" type="button" id="btnClearSearch" onclick="clearSearch()" title="مسح البحث" style="display:none;">
+            <input type="text" class="form-control" id="searchInput" placeholder="Type name or employee ID...">
+            <button class="btn btn-outline-secondary" type="button" id="btnClearSearch" onclick="clearSearch()" title="Clear search" style="display:none;">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
         </div>
 
         <div class="col-md-3">
-          <label class="form-label fw-bold"><i class="bi bi-diagram-3"></i> <span id="lblDeptFilter">الإدارة</span></label>
+          <label class="form-label fw-bold"><i class="bi bi-diagram-3"></i> <span id="lblDeptFilter">Department</span></label>
           <select class="form-select" id="deptFilter">
-            <option value="">كل الإدارات</option>
+            <option value="">All Departments</option>
           </select>
         </div>
 
         <div class="col-md-2">
-          <label class="form-label fw-bold"><i class="bi bi-calendar-month"></i> <span id="lblMonthFilter">الشهر</span></label>
+          <label class="form-label fw-bold"><i class="bi bi-calendar-month"></i> <span id="lblMonthFilter">Month</span></label>
           <input type="month" class="form-control" id="monthFilter">
         </div>
 
         <div class="col-md-3">
-          <label class="form-label fw-bold"><i class="bi bi-funnel"></i> <span id="lblViewMode">نوع العرض</span></label>
+          <label class="form-label fw-bold"><i class="bi bi-funnel"></i> <span id="lblViewMode">View Mode</span></label>
           <select class="form-select" id="viewMode">
-            <option value="inactive" id="optInactive">لم يدخلوا خلال الشهر</option>
-            <option value="active" id="optActive">دخلوا خلال الشهر</option>
-            <option value="never" id="optNever">لم يدخلوا مطلقاً (بدون تاريخ)</option>
-            <option value="all" id="optAll">الكل</option>
+            <option value="inactive" id="optInactive">Not active during month</option>
+            <option value="active" id="optActive">Active during month</option>
+            <option value="never" id="optNever">Never logged in (no date)</option>
+            <option value="all" id="optAll">All</option>
           </select>
         </div>
 
-        <!-- ⭐ فلتر حذف / استبعاد قسم كامل -->
         <div class="col-md-5">
-          <label class="form-label fw-bold text-danger"><i class="bi bi-building-x"></i> <span id="lblExcludeDept">حذف / استبعاد قسم كامل</span></label>
+          <label class="form-label fw-bold text-danger"><i class="bi bi-building-x"></i> <span id="lblExcludeDept">Exclude / Remove Entire Department</span></label>
           <div class="input-group">
             <select class="form-select border-danger-subtle" id="excludeDeptSelect">
-              <option value="">اختر قسماً لاستبعاده...</option>
+              <option value="">Select a department to remove...</option>
             </select>
             <button class="btn btn-danger" type="button" onclick="excludeSelectedDept()">
-              <i class="bi bi-trash"></i> <span id="btnExcludeDept">حذف القسم</span>
+              <i class="bi bi-trash"></i> <span id="btnExcludeDept">Remove Dept</span>
             </button>
           </div>
         </div>
@@ -621,25 +428,25 @@
 
         <div class="col-md-2 d-grid">
           <button class="btn btn-outline-secondary" onclick="resetFilters()">
-            <i class="bi bi-arrow-counterclockwise"></i> <span id="btnReset">إعادة تعيين</span>
+            <i class="bi bi-arrow-counterclockwise"></i> <span id="btnReset">Reset</span>
           </button>
         </div>
       </div>
 
-      <!-- ⭐ شريط الأقسام المستبعدة -->
+      <!-- Excluded Departments Bar -->
       <div id="excludedDeptsBar" class="excluded-depts-bar">
         <span class="excluded-depts-title">
           <i class="bi bi-eye-slash-fill"></i>
-          <span id="lblExcludedList">أقسام محذوفة:</span>
+          <span id="lblExcludedList">Excluded Departments:</span>
         </span>
         <div id="excludedDeptsChips" class="d-flex flex-wrap gap-2"></div>
         <button class="btn btn-sm btn-outline-danger ms-auto" onclick="restoreAllDepts()">
-          <i class="bi bi-arrow-counterclockwise"></i> <span id="btnRestoreDepts">استعادة كل الأقسام</span>
+          <i class="bi bi-arrow-counterclockwise"></i> <span id="btnRestoreDepts">Restore All Depts</span>
         </button>
       </div>
     </div>
 
-    <!-- ===== التاب 1: قائمة الموظفين ===== -->
+    <!-- Tab 1: Employees List -->
     <div id="tabContentEmployees" class="tab-content active">
 
       <div class="info-message no-print" id="infoMsg">
@@ -649,40 +456,40 @@
 
       <div id="deletedInfo" class="deleted-info mb-3 no-print" style="display:none;">
         <i class="bi bi-trash"></i>
-        <span id="deletedCount">0</span> <span id="deletedText">موظف تم حذفهم من الجدول</span>
+        <span id="deletedCount">0</span> <span id="deletedText">employees removed from table</span>
         <button class="btn btn-sm btn-restore ms-2" onclick="restoreAll()">
-          <i class="bi bi-arrow-counterclockwise"></i> <span id="btnRestoreAll">استعادة الكل</span>
+          <i class="bi bi-arrow-counterclockwise"></i> <span id="btnRestoreAll">Restore All</span>
         </button>
       </div>
 
       <div class="actions-bar d-flex flex-wrap gap-2 mb-3 no-print">
         <button class="btn btn-save" onclick="saveToCache(true)">
-          <i class="bi bi-save-fill"></i> <span id="btnSave">حفظ في المتصفح (24 ساعة)</span>
+          <i class="bi bi-save-fill"></i> <span id="btnSave">Save to Browser (24h)</span>
         </button>
         <button class="btn btn-clear-cache" onclick="clearCache()">
-          <i class="bi bi-trash3-fill"></i> <span id="btnClearCache">حذف الكاش</span>
+          <i class="bi bi-trash3-fill"></i> <span id="btnClearCache">Clear Cache</span>
         </button>
         <button class="btn btn-copy" onclick="copyList()">
-          <i class="bi bi-clipboard-check"></i> <span id="btnCopy">نسخ القائمة</span>
+          <i class="bi bi-clipboard-check"></i> <span id="btnCopy">Copy List</span>
         </button>
         <button class="btn btn-export" onclick="exportExcel()">
-          <i class="bi bi-file-earmark-excel"></i> <span id="btnExport">تصدير Excel</span>
+          <i class="bi bi-file-earmark-excel"></i> <span id="btnExport">Export Excel</span>
         </button>
         <button class="btn btn-outline-primary" onclick="window.print()">
-          <i class="bi bi-printer"></i> <span id="btnPrint">طباعة</span>
+          <i class="bi bi-printer"></i> <span id="btnPrint">Print</span>
         </button>
         <button class="btn btn-outline-danger" onclick="exportAllDeptsPDF()">
-          <i class="bi bi-file-earmark-pdf-fill"></i> <span id="btnExportAllPdf">تصدير PDF لكل قسم</span>
+          <i class="bi bi-file-earmark-pdf-fill"></i> <span id="btnExportAllPdf">Export PDF per Dept</span>
         </button>
         <button class="btn btn-outline-secondary ms-auto" onclick="changeFile()">
-          <i class="bi bi-upload"></i> <span id="btnNewFile">رفع ملف جديد</span>
+          <i class="bi bi-upload"></i> <span id="btnNewFile">Upload New File</span>
         </button>
       </div>
 
       <div class="print-header">
         <h2>Inactive Lobster Ink Users</h2>
         <div class="info" id="printInfo"></div>
-        <div class="count-badge" id="printCount">عدد الموظفين: 0</div>
+        <div class="count-badge" id="printCount">Employees Count: 0</div>
         <div class="explain" id="printExplain"></div>
       </div>
 
@@ -707,13 +514,13 @@
         <div id="emptyState" class="empty-state" style="display:none;">
           <i class="bi bi-inbox"></i>
           <h5 class="mt-3" id="emptyTitle">No matching results</h5>
-          <p id="emptyHint">Try changing the filters</p>
+          <p id="emptyHint">Try changing the filters or search query</p>
         </div>
       </div>
 
     </div>
 
-    <!-- ===== التاب 2: تحليل الإدارات ===== -->
+    <!-- Tab 2: Departments Analysis -->
     <div id="tabContentAnalysis" class="tab-content">
 
       <div class="analysis-card">
@@ -726,14 +533,13 @@
 
       <div class="analysis-card">
         <div class="card-body">
-
           <div class="dept-summary-inner">
             <table class="table mb-0" id="deptSummaryTable">
               <thead>
                 <tr>
                   <th style="width:55px;">#</th>
-                  <th id="thSummaryDept">الإدارة</th>
-                  <th id="thSummaryCount" style="text-align:center; width:110px;">العدد</th>
+                  <th id="thSummaryDept">Department</th>
+                  <th id="thSummaryCount" style="text-align:center; width:140px;">Inactive Employees</th>
                 </tr>
               </thead>
               <tbody id="deptSummaryBody"></tbody>
@@ -741,10 +547,9 @@
           </div>
 
           <div class="dept-summary-total">
-            <span id="tdSummaryTotal">الإجمالي</span>
+            <span id="tdSummaryTotal">Total</span>
             <span id="tdSummaryTotalCount">0</span>
           </div>
-
         </div>
       </div>
 
@@ -756,53 +561,10 @@
 
 <div class="toast-msg" id="toast"></div>
 
-<!-- ⭐ الفوتر -->
-<div class="footer no-print">
-  <p style="margin:0;">© 2026 Learning & Development Management System</p>
-</div>
-
-<!-- ============ ⭐ نظام الحماية (مصادقة فقط) ============ -->
+<!-- Auth Check -->
 <script type="module">
 import { auth } from './database.js';
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-
-const firestoreDb = getFirestore(getApp());
-
-async function checkAdminRole(user) {
-  try {
-    const userDocRef = doc(firestoreDb, 'users', user.uid);
-    const userSnap = await getDoc(userDocRef);
-    if (userSnap.exists()) {
-      const data = userSnap.data();
-      const role = (data.role || data.userType || data.type || '').toLowerCase();
-      if (role === 'admin' || role === 'administrator' || data.isAdmin === true) return true;
-    }
-    const storedRole = (localStorage.getItem('userRole') || localStorage.getItem('role') || '').toLowerCase();
-    if (storedRole === 'admin' || storedRole === 'administrator') return true;
-    if (user.getIdTokenResult) {
-      const tokenResult = await user.getIdTokenResult();
-      if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') return true;
-    }
-    return false;
-  } catch (e) {
-    console.warn('⚠️ Could not determine admin role:', e);
-    return false;
-  }
-}
-
-function applyRoleBadge(isAdmin) {
-  const badge = document.getElementById('roleBadge');
-  if (!badge) return;
-  if (isAdmin) {
-    badge.className = 'role-badge admin';
-    badge.textContent = '👑 Admin';
-  } else {
-    badge.className = 'role-badge viewer';
-    badge.textContent = '👤 User';
-  }
-}
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 function showLoading(show, text) {
   const overlay = document.getElementById('loadingOverlay');
@@ -815,132 +577,86 @@ function showLoading(show, text) {
   }
 }
 
-window.logout = async () => {
-  try {
-    showLoading(true, '⏳ جاري تسجيل الخروج...');
-    await signOut(auth);
-    window.location.href = 'login.html';
-  } catch (e) {
-    console.error('Logout failed:', e);
-    window.location.href = 'login.html';
-  }
-};
-
-window.refreshPage = () => {
-  window.location.reload();
-};
-
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
   if (user) {
-    showLoading(true, '⏳ جاري التحقق من الصلاحيات...');
-    const isAdmin = await checkAdminRole(user);
-    window.__isAdmin = isAdmin;
     window.__currentUser = user;
-    applyRoleBadge(isAdmin);
     showLoading(false);
-    console.log(isAdmin ? '👑 Admin logged in' : '👤 User logged in');
-    window.dispatchEvent(new CustomEvent('authReady', { detail: { isAdmin, user } }));
+    window.dispatchEvent(new CustomEvent('authReady', { detail: { user } }));
   } else {
     window.location.href = 'login.html';
   }
 });
 </script>
 
-<!-- ============ كود الصفحة الرئيسي ============ -->
+<!-- Main Page Script (English Only) -->
 <script>
-// تسجيل Chart.js DataLabels Plugin
 if (typeof ChartDataLabels !== 'undefined'){
   Chart.register(ChartDataLabels);
 }
 
-// =============================================
-// ==== نظام الترجمة ====
-// =============================================
-const I18N = {
-
- en: {
-    dir: 'ltr', lang: 'en',
-    pageTitle: 'Inactive Lobster Ink Users',
-    pageSubtitle: '',
-    langBtnText: 'عربي',
-    uploadTitle: 'Drag Excel file here or click to select',
-    uploadHint: 'Supports .xlsx, .xls and .csv files',
-    lblTotal: 'Total Employees', lblDepts: 'Departments Count',
-    lblInactive: 'Inactive in Period', lblFiltered: 'Displayed Results',
-    lblSearch: 'Search by Name or Employee ID',
-    searchPlaceholder: 'Type name or employee ID...',
-    lblDeptFilter: 'Department', lblMonthFilter: 'Month', lblViewMode: 'View Mode',
-    lblExcludeDept: 'Exclude / Remove Entire Department',
-    excludeDeptPlaceholder: 'Select a department to remove...',
-    btnExcludeDept: 'Remove Dept',
-    lblExcludedList: 'Excluded Departments:',
-    btnRestoreDepts: 'Restore All Depts',
-    optInactive: 'Not active during month', optActive: 'Active during month',
-    optNever: 'Never logged in (no date)', optAll: 'All',
-    btnReset: 'Reset', btnRestoreAll: 'Restore All',
-    btnSave: 'Save to Browser (24h)', btnClearCache: 'Clear Cache',
-    btnCopy: 'Copy List', btnExport: 'Export Excel', btnPrint: 'Print', btnExportAllPdf: 'Export PDF per Dept', btnNewFile: 'Upload New File',
-    thEmpId: 'Employee ID',
-    thName: 'Name', thDept: 'Department', thLogin: 'Last Login',
-    thActivity: 'Last Activity', thStatus: 'Status', thDelete: 'Delete',
-    emptyTitle: 'No matching results', emptyHint: 'Try changing the filters or search query',
-    deletedText: 'employees removed from table',
-    cacheBannerText: 'Data restored from browser cache',
-    noActivity: 'N/A', manager: 'Manager', allDepts: 'All Departments',
-    printCount: 'Employees Count',
-    deletedConfirm: (n) => `Delete "${n}" from the table?`,
-    restoreConfirm: (n) => `Restore ${n} deleted employee(s)?`,
-    excludeDeptConfirm: (d, c) => `Remove entire "${d}" department (${c} employees) from view & analysis?`,
-    toastDeptExcluded: (d) => `Department "${d}" removed ✅`,
-    toastDeptRestored: (d) => `Department "${d}" restored ✅`,
-    toastAllDeptsRestored: 'All departments restored ✅',
-    toastSelectDeptFirst: 'Please select a department first',
-    toastDeleted: (n) => `Deleted "${n}" ✅`,
-    toastRestored: 'All employees restored ✅',
-    toastSaved: 'Data saved to browser ✅ (valid 24h)',
-    toastSaveFail: 'Save failed ❌ (storage full?)',
-    toastNoData: 'No data available',
-    toastNoDataCopy: 'No data to copy',
-    toastNoDataExport: 'No data to export',
-    toastCacheCleared: 'Cache cleared ✅',
-    toastCopied: 'List copied ✅',
-    toastExported: 'File exported ✅',
-    cacheTimeLeft: (h,m,t) => `Saved ${t} • ${h}h ${m}m left`,
-    modeInactiveTxt: 'not active during period',
-    modeActiveTxt: 'active during period',
-    modeNeverTxt: 'never logged in',
-    modeAllTxt: 'all employees',
-    printExplainInactive: (m) => `<strong>Note:</strong> The employees listed below had no activity on Lobster Ink platform during <strong>${m}</strong>. (Their last activity was before this month or they have no activity at all).`,
-    printExplainActive: (m) => `<strong>Note:</strong> The employees listed below had activity on Lobster Ink platform during <strong>${m}</strong> or later.`,
-    printExplainNever: '<strong>Note:</strong> The employees listed below have never had any activity on Lobster Ink platform.',
-    printExplainAll: '<strong>Note:</strong> This report shows all employees regardless of activity status.',
-    infoInactive: (m) => `Showing employees who <b>did not log in during ${m}</b> (their last activity was before this month or they have no activity at all).`,
-    infoActive: (m) => `Showing employees who <b>logged in during ${m}</b> or later.`,
-    infoNever: 'Showing employees who <b>never logged in</b>.',
-    infoAll: 'Showing <b>all employees</b> regardless of activity status.',
-    infoNoMonthShort: 'Select a month to view status accurately.',
-    copyHeaderDept: 'Department', copyHeaderPeriod: 'Period',
-    copyHeaderMode: 'Mode', copyHeaderCount: 'Count',
-    copyLastActivity: 'Last Activity', copyStatus: 'Status',
-    printDept: 'Department', printPeriod: 'Period',
-    monthNames: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-    tabEmployeesText: 'Employees List',
-    tabAnalysisText: 'Departments Analysis',
-    lblDeptChart: 'Chart - Inactive Employees',
-    lblDeptSummaryTable: '',
-    thSummaryDept: 'Department',
-    thSummaryCount: 'Inactive Employees',
-    tdSummaryTotal: 'Total',
-  }
+const TEXT = {
+  noActivity: 'N/A',
+  manager: 'Manager',
+  allDepts: 'All Departments',
+  excludeDeptPlaceholder: 'Select a department to remove...',
+  printCount: 'Employees Count',
+  thEmpId: 'Employee ID',
+  thName: 'Name',
+  thDept: 'Department',
+  thLogin: 'Last Login',
+  thActivity: 'Last Activity',
+  thStatus: 'Status',
+  thDelete: 'Delete',
+  thSummaryCount: 'Inactive Employees',
+  emptyTitle: 'No matching results',
+  deletedConfirm: (n) => `Delete "${n}" from the table?`,
+  restoreConfirm: (n) => `Restore ${n} deleted employee(s)?`,
+  excludeDeptConfirm: (d, c) => `Remove entire "${d}" department (${c} employees) from view & analysis?`,
+  toastDeptExcluded: (d) => `Department "${d}" removed ✅`,
+  toastDeptRestored: (d) => `Department "${d}" restored ✅`,
+  toastAllDeptsRestored: 'All departments restored ✅',
+  toastSelectDeptFirst: 'Please select a department first',
+  toastDeleted: (n) => `Deleted "${n}" ✅`,
+  toastRestored: 'All employees restored ✅',
+  toastSaved: 'Data saved to browser ✅ (valid 24h)',
+  toastSaveFail: 'Save failed ❌ (storage full?)',
+  toastNoData: 'No data available',
+  toastNoDataCopy: 'No data to copy',
+  toastNoDataExport: 'No data to export',
+  toastCacheCleared: 'Cache cleared ✅',
+  toastCopied: 'List copied ✅',
+  toastExported: 'File exported ✅',
+  cacheTimeLeft: (h, m, timeStr) => `Saved ${timeStr} • ${h}h ${m}m left`,
+  modeInactiveTxt: 'not active during period',
+  modeActiveTxt: 'active during period',
+  modeNeverTxt: 'never logged in',
+  modeAllTxt: 'all employees',
+  printExplainInactive: (m) => `<strong>Note:</strong> The employees listed below had no activity on Lobster Ink platform during <strong>${m}</strong>. (Their last activity was before this month or they have no activity at all).`,
+  printExplainActive: (m) => `<strong>Note:</strong> The employees listed below had activity on Lobster Ink platform during <strong>${m}</strong> or later.`,
+  printExplainNever: '<strong>Note:</strong> The employees listed below have never had any activity on Lobster Ink platform.',
+  printExplainAll: '<strong>Note:</strong> This report shows all employees regardless of activity status.',
+  infoInactive: (m) => `Showing employees who <b>did not log in during ${m}</b> (their last activity was before this month or they have no activity at all).`,
+  infoActive: (m) => `Showing employees who <b>logged in during ${m}</b> or later.`,
+  infoNever: 'Showing employees who <b>never logged in</b>.',
+  infoAll: 'Showing <b>all employees</b> regardless of activity status.',
+  infoNoMonthShort: 'Select a month to view status accurately.',
+  copyHeaderDept: 'Department',
+  copyHeaderPeriod: 'Period',
+  copyHeaderMode: 'Mode',
+  copyHeaderCount: 'Count',
+  copyLastActivity: 'Last Activity',
+  copyStatus: 'Status',
+  printDept: 'Department',
+  printPeriod: 'Period',
+  monthNames: ['January','February','March','April','May','June','July','August','September','October','November','December']
 };
 
-let currentLang = localStorage.getItem('lobsterInk_lang') || 'ar';
-let currentTab = 'employees';
-
 function t(key, ...args){
-  const val = I18N[currentLang][key];
+  const val = TEXT[key];
   return typeof val === 'function' ? val(...args) : val;
 }
+
+let currentTab = 'employees';
 
 function switchTab(tab){
   currentTab = tab;
@@ -953,91 +669,9 @@ function switchTab(tab){
   }
 }
 
-function toggleLang(){
-  currentLang = currentLang === 'ar' ? 'en' : 'ar';
-  localStorage.setItem('lobsterInk_lang', currentLang);
-  applyLang();
-  if (allData.length){
-    rebuildDeptFilter();
-    renderExcludedDepts();
-    applyFilters();
-  }
-  toast(currentLang === 'ar' ? 'تم تغيير اللغة إلى العربية' : 'Language changed to English');
-}
-
-function applyLang(){
-  const L = I18N[currentLang];
-  document.documentElement.lang = L.lang;
-  document.documentElement.dir = L.dir;
-  document.body.classList.toggle('lang-en', currentLang === 'en');
-
-  document.title = L.pageTitle;
-  setText('pageTitle', L.pageTitle);
-  setText('pageSubtitle', L.pageSubtitle);
-  setText('langBtnText', L.langBtnText);
-  setText('uploadTitle', L.uploadTitle);
-  setText('uploadHint', L.uploadHint);
-  setText('lblTotal', L.lblTotal);
-  setText('lblDepts', L.lblDepts);
-  setText('lblInactive', L.lblInactive);
-  setText('lblFiltered', L.lblFiltered);
-  setText('lblSearch', L.lblSearch);
-  const searchEl = document.getElementById('searchInput');
-  if (searchEl) searchEl.placeholder = L.searchPlaceholder;
-  setText('lblDeptFilter', L.lblDeptFilter);
-  setText('lblMonthFilter', L.lblMonthFilter);
-  setText('lblViewMode', L.lblViewMode);
-  setText('lblExcludeDept', L.lblExcludeDept);
-  setText('btnExcludeDept', L.btnExcludeDept);
-  setText('lblExcludedList', L.lblExcludedList);
-  setText('btnRestoreDepts', L.btnRestoreDepts);
-  setText('optInactive', L.optInactive);
-  setText('optActive', L.optActive);
-  setText('optNever', L.optNever);
-  setText('optAll', L.optAll);
-  setText('btnReset', L.btnReset);
-  setText('btnRestoreAll', L.btnRestoreAll);
-  setText('btnSave', L.btnSave);
-  setText('btnClearCache', L.btnClearCache);
-  setText('btnCopy', L.btnCopy);
-  setText('btnExport', L.btnExport);
-  setText('btnPrint', L.btnPrint);
-  setText('btnExportAllPdf', L.btnExportAllPdf);
-  setText('btnNewFile', L.btnNewFile);
-  setText('thEmpId', L.thEmpId);
-  setText('thName', L.thName);
-  setText('thDept', L.thDept);
-  setText('thLogin', L.thLogin);
-  setText('thActivity', L.thActivity);
-  setText('thStatus', L.thStatus);
-  setText('thDelete', L.thDelete);
-  setText('emptyTitle', L.emptyTitle);
-  setText('emptyHint', L.emptyHint);
-  setText('deletedText', L.deletedText);
-  setText('cacheBannerText', L.cacheBannerText);
-  setText('tabEmployeesText', L.tabEmployeesText);
-  setText('tabAnalysisText', L.tabAnalysisText);
-  setText('lblDeptChart', L.lblDeptChart);
-  setText('lblDeptSummaryTable', L.lblDeptSummaryTable);
-  setText('thSummaryDept', L.thSummaryDept);
-  setText('thSummaryCount', L.thSummaryCount);
-  setText('tdSummaryTotal', L.tdSummaryTotal);
-
-  if (allData.length) buildDeptSummary();
-}
-
-function setText(id, val){
-  const el = document.getElementById(id);
-  if (el) el.textContent = val;
-}
-
-// =============================================
-// ==== إعدادات الكاش والمتغيرات ====
-// =============================================
+// Cache & State
 const CACHE_KEY = 'lobsterInkReport_v4';
 const CACHE_TTL = 24 * 60 * 60 * 1000;
-
-// ⭐ عدد صفوف الجدول في كل صفحة PDF (يتحكم في تقسيم الصفحات)
 const PDF_ROWS_PER_PAGE = 15;
 
 let allData = [];
@@ -1059,12 +693,11 @@ uploadZone.addEventListener('drop', e => {
 });
 fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
 
-// ✅ رفع ملف جديد - متاح للجميع
 function changeFile(){
-  document.getElementById('dashboard').style.display='none';
-  document.getElementById('uploadSection').style.display='block';
-  document.getElementById('cacheBanner').style.display='none';
-  fileInput.value='';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('uploadSection').style.display = 'block';
+  document.getElementById('cacheBanner').style.display = 'none';
+  fileInput.value = '';
   deletedIds.clear();
   excludedDepts.clear();
   document.getElementById('searchInput').value = '';
@@ -1093,14 +726,14 @@ function parseDate(val){
   if (typeof val === 'number'){
     const d = XLSX.SSF.parse_date_code(val);
     if (!d) return null;
-    return new Date(d.y, d.m-1, d.d);
+    return new Date(d.y, d.m - 1, d.d);
   }
   const s = String(val).trim();
   if (!s) return null;
   let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
   m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
   const d = new Date(s);
   return isNaN(d) ? null : d;
 }
@@ -1114,14 +747,9 @@ function processRows(rows){
   excludedDepts.clear();
   rowCounter = 0;
 
-  // ⭐ في ملف Lobster Ink:
-  // First Name = Employee ID (الرقم الوظيفي)
-  // Last Name  = Name (اسم الموظف)
-  // Username   = يتم تجاهله تماماً
   allData = rows.map(r => {
     const empId = String(r['First Name'] ?? '').trim();
     const name  = String(r['Last Name'] ?? '').trim();
-
     const lastActivity = parseDate(r['Last Activity Date']);
     const lastLogin    = parseDate(r['Last Login Date']);
 
@@ -1129,7 +757,7 @@ function processRows(rows){
       _id: rowCounter++,
       empId: empId,
       name: name || '—',
-      dept: String(r['Learner Group Name'] || 'غير محدد').trim() || 'غير محدد',
+      dept: String(r['Learner Group Name'] || 'Unassigned').trim() || 'Unassigned',
       isManager: String(r['Is Manager'] || '').trim().toUpperCase() === 'Y',
       status: String(r['Platform Status'] || '').trim(),
       lastActivity: lastActivity ? lastActivity.toISOString() : null,
@@ -1145,7 +773,7 @@ function processRows(rows){
 
   const now = new Date();
   document.getElementById('monthFilter').value =
-    now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+    now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
   document.getElementById('uploadSection').style.display = 'none';
   document.getElementById('dashboard').style.display = 'block';
@@ -1163,13 +791,8 @@ function rebuildDeptFilter(){
   const currentVal = deptSel.value;
   deptSel.innerHTML = `<option value="">${t('allDepts')}</option>` +
     activeDepts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-  if (currentVal && activeDepts.includes(currentVal)) {
-    deptSel.value = currentVal;
-  } else {
-    deptSel.value = '';
-  }
+  deptSel.value = (currentVal && activeDepts.includes(currentVal)) ? currentVal : '';
 
-  // تعبئة قائمة استبعاد/حذف الأقسام
   const exclSel = document.getElementById('excludeDeptSelect');
   if (exclSel){
     exclSel.innerHTML = `<option value="">${t('excludeDeptPlaceholder')}</option>` +
@@ -1179,14 +802,10 @@ function rebuildDeptFilter(){
   document.getElementById('statDepts').textContent = activeDepts.length;
 }
 
-// ⭐ حذف / استبعاد قسم كامل
 function excludeSelectedDept(){
   const sel = document.getElementById('excludeDeptSelect');
   const dept = sel.value;
-  if (!dept){
-    toast(t('toastSelectDeptFirst'));
-    return;
-  }
+  if (!dept){ toast(t('toastSelectDeptFirst')); return; }
   const countInDept = allData.filter(r => r.dept === dept && !deletedIds.has(r._id)).length;
   if (!confirm(t('excludeDeptConfirm', dept, countInDept))) return;
 
@@ -1238,7 +857,6 @@ function renderExcludedDepts(){
   `).join('');
 }
 
-// ⭐ البحث الفوري (بالاسم أو الرقم الوظيفي فقط)
 function toggleClearSearchBtn(){
   const val = document.getElementById('searchInput').value;
   document.getElementById('btnClearSearch').style.display = val ? 'inline-block' : 'none';
@@ -1264,7 +882,7 @@ function resetFilters(){
   document.getElementById('deptFilter').value = '';
   const now = new Date();
   document.getElementById('monthFilter').value =
-    now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+    now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   document.getElementById('viewMode').value = 'inactive';
   if (excludedDepts.size){
     excludedDepts.clear();
@@ -1278,8 +896,8 @@ function getStatus(row, monthVal){
   const la = row.lastActivity ? new Date(row.lastActivity) : null;
   if (!la) return 'inactive';
   if (!monthVal) return 'active';
-  const [y,m] = monthVal.split('-').map(Number);
-  const periodStart = new Date(y, m-1, 1);
+  const [y, m] = monthVal.split('-').map(Number);
+  const periodStart = new Date(y, m - 1, 1);
   return la < periodStart ? 'inactive' : 'active';
 }
 
@@ -1289,24 +907,16 @@ function applyFilters(){
   const mode = document.getElementById('viewMode').value;
   const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
 
-  // الموظفون الفعالون (بعد استبعاد المحذوفين والأقسام المحذوفة)
-  const activePool = allData.filter(row => {
-    if (deletedIds.has(row._id)) return false;
-    if (excludedDepts.has(row.dept)) return false;
-    return true;
-  });
+  const activePool = allData.filter(row => !deletedIds.has(row._id) && !excludedDepts.has(row.dept));
 
   filteredData = activePool.filter(row => {
     if (dept && row.dept !== dept) return false;
-
     if (searchQuery){
       const matchName = (row.name || '').toLowerCase().includes(searchQuery);
       const matchId   = (row.empId || '').toLowerCase().includes(searchQuery);
       if (!matchName && !matchId) return false;
     }
-
     const st = getStatus(row, monthVal);
-
     switch(mode){
       case 'inactive': return st === 'inactive';
       case 'active':   return st === 'active';
@@ -1318,8 +928,7 @@ function applyFilters(){
 
   filteredData.sort((a, b) => {
     const deptCmp = sortAlphaEnglish(a.dept, b.dept);
-    if (deptCmp !== 0) return deptCmp;
-    return sortAlphaEnglish(a.name, b.name);
+    return deptCmp !== 0 ? deptCmp : sortAlphaEnglish(a.name, b.name);
   });
 
   document.getElementById('statTotal').textContent = activePool.length;
@@ -1336,10 +945,7 @@ function applyFilters(){
 function fmtDate(iso){
   if (!iso) return `<span class="no-activity">${t('noActivity')}</span>`;
   const d = new Date(iso);
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,'0');
-  const day = String(d.getDate()).padStart(2,'0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function renderTable(){
@@ -1355,7 +961,7 @@ function renderTable(){
 
   const monthVal = document.getElementById('monthFilter').value;
 
-  tbody.innerHTML = filteredData.map((r,i) => {
+  tbody.innerHTML = filteredData.map((r, i) => {
     const st = getStatus(r, monthVal);
     const statusHtml = st === 'active'
       ? '<span class="status-active">Active</span>'
@@ -1366,7 +972,7 @@ function renderTable(){
 
     return `
     <tr>
-      <td>${i+1}</td>
+      <td>${i + 1}</td>
       <td>${empIdHtml}</td>
       <td>
         ${escapeHtml(r.name)}
@@ -1382,13 +988,12 @@ function renderTable(){
           <i class="bi bi-trash"></i>
         </button>
       </td>
-    </tr>
-    `;
+    </tr>`;
   }).join('');
 }
 
-function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escapeAttr(s){ return String(s||'').replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+function escapeHtml(s){ return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return String(s || '').replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
 function deleteRow(id, name){
   if (!confirm(t('deletedConfirm', name))) return;
@@ -1423,36 +1028,28 @@ function updateInfoMessage(){
   const mode = document.getElementById('viewMode').value;
   const infoText = document.getElementById('infoText');
 
-  if (!monthVal){
-    infoText.textContent = t('infoNoMonthShort');
-    return;
-  }
-  const [y,m] = monthVal.split('-');
+  if (!monthVal){ infoText.textContent = t('infoNoMonthShort'); return; }
+  const [y, m] = monthVal.split('-');
   const monthName = getMonthName(m) + ' ' + y;
 
-  const msg = {
+  infoText.innerHTML = {
     inactive: t('infoInactive', monthName),
     active:   t('infoActive', monthName),
     never:    t('infoNever'),
     all:      t('infoAll')
   }[mode];
-
-  infoText.innerHTML = msg;
 }
 
 function getMonthName(m){
-  return I18N[currentLang].monthNames[parseInt(m,10)-1] || m;
+  return TEXT.monthNames[parseInt(m, 10) - 1] || m;
 }
 
 function buildDeptSummary(){
   const monthVal = document.getElementById('monthFilter').value;
-
   const deptMap = {};
   allData.forEach(r => {
-    if (deletedIds.has(r._id)) return;
-    if (excludedDepts.has(r.dept)) return;
-    const st = getStatus(r, monthVal);
-    if (st === 'inactive'){
+    if (deletedIds.has(r._id) || excludedDepts.has(r.dept)) return;
+    if (getStatus(r, monthVal) === 'inactive'){
       deptMap[r.dept] = (deptMap[r.dept] || 0) + 1;
     }
   });
@@ -1462,14 +1059,14 @@ function buildDeptSummary(){
     .sort((a, b) => b.count - a.count || sortAlphaEnglish(a.dept, b.dept));
 
   const total = sorted.reduce((s, x) => s + x.count, 0);
-
   const tbody = document.getElementById('deptSummaryBody');
+
   if (!sorted.length){
     tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:2rem;">${t('emptyTitle')}</td></tr>`;
   } else {
     tbody.innerHTML = sorted.map((x, i) => `
       <tr>
-        <td>${i+1}</td>
+        <td>${i + 1}</td>
         <td><span class="badge-dept">${escapeHtml(x.dept)}</span></td>
         <td>${x.count}</td>
       </tr>
@@ -1480,27 +1077,17 @@ function buildDeptSummary(){
 
   const canvas = document.getElementById('deptChart');
   if (!canvas) return;
-
-  if (deptChartInstance){
-    deptChartInstance.destroy();
-    deptChartInstance = null;
-  }
-
+  if (deptChartInstance){ deptChartInstance.destroy(); deptChartInstance = null; }
   if (!sorted.length) return;
 
-  const ctx = canvas.getContext('2d');
-  const labels = sorted.map(x => x.dept);
-  const values = sorted.map(x => x.count);
-  const colors = labels.map(() => '#e80000');
-
-  deptChartInstance = new Chart(ctx, {
+  deptChartInstance = new Chart(canvas.getContext('2d'), {
     type: 'bar',
     data: {
-      labels: labels,
+      labels: sorted.map(x => x.dept),
       datasets: [{
         label: t('thSummaryCount'),
-        data: values,
-        backgroundColor: colors,
+        data: sorted.map(x => x.count),
+        backgroundColor: sorted.map(() => '#e80000'),
         borderRadius: 8,
         borderSkipped: false,
       }]
@@ -1513,25 +1100,14 @@ function buildDeptSummary(){
         legend: { display: false },
         tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y}` } },
         datalabels: {
-          anchor: 'end',
-          align: 'top',
-          offset: 4,
-          color: '#1e293b',
+          anchor: 'end', align: 'top', offset: 4, color: '#1e293b',
           font: { weight: 'bold', size: 13, family: "'Segoe UI', Tahoma, sans-serif" },
-          formatter: (value) => value,
-          textAlign: 'center'
+          formatter: (value) => value, textAlign: 'center'
         }
       },
       scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { stepSize: 1, precision: 0 },
-          grid: { color: '#e2e8f0' }
-        },
-        x: {
-          ticks: { autoSkip: false, maxRotation: 45, minRotation: 0, font: { size: 11 } },
-          grid: { display: false }
-        }
+        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#e2e8f0' } },
+        x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 0, font: { size: 11 } }, grid: { display: false } }
       }
     }
   });
@@ -1542,17 +1118,9 @@ function copyList(){
   const dept = document.getElementById('deptFilter').value || t('allDepts');
   const monthVal = document.getElementById('monthFilter').value;
   let monthTxt = '';
-  if (monthVal){
-    const [y,m] = monthVal.split('-');
-    monthTxt = getMonthName(m) + ' ' + y;
-  }
+  if (monthVal){ const [y, m] = monthVal.split('-'); monthTxt = getMonthName(m) + ' ' + y; }
   const mode = document.getElementById('viewMode').value;
-  const modeTxt = {
-    inactive: t('modeInactiveTxt'),
-    active:   t('modeActiveTxt'),
-    never:    t('modeNeverTxt'),
-    all:      t('modeAllTxt')
-  }[mode];
+  const modeTxt = { inactive: t('modeInactiveTxt'), active: t('modeActiveTxt'), never: t('modeNeverTxt'), all: t('modeAllTxt') }[mode];
 
   let txt = `📊 Inactive Lobster Ink Users\n`;
   txt += `🏢 ${t('copyHeaderDept')}: ${dept}\n`;
@@ -1561,14 +1129,9 @@ function copyList(){
   txt += `👥 ${t('copyHeaderCount')}: ${filteredData.length}\n`;
   txt += `${'─'.repeat(40)}\n\n`;
 
-  let currentDept = null;
-  let counter = 0;
-  filteredData.forEach((r)=>{
-    if (r.dept !== currentDept){
-      currentDept = r.dept;
-      counter = 0;
-      txt += `\n🏢 === ${currentDept} ===\n\n`;
-    }
+  let currentDept = null, counter = 0;
+  filteredData.forEach(r => {
+    if (r.dept !== currentDept){ currentDept = r.dept; counter = 0; txt += `\n🏢 === ${currentDept} ===\n\n`; }
     counter++;
     const st = getStatus(r, monthVal);
     const idTxt = r.empId ? `[${r.empId}] ` : '';
@@ -1577,51 +1140,42 @@ function copyList(){
     txt += `   🔖 ${t('copyStatus')}: ${st === 'active' ? 'Active' : 'Inactive'}\n\n`;
   });
 
-  navigator.clipboard.writeText(txt).then(()=>toast(t('toastCopied')));
+  navigator.clipboard.writeText(txt).then(() => toast(t('toastCopied')));
 }
 
 function fmtDatePlain(iso){
   if (!iso) return t('noActivity');
   const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function exportExcel(){
   if (!filteredData.length){ toast(t('toastNoDataExport')); return; }
   const monthVal = document.getElementById('monthFilter').value;
-  const exportRows = filteredData.map((r,i)=>{
-    const st = getStatus(r, monthVal);
-    return {
-      '#': i+1,
-      [t('thEmpId')]: r.empId || '—',
-      [t('thName')]: r.name,
-      [t('thDept')]: r.dept,
-      [t('thLogin')]: r.lastLogin ? fmtDatePlain(r.lastLogin) : t('noActivity'),
-      [t('thActivity')]: r.lastActivity ? fmtDatePlain(r.lastActivity) : t('noActivity'),
-      [t('thStatus')]: st === 'active' ? 'Active' : 'Inactive'
-    };
-  });
+  const exportRows = filteredData.map((r, i) => ({
+    '#': i + 1,
+    [t('thEmpId')]: r.empId || '—',
+    [t('thName')]: r.name,
+    [t('thDept')]: r.dept,
+    [t('thLogin')]: r.lastLogin ? fmtDatePlain(r.lastLogin) : t('noActivity'),
+    [t('thActivity')]: r.lastActivity ? fmtDatePlain(r.lastActivity) : t('noActivity'),
+    [t('thStatus')]: getStatus(r, monthVal) === 'active' ? 'Active' : 'Inactive'
+  }));
   const ws = XLSX.utils.json_to_sheet(exportRows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Report');
   const dept = document.getElementById('deptFilter').value || 'All';
-  const month = monthVal || '';
-  XLSX.writeFile(wb, `Inactive_LobsterInk_${dept}_${month}.xlsx`);
+  XLSX.writeFile(wb, `Inactive_LobsterInk_${dept}_${monthVal || ''}.xlsx`);
   toast(t('toastExported'));
 }
 
-
 async function exportAllDeptsPDF(){
   if (!filteredData.length){ toast(t('toastNoDataExport')); return; }
-  if (typeof html2pdf === 'undefined'){
-    toast(currentLang === 'ar' ? '❌ تعذر تحميل مكتبة PDF، تحقق من الإنترنت' : '❌ Failed to load PDF library');
-    return;
-  }
+  if (typeof html2pdf === 'undefined'){ toast('❌ Failed to load PDF library'); return; }
 
-  // تجميع البيانات المعروضة حالياً حسب القسم
   const grouped = new Map();
   filteredData.forEach(r => {
-    const d = r.dept || 'غير محدد';
+    const d = r.dept || 'Unassigned';
     if (!grouped.has(d)) grouped.set(d, []);
     grouped.get(d).push(r);
   });
@@ -1631,18 +1185,10 @@ async function exportAllDeptsPDF(){
 
   const monthVal = document.getElementById('monthFilter').value;
   const mode = document.getElementById('viewMode').value;
-  const modeTxt = {
-    inactive: t('modeInactiveTxt'),
-    active:   t('modeActiveTxt'),
-    never:    t('modeNeverTxt'),
-    all:      t('modeAllTxt')
-  }[mode];
+  const modeTxt = { inactive: t('modeInactiveTxt'), active: t('modeActiveTxt'), never: t('modeNeverTxt'), all: t('modeAllTxt') }[mode];
 
   let monthName = '';
-  if (monthVal){
-    const [y, m] = monthVal.split('-');
-    monthName = getMonthName(m) + ' ' + y;
-  }
+  if (monthVal){ const [y, m] = monthVal.split('-'); monthName = getMonthName(m) + ' ' + y; }
 
   let explainHtml = '';
   if (monthVal && mode === 'inactive') explainHtml = t('printExplainInactive', monthName);
@@ -1651,60 +1197,45 @@ async function exportAllDeptsPDF(){
   else explainHtml = t('printExplainAll');
 
   const now = new Date();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   const overlay = document.getElementById('loadingOverlay');
   const loadingTextEl = overlay ? overlay.querySelector('.loading-text') : null;
   if (overlay) overlay.classList.add('show');
 
-  // حاوية مؤقتة خارج الشاشة — نمرّر لها الغلاف الداخلي لـ html2pdf
   const stage = document.createElement('div');
   stage.style.cssText = 'position:fixed; left:-99999px; top:0; width:1040px; background:#ffffff; z-index:-1;';
   document.body.appendChild(stage);
-
-  const dir   = I18N[currentLang].dir;
-  const align = currentLang === 'ar' ? 'right' : 'left';
 
   try {
     for (let idx = 0; idx < deptNames.length; idx++){
       const dept = deptNames[idx];
       const rows = grouped.get(dept);
 
-      if (loadingTextEl){
-        loadingTextEl.textContent = currentLang === 'ar'
-          ? `⏳ جاري تصدير PDF (${idx + 1} / ${deptNames.length}): ${dept}...`
-          : `⏳ Exporting PDF (${idx + 1} / ${deptNames.length}): ${dept}...`;
-      }
+      if (loadingTextEl) loadingTextEl.textContent = `⏳ Exporting PDF (${idx + 1} / ${deptNames.length}): ${dept}...`;
 
       let infoTxt = `${t('printDept')}: <strong>${escapeHtml(dept)}</strong>`;
-      if (monthVal && mode !== 'never' && mode !== 'all'){
-        infoTxt += ` &nbsp;|&nbsp; ${t('printPeriod')}: <strong>${escapeHtml(monthName)}</strong>`;
-      }
+      if (monthVal && mode !== 'never' && mode !== 'all') infoTxt += ` &nbsp;|&nbsp; ${t('printPeriod')}: <strong>${escapeHtml(monthName)}</strong>`;
       infoTxt += ` &nbsp;|&nbsp; ${escapeHtml(modeTxt)}`;
 
-      // ===== تقسيم صفوف القسم إلى صفحات =====
       const pages = [];
-      for (let i = 0; i < rows.length; i += PDF_ROWS_PER_PAGE){
-        pages.push(rows.slice(i, i + PDF_ROWS_PER_PAGE));
-      }
+      for (let i = 0; i < rows.length; i += PDF_ROWS_PER_PAGE) pages.push(rows.slice(i, i + PDF_ROWS_PER_PAGE));
       if (!pages.length) pages.push([]);
       const totalPages = pages.length;
 
-      // ===== رأس الجدول (يُبنى داخل كل صفحة ليُكرَّر تلقائياً) =====
       const theadHtml = `
         <thead style="display:table-header-group;">
           <tr style="background:#052c65; color:#fff;">
             <th style="padding:8px; text-align:center; width:40px;">#</th>
-            <th style="padding:8px; text-align:${align};">${escapeHtml(t('thEmpId'))}</th>
-            <th style="padding:8px; text-align:${align};">${escapeHtml(t('thName'))}</th>
-            <th style="padding:8px; text-align:${align};">${escapeHtml(t('thDept'))}</th>
-            <th style="padding:8px; text-align:${align};">${escapeHtml(t('thLogin'))}</th>
-            <th style="padding:8px; text-align:${align};">${escapeHtml(t('thActivity'))}</th>
+            <th style="padding:8px; text-align:left;">${escapeHtml(t('thEmpId'))}</th>
+            <th style="padding:8px; text-align:left;">${escapeHtml(t('thName'))}</th>
+            <th style="padding:8px; text-align:left;">${escapeHtml(t('thDept'))}</th>
+            <th style="padding:8px; text-align:left;">${escapeHtml(t('thLogin'))}</th>
+            <th style="padding:8px; text-align:left;">${escapeHtml(t('thActivity'))}</th>
             <th style="padding:8px; text-align:center;">${escapeHtml(t('thStatus'))}</th>
           </tr>
         </thead>`;
 
-      // ===== بناء صف واحد =====
       const buildRowHtml = (r, i) => {
         const st = getStatus(r, monthVal);
         const statusHtml = st === 'active'
@@ -1712,9 +1243,7 @@ async function exportAllDeptsPDF(){
           : '<span style="background:#fee2e2;color:#991b1b;padding:3px 9px;border-radius:16px;font-weight:700;font-size:10px;">Inactive</span>';
         const lastLoginTxt = r.lastLogin ? fmtDatePlain(r.lastLogin) : `<span style="color:#dc2626;font-weight:600;">${t('noActivity')}</span>`;
         const lastActivityTxt = r.lastActivity ? fmtDatePlain(r.lastActivity) : `<span style="color:#dc2626;font-weight:600;">${t('noActivity')}</span>`;
-        const mgrBadge = r.isManager
-          ? ` <span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:600;">${t('manager')}</span>`
-          : '';
+        const mgrBadge = r.isManager ? ` <span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:600;">${t('manager')}</span>` : '';
 
         return `
           <tr style="page-break-inside:avoid; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
@@ -1728,11 +1257,10 @@ async function exportAllDeptsPDF(){
           </tr>`;
       };
 
-      // ===== بناء كل صفحات القسم =====
       const pagesHtml = pages.map((pageRows, pIdx) => {
         const startIdx = pIdx * PDF_ROWS_PER_PAGE;
-        const isFirst  = pIdx === 0;
-        const isLast   = pIdx === totalPages - 1;
+        const isFirst = pIdx === 0;
+        const isLast = pIdx === totalPages - 1;
 
         const headerBlock = isFirst
           ? `
@@ -1742,7 +1270,7 @@ async function exportAllDeptsPDF(){
               <div style="display:inline-block; background:#052c65; color:#fff; padding:5px 16px; border-radius:20px; font-weight:700; margin-top:8px; font-size:12px;">
                 ${t('printCount')}: ${rows.length}
               </div>
-              <div style="margin-top:10px; padding:8px 12px; background:#f1f5f9; border-${currentLang === 'ar' ? 'right' : 'left'}:4px solid #052c65; border-radius:6px; font-size:11.5px; color:#334155; text-align:${align};">
+              <div style="margin-top:10px; padding:8px 12px; background:#f1f5f9; border-left:4px solid #052c65; border-radius:6px; font-size:11.5px; color:#334155; text-align:left;">
                 ${explainHtml}
               </div>
             </div>`
@@ -1760,26 +1288,21 @@ async function exportAllDeptsPDF(){
             ${headerBlock}
             <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
               ${theadHtml}
-              <tbody>
-                ${pageRows.map((r, i) => buildRowHtml(r, startIdx + i)).join('')}
-              </tbody>
+              <tbody>${pageRows.map((r, i) => buildRowHtml(r, startIdx + i)).join('')}</tbody>
             </table>
             <div style="margin-top:8px; text-align:center; font-size:10.5px; color:#64748b;">
-              ${currentLang === 'ar' ? 'صفحة' : 'Page'} ${pIdx + 1} / ${totalPages}
+              Page ${pIdx + 1} / ${totalPages}
             </div>
           </div>`;
       }).join('');
 
-      // ⭐ مهم: نغلّف كل الصفحات داخل عنصر واحد غير ثابت (position) ثم نمرّره لـ html2pdf
-      stage.innerHTML = `<div dir="${dir}" style="width:1040px; background:#ffffff;">${pagesHtml}</div>`;
+      stage.innerHTML = `<div dir="ltr" style="width:1040px; background:#ffffff;">${pagesHtml}</div>`;
 
       const safeDept = String(dept).replace(/[\/:*?"<>|]/g, '-').trim();
-      const filename = `Inactive Lobster Ink Users - ${safeDept} - ${todayStr}.pdf`;
-
       await html2pdf()
         .set({
           margin: [8, 8, 8, 8],
-          filename: filename,
+          filename: `Inactive Lobster Ink Users - ${safeDept} - ${todayStr}.pdf`,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
@@ -1788,16 +1311,13 @@ async function exportAllDeptsPDF(){
         .from(stage.firstElementChild)
         .save();
 
-      // مهلة بسيطة حتى لا يحجب المتصفح التحميلات المتتالية
       await new Promise(res => setTimeout(res, 450));
     }
 
-    toast(currentLang === 'ar'
-      ? `✅ تم تصدير ${deptNames.length} ملف PDF بنجاح`
-      : `✅ Exported ${deptNames.length} PDF files`);
+    toast(`✅ Exported ${deptNames.length} PDF file(s)`);
   } catch (err){
     console.error('PDF export error:', err);
-    toast(currentLang === 'ar' ? '❌ حدث خطأ أثناء تصدير ملفات PDF' : '❌ Error exporting PDF files');
+    toast('❌ Error exporting PDF files');
   } finally {
     stage.remove();
     if (overlay) overlay.classList.remove('show');
@@ -1808,16 +1328,11 @@ function updatePrintHeader(){
   const dept = document.getElementById('deptFilter').value || t('allDepts');
   const monthVal = document.getElementById('monthFilter').value;
   const mode = document.getElementById('viewMode').value;
-  const modeTxt = {
-    inactive: t('modeInactiveTxt'),
-    active:   t('modeActiveTxt'),
-    never:    t('modeNeverTxt'),
-    all:      t('modeAllTxt')
-  }[mode];
+  const modeTxt = { inactive: t('modeInactiveTxt'), active: t('modeActiveTxt'), never: t('modeNeverTxt'), all: t('modeAllTxt') }[mode];
 
   let infoTxt = `${t('printDept')}: ${dept}`;
   if (monthVal && mode !== 'never' && mode !== 'all'){
-    const [y,m] = monthVal.split('-');
+    const [y, m] = monthVal.split('-');
     infoTxt += ` &nbsp;|&nbsp; ${t('printPeriod')}: ${getMonthName(m)} ${y}`;
   }
   infoTxt += ` &nbsp;|&nbsp; ${modeTxt}`;
@@ -1827,13 +1342,11 @@ function updatePrintHeader(){
 
   let explainHtml = '';
   if (monthVal && mode === 'inactive'){
-    const [y,m] = monthVal.split('-');
-    const monthName = getMonthName(m) + ' ' + y;
-    explainHtml = t('printExplainInactive', monthName);
+    const [y, m] = monthVal.split('-');
+    explainHtml = t('printExplainInactive', getMonthName(m) + ' ' + y);
   } else if (monthVal && mode === 'active'){
-    const [y,m] = monthVal.split('-');
-    const monthName = getMonthName(m) + ' ' + y;
-    explainHtml = t('printExplainActive', monthName);
+    const [y, m] = monthVal.split('-');
+    explainHtml = t('printExplainActive', getMonthName(m) + ' ' + y);
   } else if (mode === 'never'){
     explainHtml = t('printExplainNever');
   } else {
@@ -1844,10 +1357,7 @@ function updatePrintHeader(){
 }
 
 function saveToCache(showToast){
-  if (!allData.length){
-    if (showToast) toast(t('toastNoData'));
-    return false;
-  }
+  if (!allData.length){ if (showToast) toast(t('toastNoData')); return false; }
   try{
     const payload = {
       version: 4,
@@ -1855,7 +1365,6 @@ function saveToCache(showToast){
       allData: allData,
       deletedIds: [...deletedIds],
       excludedDepts: [...excludedDepts],
-      lang: currentLang,
       tab: currentTab,
       filters: {
         dept: document.getElementById('deptFilter').value,
@@ -1881,20 +1390,12 @@ function loadFromCache(){
     if (!raw) return false;
     const data = JSON.parse(raw);
     if (!data || data.version !== 4) { clearCache(true); return false; }
-
-    const age = Date.now() - (data.savedAt || 0);
-    if (age > CACHE_TTL){ clearCache(true); return false; }
+    if (Date.now() - (data.savedAt || 0) > CACHE_TTL){ clearCache(true); return false; }
 
     allData = data.allData || [];
     deletedIds = new Set(data.deletedIds || []);
     excludedDepts = new Set(data.excludedDepts || []);
 
-    if (data.lang && I18N[data.lang]){
-      currentLang = data.lang;
-      localStorage.setItem('lobsterInk_lang', currentLang);
-    }
-
-    applyLang();
     rebuildDeptFilter();
     renderExcludedDepts();
 
@@ -1911,10 +1412,7 @@ function loadFromCache(){
     updateDeletedInfo();
     applyFilters();
 
-    if (data.tab === 'analysis' || data.tab === 'employees'){
-      switchTab(data.tab);
-    }
-
+    if (data.tab === 'analysis' || data.tab === 'employees') switchTab(data.tab);
     updateCacheBanner(data.savedAt);
     return true;
   } catch(err){
@@ -1924,7 +1422,6 @@ function loadFromCache(){
   }
 }
 
-// ✅ أي مستخدم مسجل دخول يمكنه مسح الكاش
 function clearCache(silent){
   localStorage.removeItem(CACHE_KEY);
   document.getElementById('cacheBanner').style.display = 'none';
@@ -1944,38 +1441,26 @@ function clearCache(silent){
 }
 
 function updateCacheBanner(savedAt){
-  if (!savedAt){
-    document.getElementById('cacheBanner').style.display = 'none';
-    return;
-  }
-  const age = Date.now() - savedAt;
-  const left = CACHE_TTL - age;
-  if (left <= 0){
-    document.getElementById('cacheBanner').style.display = 'none';
-    return;
-  }
-  const hours = Math.floor(left / (60*60*1000));
-  const mins  = Math.floor((left % (60*60*1000)) / (60*1000));
+  if (!savedAt){ document.getElementById('cacheBanner').style.display = 'none'; return; }
+  const left = CACHE_TTL - (Date.now() - savedAt);
+  if (left <= 0){ document.getElementById('cacheBanner').style.display = 'none'; return; }
+  const hours = Math.floor(left / (60 * 60 * 1000));
+  const mins  = Math.floor((left % (60 * 60 * 1000)) / (60 * 1000));
   const d = new Date(savedAt);
-  const timeStr = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
   document.getElementById('cacheTimeLeft').textContent = t('cacheTimeLeft', hours, mins, timeStr);
   document.getElementById('cacheBanner').style.display = 'flex';
 }
 
-// ✅ التهيئة بعد تأكيد تسجيل الدخول
 window.addEventListener('authReady', () => {
-  applyLang();
   switchTab('employees');
   const loaded = loadFromCache();
   if (loaded){
-    setInterval(()=>{
+    setInterval(() => {
       const raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) { document.getElementById('cacheBanner').style.display='none'; return; }
-      try{
-        const d = JSON.parse(raw);
-        updateCacheBanner(d.savedAt);
-      }catch(e){}
+      if (!raw) { document.getElementById('cacheBanner').style.display = 'none'; return; }
+      try { updateCacheBanner(JSON.parse(raw).savedAt); } catch {}
     }, 60000);
   }
 });
@@ -1986,7 +1471,7 @@ function toast(msg){
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>el.classList.remove('show'), 2500);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 </script>
 </body>
