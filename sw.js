@@ -1,9 +1,10 @@
 // sw.js — Service Worker for L&D Management System (PWA + Offline Ready)
-const SW_CACHE = 'ld-pro-v6-static';
+const SW_CACHE = 'ld-pro-v7-static';
 const CORE_ASSETS = [
   './',
   './index.html',
   './login.html',
+  './dashboard.html',
   './theme-unified.css',
   './layout-unified.js',
   './cache.js',
@@ -43,10 +44,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
 
-  if (url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts.googleapis.com')) return;
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('identitytoolkit')) return;
+  // استثناء كامل لطلبات Firebase / Firestore / App Check / Recaptcha
+  if (
+    url.hostname.includes('firestore.googleapis.com') ||
+    (url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts.googleapis.com')) ||
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('firebaseapp.com') ||
+    url.hostname.includes('identitytoolkit') ||
+    url.hostname.includes('securetoken') ||
+    url.hostname.includes('recaptcha')
+  ) {
+    return;
+  }
 
   if (url.origin === self.location.origin) {
     event.respondWith(
