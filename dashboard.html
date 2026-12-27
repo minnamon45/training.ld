@@ -5,443 +5,350 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Training Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-unified.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0B3B82">
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0B2A6B" />
 
 <script type="module" src="auth-guard.js"></script>
 <script type="module" src="database.js"></script>
+<script type="module" src="layout-unified.js"></script>
 
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-    body { background: #f0f4f8; overflow-x: hidden; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+body { background: #f0f4f8; overflow-x: hidden; }
 
-    .navbar {
-        background: white; padding: 1rem 2rem;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        display: flex; justify-content: space-between; align-items: center;
-        flex-wrap: wrap; gap: 1rem; position: sticky; top: 0; z-index: 999;
-    }
-    .logo h2 { color: #1e3a5f; font-size: 1.4rem; }
-    .logo span { color: #2b7a4b; }
-    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .nav-links a, .nav-links button {
-        text-decoration: none; padding: 0.5rem 1rem; border-radius: 2rem;
-        font-weight: 500; cursor: pointer; border: none; font-size: 0.85rem; transition: 0.3s;
-    }
-    .nav-links a:hover, .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
-    .nav-links .home { background: #2b7a4b; color: white; }
-    .nav-links .refresh { background: #3182ce; color: white; }
-    .nav-links .logout { background: #e53e3e; color: white; }
+.container { max-width: 1600px; margin: 1.5rem auto; padding: 0 1.5rem; }
 
-    .container { max-width: 1600px; margin: 2rem auto; padding: 0 1.5rem; }
+.page-header { margin-bottom: 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.page-header h1 { color: #1e3a5f; font-size: 1.85rem; font-weight: 800; }
+.page-header p { color: #718096; font-size: 0.92rem; margin-top: 0.3rem; }
+.btn-refresh-main {
+    background: #3182ce; color: white; border: none; padding: 0.55rem 1.2rem;
+    border-radius: 2rem; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.2s;
+}
+.btn-refresh-main:hover { background: #2b6cb0; transform: translateY(-1px); }
 
-    .page-header { margin-bottom: 1.5rem; }
-    .page-header h1 { color: #1e3a5f; font-size: 2rem; font-weight: 800; }
-    .page-header p { color: #718096; font-size: 0.95rem; margin-top: 0.4rem; }
+.loading-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.92);
+    display: none; justify-content: center; align-items: center;
+    z-index: 9999; flex-direction: column;
+}
+.loading-overlay.show { display: flex; }
+.loader {
+    width: 56px; height: 56px; border: 6px solid #e2e8f0; border-top: 6px solid #f59e0b;
+    border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;
+}
+.loading-text { font-size: 1.05rem; color: #1e3a5f; font-weight: 700; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    .loading-overlay {
-        position: fixed; inset: 0; background: rgba(255,255,255,0.92);
-        display: none; justify-content: center; align-items: center;
-        z-index: 9999; flex-direction: column;
-    }
-    .loading-overlay.show { display: flex; }
-    .loader {
-        width: 60px; height: 60px; border: 6px solid #e2e8f0; border-top: 6px solid #f59e0b;
-        border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;
-    }
-    .loading-text { font-size: 1.1rem; color: #1e3a5f; font-weight: 500; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.tabs {
+    position: sticky; top: 68px; z-index: 800;
+    display: flex; align-items: center; gap: 0.4rem;
+    background: white; padding: 0.5rem 0.6rem; border-radius: 1.5rem;
+    margin-bottom: 1rem; box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    overflow-x: auto; min-height: 58px;
+}
+.tabs::-webkit-scrollbar { height: 4px; }
+.tabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+.tab-btn {
+    padding: 0.6rem 1.2rem; border: none; background: transparent;
+    color: #4a5568; font-family: inherit; font-size: 0.88rem; font-weight: 700;
+    border-radius: 1rem; cursor: pointer; white-space: nowrap; transition: 0.2s;
+}
+.tab-btn:hover { background: #f1f5f9; }
+.tab-btn.active {
+    background: #0B3B82; color: white;
+    box-shadow: 0 3px 10px rgba(11, 59, 130, 0.3);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-    .tabs {
-        position: sticky; top: 84px; z-index: 900;
-        display: flex; align-items: center; gap: 0.4rem;
-        background: white; padding: 0.5rem 0.6rem; border-radius: 1.5rem;
-        margin-bottom: 1rem; box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-        overflow-x: auto; min-height: 60px;
-    }
-    .tabs::-webkit-scrollbar { height: 4px; }
-    .tabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
-    .tab-btn {
-        padding: 0.6rem 1.2rem; border: none; background: transparent;
-        color: #4a5568; font-family: inherit; font-size: 0.88rem; font-weight: 700;
-        border-radius: 1rem; cursor: pointer; white-space: nowrap; transition: 0.2s;
-    }
-    .tab-btn:hover { background: #f1f5f9; }
-    .tab-btn.active {
-        background: #0B3B82; color: white;
-        box-shadow: 0 3px 10px rgba(11, 59, 130, 0.3);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.3s; }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+.filter-bar {
+    background: white; border-radius: 1.5rem; padding: 1.1rem 1.4rem;
+    margin-bottom: 1.4rem; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 1rem;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+.filter-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.filter-group label { font-weight: bold; color: #1e3a5f; font-size: 0.85rem; }
+.filter-select {
+    padding: 0.5rem 1rem; border: 2px solid #e2e8f0; border-radius: 2rem;
+    font-size: 0.9rem; background: white; color: #1e3a5f; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; min-width: 110px;
+}
+.filter-select:focus { border-color: #f59e0b; outline: none; }
+.btn-reset {
+    background: #edf2f7; color: #4a5568; border: none;
+    padding: 0.5rem 1.1rem; border-radius: 2rem; cursor: pointer;
+    font-weight: 700; font-size: 0.85rem; font-family: 'Tajawal', sans-serif;
+}
+.btn-reset:hover { background: #e2e8f0; }
+.period-chip {
+    background: #fffbeb; color: #92400e; border: 1px solid #fcd34d;
+    padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.85rem; font-weight: 700;
+}
 
-    .filter-bar {
-        background: white; border-radius: 1.5rem; padding: 1.2rem 1.5rem;
-        margin-bottom: 1.5rem; display: flex; justify-content: space-between;
-        align-items: center; flex-wrap: wrap; gap: 1rem;
-        box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-        position: sticky; top: 152px; z-index: 899;
-    }
-    .filter-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-    .filter-group label { font-weight: bold; color: #1e3a5f; font-size: 0.85rem; }
-    .filter-select {
-        padding: 0.5rem 1rem; border: 2px solid #e2e8f0; border-radius: 2rem;
-        font-size: 0.9rem; background: white; color: #1e3a5f; cursor: pointer;
-        font-family: 'Tajawal', sans-serif; min-width: 110px;
-    }
-    .filter-select:focus { border-color: #f59e0b; outline: none; }
-    .btn-reset {
-        background: #edf2f7; color: #4a5568; border: none;
-        padding: 0.5rem 1.1rem; border-radius: 2rem; cursor: pointer;
-        font-weight: 700; font-size: 0.85rem; font-family: 'Tajawal', sans-serif;
-    }
-    .btn-reset:hover { background: #e2e8f0; }
-    .period-chip {
-        background: #fffbeb; color: #92400e; border: 1px solid #fcd34d;
-        padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.85rem; font-weight: 700;
-    }
+.section { margin-bottom: 2.5rem; }
+.section-title {
+    font-size: 1.35rem; color: #1e3a5f; margin: 0 0 1rem 0;
+    padding-left: 15px; display: flex; align-items: center;
+    gap: 0.5rem; font-weight: 700; border-left: 5px solid #f59e0b;
+}
+.section-title.green { border-left-color: #10b981; }
+.section-title.blue { border-left-color: #3b82f6; }
+.section-title.purple { border-left-color: #8b5cf6; }
+.section-title.pink { border-left-color: #ec4899; }
+.section-title.red { border-left-color: #ef4444; }
+.section-title.teal { border-left-color: #14b8a6; }
+.section-sub { color: #718096; font-size: 0.85rem; font-weight: 500; margin-left: auto; }
 
-    .section { margin-bottom: 2.5rem; }
-    .section-title {
-        font-size: 1.35rem; color: #1e3a5f; margin: 0 0 1rem 0;
-        padding-left: 15px; display: flex; align-items: center;
-        gap: 0.5rem; font-weight: 700; border-left: 5px solid #f59e0b;
-    }
-    .section-title.green { border-left-color: #10b981; }
-    .section-title.blue { border-left-color: #3b82f6; }
-    .section-title.purple { border-left-color: #8b5cf6; }
-    .section-title.pink { border-left-color: #ec4899; }
-    .section-title.red { border-left-color: #ef4444; }
-    .section-title.teal { border-left-color: #14b8a6; }
-    .section-sub { color: #718096; font-size: 0.85rem; font-weight: 500; margin-left: auto; }
-    .section-title .badge { background:#ebf8ff; color:#2b6cb0; padding:.25rem .7rem; border-radius:1rem; font-size:.78rem; font-weight:700; margin-left:auto; }
+.cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+.kpi {
+    background: white; border-radius: 1.2rem; padding: 1.1rem 1.2rem;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    border-left: 5px solid #cbd5e1; transition: 0.3s;
+}
+.kpi:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+.kpi .kpi-label { color: #718096; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 0.35rem; }
+.kpi .kpi-value { color: #1e3a5f; font-size: 2rem; font-weight: 800; margin-top: 0.35rem; line-height: 1.1; }
+.kpi .kpi-hint { color: #a0aec0; font-size: 0.75rem; margin-top: 0.2rem; }
+.kpi.amber { border-left-color: #f59e0b; }
+.kpi.green { border-left-color: #10b981; }
+.kpi.blue { border-left-color: #3b82f6; }
+.kpi.purple { border-left-color: #8b5cf6; }
+.kpi.pink { border-left-color: #ec4899; }
+.kpi.red { border-left-color: #ef4444; }
+.kpi.teal { border-left-color: #14b8a6; }
+.kpi.slate { border-left-color: #64748b; }
+.kpi.amber .kpi-value { color: #b45309; }
+.kpi.green .kpi-value { color: #047857; }
+.kpi.blue .kpi-value { color: #1d4ed8; }
+.kpi.purple .kpi-value { color: #6d28d9; }
+.kpi.pink .kpi-value { color: #be185d; }
+.kpi.red .kpi-value { color: #b91c1c; }
+.kpi.teal .kpi-value { color: #0f766e; }
 
-    .cards {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 1rem;
-    }
-    .kpi {
-        background: white; border-radius: 1.2rem; padding: 1.1rem 1.2rem;
-        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-        border-left: 5px solid #cbd5e1; transition: 0.3s;
-    }
-    .kpi:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-    .kpi .kpi-label { color: #718096; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 0.35rem; }
-    .kpi .kpi-value { color: #1e3a5f; font-size: 2rem; font-weight: 800; margin-top: 0.35rem; line-height: 1.1; }
-    .kpi .kpi-hint { color: #a0aec0; font-size: 0.75rem; margin-top: 0.2rem; }
-    .kpi.amber { border-left-color: #f59e0b; }
-    .kpi.green { border-left-color: #10b981; }
-    .kpi.blue { border-left-color: #3b82f6; }
-    .kpi.purple { border-left-color: #8b5cf6; }
-    .kpi.pink { border-left-color: #ec4899; }
-    .kpi.red { border-left-color: #ef4444; }
-    .kpi.teal { border-left-color: #14b8a6; }
-    .kpi.slate { border-left-color: #64748b; }
-    .kpi.amber .kpi-value { color: #b45309; }
-    .kpi.green .kpi-value { color: #047857; }
-    .kpi.blue .kpi-value { color: #1d4ed8; }
-    .kpi.purple .kpi-value { color: #6d28d9; }
-    .kpi.pink .kpi-value { color: #be185d; }
-    .kpi.red .kpi-value { color: #b91c1c; }
-    .kpi.teal .kpi-value { color: #0f766e; }
+.panel {
+    background: white; border-radius: 1.5rem; padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+.panel h3 {
+    font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.7rem;
+    border-bottom: 2px solid #f1f5f9; color: #1e3a5f;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem; align-items: start; }
+.split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.split > *, .split-2 > * { min-width: 0; }
+.chart-box { position: relative; width: 100%; height: 300px; }
+.chart-box.short { height: 260px; }
 
-    .panel {
-        background: white; border-radius: 1.5rem; padding: 1.5rem;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-    }
-    .panel h3 {
-        font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.7rem;
-        border-bottom: 2px solid #f1f5f9; color: #1e3a5f;
-        display: flex; align-items: center; gap: 0.5rem;
-    }
-    .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem; align-items: start; }
-    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    .split > *, .split-2 > *, .split-3 > * { min-width: 0; }
-    .split-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
-    .chart-box { position: relative; width: 100%; height: 300px; }
-    .chart-box.short { height: 260px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.data thead th {
+    background: #f8fafc; color: #1e3a5f; font-weight: 700;
+    padding: 0.6rem 0.5rem; text-align: left; border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+table.data tbody td { padding: 0.55rem 0.5rem; border-bottom: 1px solid #f1f5f9; color: #4a5568; }
+table.data tbody tr:hover { background: #f8fafc; }
+table.data .num { font-weight: 800; color: #1e3a5f; }
+.tag { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 1rem; font-size: 0.72rem; font-weight: 700; }
+.tag.green { background: #d1fae5; color: #065f46; }
+.tag.amber { background: #fef3c7; color: #92400e; }
+.tag.red { background: #fee2e2; color: #991b1b; }
+.tag.blue { background: #dbeafe; color: #1e40af; }
+.tag.purple { background: #ede9fe; color: #5b21b6; }
+.tag.slate { background: #e2e8f0; color: #475569; }
 
-    table.data { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    table.data thead th {
-        background: #f8fafc; color: #1e3a5f; font-weight: 700;
-        padding: 0.6rem 0.5rem; text-align: left; border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    table.data tbody td { padding: 0.55rem 0.5rem; border-bottom: 1px solid #f1f5f9; color: #4a5568; }
-    table.data tbody tr:hover { background: #f8fafc; }
-    table.data .num { font-weight: 800; color: #1e3a5f; }
-    .tag {
-        display: inline-block; padding: 0.15rem 0.6rem; border-radius: 1rem;
-        font-size: 0.72rem; font-weight: 700;
-    }
-    .tag.green { background: #d1fae5; color: #065f46; }
-    .tag.amber { background: #fef3c7; color: #92400e; }
-    .tag.red { background: #fee2e2; color: #991b1b; }
-    .tag.blue { background: #dbeafe; color: #1e40af; }
-    .tag.purple { background: #ede9fe; color: #5b21b6; }
-    .tag.slate { background: #e2e8f0; color: #475569; }
-    .tag.live { background: #fee2e2; color: #991b1b; }
+.top-item {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.7rem 0.9rem; border-radius: 1rem; margin-bottom: 0.6rem;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-left: 5px solid #f59e0b;
+}
+.top-item.r2 { border-left-color: #94a3b8; }
+.top-item.r3 { border-left-color: #d97706; }
+.top-item.r4, .top-item.r5 { border-left-color: #cbd5e1; }
+.top-rank {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #f59e0b; color: white; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+}
+.top-item.r2 .top-rank { background: #94a3b8; }
+.top-item.r3 .top-rank { background: #d97706; }
+.top-item.r4 .top-rank, .top-item.r5 .top-rank { background: #64748b; }
+.top-info { flex: 1; min-width: 0; }
+.top-name { font-weight: 700; color: #1e3a5f; font-size: 0.92rem; }
+.top-meta { color: #718096; font-size: 0.75rem; margin-top: 2px; }
+.top-value { font-weight: 800; font-size: 1.1rem; color: #10b981; white-space: nowrap; }
+.top-value small { font-weight: 500; font-size: 0.7rem; color: #718096; }
 
-    .top-item {
-        display: flex; align-items: center; gap: 0.9rem;
-        padding: 0.7rem 0.9rem; border-radius: 1rem; margin-bottom: 0.6rem;
-        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-        border-left: 5px solid #f59e0b;
-    }
-    .top-item.r2 { border-left-color: #94a3b8; }
-    .top-item.r3 { border-left-color: #d97706; }
-    .top-item.r4, .top-item.r5 { border-left-color: #cbd5e1; }
-    .top-rank {
-        width: 34px; height: 34px; border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        background: #f59e0b; color: white; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
-    }
-    .top-item.r2 .top-rank { background: #94a3b8; }
-    .top-item.r3 .top-rank { background: #d97706; }
-    .top-item.r4 .top-rank, .top-item.r5 .top-rank { background: #64748b; }
-    .top-info { flex: 1; min-width: 0; }
-    .top-name { font-weight: 700; color: #1e3a5f; font-size: 0.92rem; }
-    .top-meta { color: #718096; font-size: 0.75rem; margin-top: 2px; }
-    .top-value { font-weight: 800; font-size: 1.1rem; color: #10b981; white-space: nowrap; }
-    .top-value small { font-weight: 500; font-size: 0.7rem; color: #718096; }
+.no-data {
+    text-align: center; padding: 1.6rem 1rem;
+    background: #f8fafc; border-radius: 1rem;
+    border: 2px dashed #cbd5e1; color: #94a3b8; font-size: 0.9rem;
+}
+.no-data strong { display: block; color: #475569; margin-bottom: 0.3rem; font-size: 1rem; }
+.warn-note {
+    background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+    border-radius: 0.9rem; padding: 0.7rem 1rem; font-size: 0.82rem;
+    margin-bottom: 1rem; line-height: 1.6;
+}
+.warn-note.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
 
-    .no-data {
-        text-align: center; padding: 1.6rem 1rem;
-        background: #f8fafc; border-radius: 1rem;
-        border: 2px dashed #cbd5e1; color: #94a3b8; font-size: 0.9rem;
-    }
-    .no-data strong { display: block; color: #475569; margin-bottom: 0.3rem; font-size: 1rem; }
-    .warn-note {
-        background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
-        border-radius: 0.9rem; padding: 0.7rem 1rem; font-size: 0.82rem;
-        margin-bottom: 1rem; line-height: 1.6;
-    }
-    .warn-note.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-    .footer { text-align: center; padding: 2rem; color: #a0aec0; font-size: 0.8rem; }
+.read-stats {
+    background: #fff; border-radius: 1.2rem; padding: 0.85rem 1.2rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05); font-size: 0.82rem; color: #4a5568;
+}
+.read-stats .rs-item { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 2rem; padding: 0.3rem 0.8rem; font-weight: 700; }
+.read-stats .rs-item b { color: #1e3a5f; }
+.read-stats .rs-spacer { margin-left: auto; }
+.btn-soft {
+    background: #edf2f7; color: #2d3748; border: 1px solid #e2e8f0; border-radius: 2rem;
+    padding: 0.35rem 0.9rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.btn-soft:hover { background: #e2e8f0; }
+.sources { display: none; background: #fff; border-radius: 1.2rem; padding: 1.2rem 1.4rem; margin-bottom: 1.5rem; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+.sources.open { display: block; }
+.sources h3 { color: #1e3a5f; font-size: 1rem; margin-bottom: 0.8rem; }
+.sources table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.sources thead th { background: #f7fafc; color: #4a5568; text-align: left; padding: 0.5rem 0.6rem; font-weight: 700; white-space: nowrap; }
+.sources tbody td { padding: 0.5rem 0.6rem; border-top: 1px solid #edf2f7; color: #2d3748; }
+.sources .tag-src { border-radius: 1rem; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.sources .tag-src.srv { background: #ebf8ff; color: #2b6cb0; }
+.sources .tag-src.cache { background: #f0fff4; color: #276749; }
+.sources .tag-src.full { background: #fffaf0; color: #975a16; }
+.sources .tag-src.err { background: #fff5f5; color: #c53030; }
 
-    @media (max-width: 640px) {
-        .container { padding: 0 0.8rem; }
-        .panel { padding: 1rem; }
-        .section-title { font-size: 1.1rem; }
-        table.data { font-size: 0.78rem; }
-        table.data thead th { white-space: normal; }
-        .kpi .kpi-value { font-size: 1.5rem; }
-    }
-    @media (max-width: 900px) {
-        .split, .split-2 { grid-template-columns: 1fr; }
-        .tabs { position: static; }
-        .filter-bar { position: static; }
-        .page-header h1 { font-size: 1.5rem; }
-        .kpi .kpi-value { font-size: 1.6rem; }
-    }
+.live-banner {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+    border-radius: 1rem; padding: 0.65rem 1.1rem; margin-bottom: 1.2rem;
+    font-size: 0.85rem; font-weight: 700;
+}
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: pulse 1.4s infinite; flex-shrink: 0; }
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+.live-banner .live-spacer { margin-left: auto; }
+.live-banner .btn-live {
+    background: white; color: #991b1b; border: 1px solid #fecaca; border-radius: 2rem;
+    padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.live-banner .btn-live:hover { background: #fee2e2; }
+.live-banner .btn-live:disabled { opacity: 0.6; cursor: wait; }
 
-    .read-stats {
-        background: #fff; border-radius: 1.2rem; padding: 0.85rem 1.2rem; margin-bottom: 1.5rem;
-        display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
-        box-shadow: 0 2px 15px rgba(0,0,0,0.05); font-size: 0.82rem; color: #4a5568;
-    }
-    .read-stats .rs-item { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 2rem; padding: 0.3rem 0.8rem; font-weight: 700; }
-    .read-stats .rs-item b { color: #1e3a5f; }
-    .read-stats .rs-spacer { margin-left: auto; }
-    .btn-soft {
-        background: #edf2f7; color: #2d3748; border: 1px solid #e2e8f0; border-radius: 2rem;
-        padding: 0.35rem 0.9rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
-    }
-    .btn-soft:hover { background: #e2e8f0; }
-    .sources { display: none; background: #fff; border-radius: 1.2rem; padding: 1.2rem 1.4rem; margin-bottom: 1.5rem; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
-    .sources.open { display: block; }
-    .sources h3 { color: #1e3a5f; font-size: 1rem; margin-bottom: 0.8rem; }
-    .sources table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    .sources thead th { background: #f7fafc; color: #4a5568; text-align: left; padding: 0.5rem 0.6rem; font-weight: 700; white-space: nowrap; }
-    .sources tbody td { padding: 0.5rem 0.6rem; border-top: 1px solid #edf2f7; color: #2d3748; }
-    .sources .tag-src { border-radius: 1rem; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
-    .sources .tag-src.srv { background: #ebf8ff; color: #2b6cb0; }
-    .sources .tag-src.cache { background: #f0fff4; color: #276749; }
-    .sources .tag-src.full { background: #fffaf0; color: #975a16; }
-    .sources .tag-src.err { background: #fff5f5; color: #c53030; }
+.level-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.level-table thead th {
+    background: linear-gradient(135deg, #0B3B82, #1e3a5f);
+    color: white; padding: 0.7rem 0.4rem; text-align: center; font-weight: 700; white-space: nowrap; font-size: 0.78rem;
+}
+.level-table thead th:first-child { text-align: left; padding-left: 0.9rem; }
+.level-table tbody td { padding: 0.55rem 0.4rem; border-bottom: 1px solid #f1f5f9; text-align: center; color: #4a5568; font-weight: 600; }
+.level-table tbody td:first-child { text-align: left; font-weight: 700; color: #1e3a5f; padding-left: 0.9rem; }
+.level-table tbody tr:hover { background: #f8fafc; }
+.level-table tbody td.zero { color: #cbd5e1; font-weight: 400; }
+.level-table tfoot td { background: #0B3B82; color: white; padding: 0.75rem 0.4rem; text-align: center; font-weight: 800; font-size: 0.85rem; }
+.level-table tfoot td:first-child { text-align: left; padding-left: 0.9rem; }
+.level-table .total-cell { font-weight: 800; color: #0B3B82; font-size: 0.88rem; }
+.level-table tfoot .total-cell { color: #fcd34d; }
 
-    .live-banner {
-        display: flex; align-items: center; gap: 0.6rem;
-        background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-        border-radius: 1rem; padding: 0.65rem 1.1rem; margin-bottom: 1.2rem;
-        font-size: 0.85rem; font-weight: 700;
-    }
-    .live-dot {
-        width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
-        animation: pulse 1.4s infinite; flex-shrink: 0;
-    }
-    @keyframes pulse {
-        0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
-        70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
-        100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
-    }
-    .live-banner .live-spacer { margin-left: auto; }
-    .live-banner .btn-live {
-        background: white; color: #991b1b; border: 1px solid #fecaca; border-radius: 2rem;
-        padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
-    .live-banner .btn-live:hover { background: #fee2e2; }
-    .live-banner .btn-live:disabled { opacity: 0.6; cursor: wait; }
+.latest-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.latest-table thead th { background: #f8fafc; color: #1e3a5f; font-weight: 700; padding: 0.65rem 0.5rem; text-align: left; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+.latest-table tbody td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #f1f5f9; color: #4a5568; }
+.latest-table tbody tr:hover { background: #f8fafc; }
+.latest-table .attendees-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 1rem; background: #dbeafe; color: #1e40af; font-weight: 800; font-size: 0.85rem; }
+.latest-table .type-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 1rem; font-weight: 700; font-size: 0.72rem; }
+.latest-table .type-badge.off { background: #d1fae5; color: #065f46; }
+.latest-table .type-badge.on  { background: #dbeafe; color: #1e40af; }
 
-    /* ===== Overview: Employee Level Table ===== */
-    .level-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .level-table thead th {
-        background: linear-gradient(135deg, #0B3B82, #1e3a5f);
-        color: white; padding: 0.7rem 0.4rem; text-align: center;
-        font-weight: 700; white-space: nowrap; font-size: 0.78rem;
-    }
-    .level-table thead th:first-child { text-align: left; padding-left: 0.9rem; }
-    .level-table tbody td {
-        padding: 0.55rem 0.4rem; border-bottom: 1px solid #f1f5f9;
-        text-align: center; color: #4a5568; font-weight: 600;
-    }
-    .level-table tbody td:first-child {
-        text-align: left; font-weight: 700; color: #1e3a5f; padding-left: 0.9rem;
-    }
-    .level-table tbody tr:hover { background: #f8fafc; }
-    .level-table tbody td.zero { color: #cbd5e1; font-weight: 400; }
-    .level-table tfoot td {
-        background: #0B3B82; color: white; padding: 0.75rem 0.4rem;
-        text-align: center; font-weight: 800; font-size: 0.85rem;
-    }
-    .level-table tfoot td:first-child { text-align: left; padding-left: 0.9rem; }
-    .level-table .total-cell { font-weight: 800; color: #0B3B82; font-size: 0.88rem; }
-    .level-table tfoot .total-cell { color: #fcd34d; }
+.emp-photo-wrap { width: 46px; height: 46px; border-radius: 50%; position: relative; overflow: hidden; border: 2px solid #ec4899; flex-shrink: 0; background: #fce7f3; display: inline-block; vertical-align: middle; }
+.emp-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.emp-photo-fallback { width: 100%; height: 100%; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+.bday-name-cell { display: flex; align-items: center; gap: 0.6rem; }
+.bday-name-text { font-weight: 700; color: #1e3a5f; }
 
-    /* ===== Latest Sessions Table ===== */
-    .latest-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    .latest-table thead th {
-        background: #f8fafc; color: #1e3a5f; font-weight: 700;
-        padding: 0.65rem 0.5rem; text-align: left; border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    .latest-table tbody td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #f1f5f9; color: #4a5568; }
-    .latest-table tbody tr:hover { background: #f8fafc; }
-    .latest-table .attendees-badge {
-        display: inline-block; padding: 0.25rem 0.75rem; border-radius: 1rem;
-        background: #dbeafe; color: #1e40af; font-weight: 800; font-size: 0.85rem;
-    }
-    .latest-table .type-badge {
-        display: inline-block; padding: 0.15rem 0.6rem; border-radius: 1rem;
-        font-weight: 700; font-size: 0.72rem;
-    }
-    .latest-table .type-badge.off { background: #d1fae5; color: #065f46; }
-    .latest-table .type-badge.on  { background: #dbeafe; color: #1e40af; }
+.chart-dept-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; align-items: start; }
+@media (max-width: 992px) { .chart-dept-wrapper { grid-template-columns: 1fr; } }
 
-    /* ===== Birthdays photo ===== */
-    .emp-photo-wrap {
-        width: 46px; height: 46px; border-radius: 50%;
-        position: relative; overflow: hidden;
-        border: 2px solid #ec4899; flex-shrink: 0;
-        background: #fce7f3; display: inline-block; vertical-align: middle;
-    }
-    .emp-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .emp-photo-fallback {
-        width: 100%; height: 100%;
-        background: linear-gradient(135deg, #ec4899, #8b5cf6);
-        color: white; display: flex; align-items: center; justify-content: center;
-        font-weight: 700; font-size: 0.85rem;
-    }
-    .bday-name-cell { display: flex; align-items: center; gap: 0.6rem; }
-    .bday-name-text { font-weight: 700; color: #1e3a5f; }
+.dept-summary-header {
+    background: linear-gradient(135deg,#1e3a5f,#2b7a4b); color: #fff;
+    border-radius: .9rem; padding: .9rem 1.1rem; margin-bottom: 1rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem;
+}
+.dept-summary-header .info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.dept-summary-header .value { font-size: 1rem; font-weight: 900; word-break: break-word; }
+.dept-summary-header .date-badge { background: rgba(255,255,255,.15); padding: .4rem .9rem; border-radius: 1rem; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 
-    /* ===== Spot Check — matched to reference page ===== */
-    .chart-dept-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;align-items:start}
-    @media(max-width:992px){.chart-dept-wrapper{grid-template-columns:1fr}}
+.spot-dept-table { width: 100%; border-collapse: collapse; min-width: 520px; direction: ltr; }
+.spot-dept-table th, .spot-dept-table td { padding: .7rem .6rem; text-align: center; border-bottom: 1px solid #e2e8f0; font-size: .87rem; }
+.spot-dept-table th { background: #1e3a5f; color: #fff; font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; user-select: none; white-space: nowrap; }
+.spot-dept-table th:hover { background: #2c5282; }
+.spot-dept-table th .sort-icon { font-size: .7rem; margin-left: .3rem; opacity: .6; }
+.spot-dept-table th.sorted .sort-icon { opacity: 1; }
+.spot-dept-table tr:hover { background: #f7fafc; }
+.spot-dept-table tr.total-row { background: #edf2f7; font-weight: 900; }
+.spot-dept-table tr.total-row td { border-top: 2px solid #1e3a5f; color: #1e3a5f; }
+.spot-dept-table td.dept-cell { text-align: left; font-weight: 700; color: #2d3748; }
+.spot-dept-table .pct-cell { font-weight: 700; }
+.spot-dept-table .pct-cell.good { color: #38a169; }
+.spot-dept-table .pct-cell.mid { color: #d69e2e; }
+.spot-dept-table .pct-cell.bad { color: #e53e3e; }
 
-    .dept-summary-header{
-        background:linear-gradient(135deg,#1e3a5f,#2b7a4b);color:#fff;
-        border-radius:.9rem;padding:.9rem 1.1rem;margin-bottom:1rem;
-        display:flex;justify-content:space-between;align-items:center;
-        flex-wrap:wrap;gap:.6rem;
-    }
-    .dept-summary-header .info{display:flex;flex-direction:column;gap:.15rem;min-width:0}
-    .dept-summary-header .label{font-size:.72rem;opacity:.85;text-transform:uppercase;letter-spacing:.5px}
-    .dept-summary-header .value{font-size:1rem;font-weight:900;word-break:break-word}
-    .dept-summary-header .date-badge{background:rgba(255,255,255,.15);padding:.4rem .9rem;border-radius:1rem;font-size:.82rem;font-weight:700;white-space:nowrap}
+.rank-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; background: #edf2f7; border-radius: 50%; font-weight: 900; font-size: .72rem; color: #4a5568; }
+.rank-badge.gold { background: #fefcbf; color: #744210; }
+.rank-badge.silver { background: #e2e8f0; color: #4a5568; }
+.rank-badge.bronze { background: #feebc8; color: #7b341e; }
 
-    .spot-dept-table{width:100%;border-collapse:collapse;min-width:520px;direction:ltr}
-    .spot-dept-table th,.spot-dept-table td{padding:.7rem .6rem;text-align:center;border-bottom:1px solid #e2e8f0;font-size:.87rem}
-    .spot-dept-table th{background:#1e3a5f;color:#fff;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none;position:relative;white-space:nowrap}
-    .spot-dept-table th:hover{background:#2c5282}
-    .spot-dept-table th .sort-icon{font-size:.7rem;margin-left:.3rem;opacity:.6}
-    .spot-dept-table th.sorted .sort-icon{opacity:1}
-    .spot-dept-table tr:hover{background:#f7fafc}
-    .spot-dept-table tr.total-row{background:#edf2f7;font-weight:900}
-    .spot-dept-table tr.total-row td{border-top:2px solid #1e3a5f;color:#1e3a5f}
-    .spot-dept-table td.dept-cell{text-align:left;font-weight:700;color:#2d3748}
-    .spot-dept-table .pct-cell{font-weight:700}
-    .spot-dept-table .pct-cell.good{color:#38a169}
-    .spot-dept-table .pct-cell.mid{color:#d69e2e}
-    .spot-dept-table .pct-cell.bad{color:#e53e3e}
-    .spot-dept-table .empty{color:#a0aec0;font-weight:400}
+.upcoming-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.upcoming-card { background: white; border-radius: 1.2rem; padding: 1.2rem; box-shadow: 0 3px 15px rgba(0,0,0,0.06); border-top: 4px solid #8b5cf6; transition: 0.3s; }
+.upcoming-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+.upcoming-card.status-green { border-top-color: #10b981; }
+.upcoming-card.status-red   { border-top-color: #ef4444; }
+.upcoming-card.status-amber { border-top-color: #f59e0b; }
+.upcoming-card.status-blue  { border-top-color: #3b82f6; }
+.upcoming-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 0.5rem; }
+.upcoming-date-box { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: white; border-radius: 0.8rem; padding: 0.5rem 0.9rem; text-align: center; min-width: 64px; }
+.upcoming-card.status-green .upcoming-date-box { background: linear-gradient(135deg, #10b981, #059669); }
+.upcoming-card.status-red   .upcoming-date-box { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.upcoming-card.status-amber .upcoming-date-box { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.upcoming-card.status-blue  .upcoming-date-box { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.upcoming-day { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.upcoming-month { font-size: 0.72rem; font-weight: 700; opacity: 0.95; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+.upcoming-topic { font-weight: 800; color: #1e3a5f; font-size: 1.02rem; margin-bottom: 0.7rem; line-height: 1.3; }
+.upcoming-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: #718096; font-size: 0.82rem; font-weight: 600; }
+.upcoming-meta span { background: #f1f5f9; padding: 0.2rem 0.6rem; border-radius: 1rem; }
 
-    .rank-badge{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#edf2f7;border-radius:50%;font-weight:900;font-size:.72rem;color:#4a5568}
-    .rank-badge.gold{background:#fefcbf;color:#744210}
-    .rank-badge.silver{background:#e2e8f0;color:#4a5568}
-    .rank-badge.bronze{background:#feebc8;color:#7b341e}
-
-    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-top:.5rem}
-    .summary-box{background:linear-gradient(135deg,#f7fafc,#edf2f7);border-radius:.8rem;padding:.8rem;text-align:center}
-    .summary-box .lbl{font-size:.75rem;color:#718096;margin-bottom:.25rem;font-weight:600}
-    .summary-box .val{font-size:1.4rem;font-weight:900;color:#1e3a5f}
-    .summary-box.know .val{color:#38a169}
-    .summary-box.dont .val{color:#e53e3e}
-    .summary-box.pct .val{color:#2b7a4b}
-
-    /* ===== Upcoming cards ===== */
-    .upcoming-grid {
-        display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1rem;
-    }
-    .upcoming-card {
-        background: white; border-radius: 1.2rem; padding: 1.2rem;
-        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-        border-top: 4px solid #8b5cf6;
-        transition: 0.3s; position: relative;
-    }
-    .upcoming-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
-    .upcoming-card.status-green { border-top-color: #10b981; }
-    .upcoming-card.status-red   { border-top-color: #ef4444; }
-    .upcoming-card.status-amber { border-top-color: #f59e0b; }
-    .upcoming-card.status-blue  { border-top-color: #3b82f6; }
-    .upcoming-card-top {
-        display: flex; justify-content: space-between; align-items: flex-start;
-        margin-bottom: 1rem; gap: 0.5rem;
-    }
-    .upcoming-date-box {
-        background: linear-gradient(135deg, #8b5cf6, #6366f1);
-        color: white; border-radius: 0.8rem; padding: 0.5rem 0.9rem;
-        text-align: center; min-width: 64px;
-    }
-    .upcoming-card.status-green .upcoming-date-box { background: linear-gradient(135deg, #10b981, #059669); }
-    .upcoming-card.status-red   .upcoming-date-box { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .upcoming-card.status-amber .upcoming-date-box { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .upcoming-card.status-blue  .upcoming-date-box { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .upcoming-day { font-size: 1.5rem; font-weight: 800; line-height: 1; }
-    .upcoming-month {
-        font-size: 0.72rem; font-weight: 700; opacity: 0.95; margin-top: 2px;
-        text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .upcoming-topic { font-weight: 800; color: #1e3a5f; font-size: 1.02rem; margin-bottom: 0.7rem; line-height: 1.3; }
-    .upcoming-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: #718096; font-size: 0.82rem; font-weight: 600; }
-    .upcoming-meta span { background: #f1f5f9; padding: 0.2rem 0.6rem; border-radius: 1rem; }
-    .upcoming-status { flex-shrink: 0; }
+@media (max-width: 900px) {
+    .split, .split-2 { grid-template-columns: 1fr; }
+    .tabs { position: static; }
+    .page-header h1 { font-size: 1.5rem; }
+    .kpi .kpi-value { font-size: 1.6rem; }
+}
+@media (max-width: 640px) {
+    .container { padding: 0 0.8rem; }
+    .panel { padding: 1rem; }
+    .section-title { font-size: 1.1rem; }
+    table.data { font-size: 0.78rem; }
+    .kpi .kpi-value { font-size: 1.5rem; }
+}
 </style>
-
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="layout-unified.js"></script>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#0B2A6B" />
 </head>
 <body>
 <div class="loading-overlay" id="loadingOverlay">
@@ -449,20 +356,14 @@
     <div class="loading-text" id="loadingText">⏳ Loading dashboard data...</div>
 </div>
 
-<div class="navbar">
-    <div class="logo"><h2>🎓 <span>L&D</span> Management System</h2></div>
-    <div class="nav-links">
-        <a href="index.html" class="home">🏠 Home</a>
-        <button onclick="refreshData()" class="refresh" id="refreshBtn">🔄 Refresh Data</button>
-        <button onclick="logout()" class="logout">🚪 Logout</button>
-    </div>
-</div>
-
 <div class="container">
 
     <div class="page-header">
-        <h1>📊 Training Dashboard</h1>
-        <p>Daily and monthly summary of training activities: On Job &amp; Off Job, Checklist, Telephone Manners, and Spot Checks.</p>
+        <div>
+            <h1>📊 Training Dashboard</h1>
+            <p>Daily and monthly summary of training activities: On Job &amp; Off Job, Checklist, Telephone Manners, and Spot Checks.</p>
+        </div>
+        <button onclick="refreshData()" class="btn-refresh-main" id="refreshBtn">🔄 Refresh Data</button>
     </div>
 
     <div class="tabs" id="mainTabs">
@@ -536,7 +437,7 @@
     <!-- ============ TAB 2: TRAINING ============ -->
     <div class="tab-panel" id="tab-training">
         <div class="section" id="secOffjob">
-            <div class="section-title green">📘 Off Job Training <span class="section-sub"> </span></div>
+            <div class="section-title green">📘 Off Job Training <span class="section-sub"></span></div>
             <div class="cards" id="offjobCards"><div class="no-data">Loading...</div></div>
             <div class="split" style="margin-top:1rem;">
                 <div class="panel">
@@ -551,7 +452,7 @@
         </div>
 
         <div class="section" id="secOnjob">
-            <div class="section-title blue">📗 On Job Training <span class="section-sub">  </span></div>
+            <div class="section-title blue">📗 On Job Training <span class="section-sub">From On-Job Storage</span></div>
             <div class="cards" id="onjobCards"><div class="no-data">Loading...</div></div>
             <div class="split" style="margin-top:1rem;">
                 <div class="panel">
@@ -578,7 +479,7 @@
     <div class="tab-panel" id="tab-daily">
         <div class="live-banner">
             <span class="live-dot"></span>
-            <span>LIVE — auto-refresh every 60s ·</span>
+            <span>LIVE — auto-refresh every 60s</span>
             <span class="live-spacer"></span>
             <span id="dailyLastRefresh" style="font-weight:600;opacity:0.85;">Last: —</span>
             <button class="btn-live" id="dailyRefreshBtn" onclick="manualDailyRefresh()">🔄 Refresh now</button>
@@ -614,7 +515,6 @@
             </div>
         </div>
 
-        <!-- Spot Check — matched to reference page -->
         <div class="section" id="secSpot">
             <div class="section-title amber">📋 Task of the Day — Spot Check <span class="section-sub" id="spotDateLabel"></span></div>
             <div id="spotCards"><div class="no-data">Loading...</div></div>
@@ -672,12 +572,13 @@
         </div>
     </div>
 
-    <div class="footer">L&amp;D Management System — Training Dashboard</div>
 </div>
+
 <script type="module">
 import { auth, db } from './database.js';
-import { collection, query, where, getDocs, limit, getCountFromServer } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { db as onjobDb, ensureOnJobStorageSession } from './onjob-config.js';
+import { collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 /* =====================================================================
    1) State & Data
@@ -705,7 +606,6 @@ const QUARTER_MONTHS = { Q1: [0,1,2], Q2: [3,4,5], Q3: [6,7,8], Q4: [9,10,11] };
 const EXCLUDED_COURSES = ['new hire induction','تعريف الموظفين الجدد','الهاسب'];
 const EXCLUDED_LEVELS = ['HODs','GM','Director'];
 const EXCLUDED_POSITIONS = ['General Manager','Hotel Manager','Department Head'];
-
 const EMPLOYEE_LEVELS = ['GM', 'Director', 'HODs', 'AHODs', 'KPs', 'Supervisor', 'R&F', '5%'];
 
 const NO_CACHE_COLLECTIONS = new Set([
@@ -720,6 +620,7 @@ const CLOUDINARY_BASE = 'https://res.cloudinary.com/so9u5deh/image/upload/v17956
 
 let spotSortKey = 'pct';
 let spotSortDir = 'desc';
+const loadedTabs = new Set();
 
 function defaultFilters() {
     const now = new Date();
@@ -736,7 +637,7 @@ function defaultFilters() {
 /* =====================================================================
    2) Cache
    ===================================================================== */
-const CACHE_PREFIX = 'lms_dash_v1::';
+const CACHE_PREFIX = 'lms_dash_v2::';
 const TTL = {
     ref:    24 * 3600e3,
     period:  6 * 3600e3,
@@ -764,7 +665,7 @@ function cacheGet(k, ttl) {
         }
         memCache.set(k, e);
         return e;
-    } catch (err) { return null; }
+    } catch { return null; }
 }
 function cachePrune() {
     try {
@@ -773,22 +674,20 @@ function cachePrune() {
             const k = localStorage.key(i);
             if (k && k.indexOf(CACHE_PREFIX) === 0) {
                 let at = 0;
-                try { at = JSON.parse(localStorage.getItem(k)).at || 0; } catch (e) {}
+                try { at = JSON.parse(localStorage.getItem(k)).at || 0; } catch {}
                 items.push({ k, at });
             }
         }
         items.sort((a, b) => a.at - b.at);
         items.slice(0, Math.max(1, Math.ceil(items.length / 3))).forEach(x => localStorage.removeItem(x.k));
-    } catch (e) {}
+    } catch {}
 }
 function cacheSet(k, data, meta) {
     const entry = { at: Date.now(), data, meta: meta || {} };
     memCache.set(k, entry);
-    try {
-        localStorage.setItem(CACHE_PREFIX + k, JSON.stringify(entry));
-    } catch (err) {
-        try { cachePrune(); localStorage.setItem(CACHE_PREFIX + k, JSON.stringify(entry)); }
-        catch (err2) { console.warn('⚠️ Cache full — using memory only:', k); }
+    try { localStorage.setItem(CACHE_PREFIX + k, JSON.stringify(entry)); }
+    catch {
+        try { cachePrune(); localStorage.setItem(CACHE_PREFIX + k, JSON.stringify(entry)); } catch {}
     }
     return entry;
 }
@@ -801,48 +700,48 @@ function cacheClearAll() {
             if (k && k.indexOf(CACHE_PREFIX) === 0) keys.push(k);
         }
         keys.forEach(k => localStorage.removeItem(k));
-    } catch (e) {}
+    } catch {}
 }
 function countReads(n) { STATE.reads += Math.max(1, n || 0); }
 
 /* =====================================================================
-   3) Data source
+   3) Data Source (يدعم قاعدة البيانات الرئيسية + قاعدة On-Job المستقلة)
    ===================================================================== */
 function rowsOf(snap) { return snap.docs.map(d => ({ id: d.id, ...d.data() })); }
 
-const SRC = window.__DASH_SRC__ || {
-    async all(name) {
-        const snap = await getDocs(collection(db, name));
-        countReads(snap.size);
-        return rowsOf(snap);
-    },
-    async sample(name, n) {
-        const snap = await getDocs(query(collection(db, name), limit(n)));
-        countReads(snap.size);
-        return rowsOf(snap);
-    },
-    async range(name, field, lower, upper) {
-        const snap = await getDocs(query(collection(db, name), where(field, '>=', lower), where(field, '<', upper)));
-        countReads(snap.size);
-        return rowsOf(snap);
-    },
-    async eq(name, field, value) {
-        const snap = await getDocs(query(collection(db, name), where(field, '==', value)));
-        countReads(snap.size);
-        return rowsOf(snap);
-    },
-    async inList(name, field, values) {
-        if (!values || !values.length) return [];
-        const snap = await getDocs(query(collection(db, name), where(field, 'in', values)));
-        countReads(snap.size);
-        return rowsOf(snap);
-    },
-    async count(name) {
-        const snap = await getCountFromServer(collection(db, name));
-        countReads(1);
-        return snap.data().count;
-    }
-};
+function makeSrc(targetDb) {
+    return {
+        async all(name) {
+            const snap = await getDocs(collection(targetDb, name));
+            countReads(snap.size);
+            return rowsOf(snap);
+        },
+        async sample(name, n) {
+            const snap = await getDocs(query(collection(targetDb, name), limit(n)));
+            countReads(snap.size);
+            return rowsOf(snap);
+        },
+        async range(name, field, lower, upper) {
+            const snap = await getDocs(query(collection(targetDb, name), where(field, '>=', lower), where(field, '<', upper)));
+            countReads(snap.size);
+            return rowsOf(snap);
+        },
+        async eq(name, field, value) {
+            const snap = await getDocs(query(collection(targetDb, name), where(field, '==', value)));
+            countReads(snap.size);
+            return rowsOf(snap);
+        },
+        async inList(name, field, values) {
+            if (!values || !values.length) return [];
+            const snap = await getDocs(query(collection(targetDb, name), where(field, 'in', values)));
+            countReads(snap.size);
+            return rowsOf(snap);
+        }
+    };
+}
+
+const SRC = makeSrc(db);
+const ONJOB_SRC = makeSrc(onjobDb);
 
 /* =====================================================================
    Utilities
@@ -919,6 +818,9 @@ function parseClock(v) {
 }
 function sessionHours(s) {
     if (!s) return 0;
+    // ✅ دعم duration_hours المباشر في جلسات On-Job
+    const dur = Number(s.duration_hours);
+    if (isFinite(dur) && dur > 0) return Math.round(dur * 100) / 100;
     const a = parseClock(s.start_time), b = parseClock(s.end_time);
     if (a === null || b === null) return 0;
     let h = b - a;
@@ -936,7 +838,7 @@ function dedupe(arr) {
 }
 
 /* =====================================================================
-   Loading
+   Loading (Lazy + Parallel + On-Job from onjobStorage)
    ===================================================================== */
 const DATE_FIELDS = ['session_date','date','Date','Session_Date','start_date','scheduled_date','training_date'];
 const CODE_FIELDS = ['session_code','Session_Code','Session Code','sessionCode','SessionCode','session_id','Session_ID','Session ID','code','Code'];
@@ -953,92 +855,99 @@ function valueKind(v) {
     if (typeof v === 'string') return /^\d{4}-\d{1,2}-\d{1,2}/.test(v.trim()) ? 'iso' : 'text';
     return 'other';
 }
-async function probeDateType(name) {
-    const key = 'probe::' + name;
-    const hit = cacheGet(key, TTL.probe);
+async function probeDateType(name, src = SRC) {
+    const prefix = src === ONJOB_SRC ? 'ojt_' : '';
+    const k = 'probe::' + prefix + name;
+    const hit = cacheGet(k, TTL.probe);
     if (hit) { STATE.cacheHits++; return hit.data; }
     let sample = [];
-    try { sample = await SRC.sample(name, 6); } catch (e) { sample = []; }
+    try { sample = await src.sample(name, 6); } catch { sample = []; }
     let out = { kind: 'empty', field: 'date', kinds: [] };
     for (const f of DATE_FIELDS) {
         const kinds = new Set();
-        sample.forEach(d => { const k = valueKind(d[f]); if (k) kinds.add(k); });
+        sample.forEach(d => { const kd = valueKind(d[f]); if (kd) kinds.add(kd); });
         if (!kinds.size) continue;
         let kind = kinds.size > 1 ? 'mixed' : [...kinds][0];
         if (kinds.has('text')) kind = 'text';
         out = { kind, field: f, kinds: [...kinds] };
         break;
     }
-    if (out.kind !== 'empty') cacheSet(key, out, { mode: 'probe' });
+    if (out.kind !== 'empty') cacheSet(k, out, { mode: 'probe' });
     return out;
 }
-async function probeCodeField(name) {
-    const key = 'codefield::' + name;
-    const hit = cacheGet(key, TTL.probe);
+async function probeCodeField(name, src = SRC) {
+    const prefix = src === ONJOB_SRC ? 'ojt_' : '';
+    const k = 'codefield::' + prefix + name;
+    const hit = cacheGet(k, TTL.probe);
     if (hit) { STATE.cacheHits++; return hit.data; }
     let sample = [];
-    try { sample = await SRC.sample(name, 4); } catch (e) { sample = []; }
+    try { sample = await src.sample(name, 4); } catch { sample = []; }
     const found = CODE_FIELDS.find(f => sample.some(d => {
-        const k = valueKind(d[f]);
-        return k && k !== 'other';
+        const kd = valueKind(d[f]);
+        return kd && kd !== 'other';
     }));
     const out = { field: found || 'session_code' };
-    cacheSet(key, out, { mode: 'probe' });
+    cacheSet(k, out, { mode: 'probe' });
     return out;
 }
 function errCode(err) {
     if (!err) return 'Unknown error';
     const code = err.code || '';
     const msg = String(err.message || '');
-    if (code === 'permission-denied' || /permission|insufficient/i.test(msg)) return 'Permission denied (login required)';
-    if (code === 'resource-exhausted' || /quota/i.test(msg)) return 'Daily project quota exhausted';
+    if (code === 'permission-denied' || /permission|insufficient/i.test(msg)) return 'Permission denied';
+    if (code === 'resource-exhausted' || /quota/i.test(msg)) return 'Daily quota exhausted';
     if (code === 'failed-precondition' || /index/i.test(msg)) return 'Firebase index required';
     if (code === 'unavailable') return 'Server unavailable';
     return code || msg || 'Read error';
 }
-async function loadRef(name) {
-    const key = 'ref::' + name;
-    const hit = cacheGet(key, TTL.ref);
+async function loadRef(name, src = SRC) {
+    const prefix = src === ONJOB_SRC ? 'ojt_' : '';
+    const k = 'ref::' + prefix + name;
+    const hit = cacheGet(k, TTL.ref);
     if (hit) { STATE.cacheHits++; return { rows: hit.data.rows, mode: 'full', from: 'cache', at: hit.at }; }
-    const rows = await SRC.all(name);
-    cacheSet(key, { rows }, { mode: 'full' });
+    const rows = await src.all(name);
+    cacheSet(k, { rows }, { mode: 'full' });
     return { rows, mode: 'full', from: 'server', at: Date.now() };
 }
-async function loadByPeriod(name, startISO, endISO, ttl) {
-    const p = await probeDateType(name);
+async function loadByPeriod(name, startISO, endISO, ttl, src = SRC) {
+    const prefix = src === ONJOB_SRC ? 'ojt_' : '';
+    const p = await probeDateType(name, src);
     if (p.kind === 'text' || p.kind === 'empty') {
-        const fk = 'full::' + name;
+        const fk = 'full::' + prefix + name;
         const hitF = cacheGet(fk, ttl);
         if (hitF) { STATE.cacheHits++; return { rows: hitF.data.rows, mode: 'full', field: p.field, from: 'cache', at: hitF.at }; }
-        const rows = await SRC.all(name);
+        const rows = await src.all(name);
         cacheSet(fk, { rows }, { mode: 'full' });
         return { rows, mode: 'full', field: p.field, from: 'server', at: Date.now() };
     }
-    const key = 'period::' + name + '::' + startISO + '::' + endISO;
-    const hit = cacheGet(key, ttl);
+    const k = 'period::' + prefix + name + '::' + startISO + '::' + endISO;
+    const hit = cacheGet(k, ttl);
     if (hit) {
         STATE.cacheHits++;
         return { rows: hit.data.rows, mode: hit.data.mode, field: hit.data.field, from: 'cache', at: hit.at };
     }
     const map = new Map();
     const add = rs => rs.forEach(r => map.set(r.id, r));
-    if (p.kind === 'iso' || p.kind === 'mixed') add(await SRC.range(name, p.field, startISO, endISO));
-    if (p.kind === 'number' || p.kind === 'mixed') add(await SRC.range(name, p.field, excelSerial(startISO), excelSerial(endISO)));
-    if (p.kind === 'timestamp') add(await SRC.range(name, p.field, new Date(startISO + 'T00:00:00'), new Date(endISO + 'T00:00:00')));
+    if (p.kind === 'iso' || p.kind === 'mixed') add(await src.range(name, p.field, startISO, endISO));
+    if (p.kind === 'number' || p.kind === 'mixed') add(await src.range(name, p.field, excelSerial(startISO), excelSerial(endISO)));
+    if (p.kind === 'timestamp') add(await src.range(name, p.field, new Date(startISO + 'T00:00:00'), new Date(endISO + 'T00:00:00')));
     const rows = [...map.values()];
-    cacheSet(key, { rows, mode: 'range', field: p.field }, { mode: 'range' });
+    cacheSet(k, { rows, mode: 'range', field: p.field }, { mode: 'range' });
     return { rows, mode: 'range', field: p.field, from: 'server', at: Date.now() };
 }
-async function loadEnrollments(name, sessionCodes, startISO, endISO) {
-    const key = 'enr::' + name + '::' + startISO + '::' + endISO;
-    const hit = cacheGet(key, TTL.period);
+async function loadEnrollments(name, sessionCodes, startISO, endISO, src = SRC) {
+    const prefix = src === ONJOB_SRC ? 'ojt_' : '';
+    const k = 'enr::' + prefix + name + '::' + startISO + '::' + endISO;
+    const hit = cacheGet(k, TTL.period);
     if (hit) { STATE.cacheHits++; return { rows: hit.data.rows, mode: 'range', field: hit.data.field, from: 'cache', at: hit.at }; }
-    const codes = (sessionCodes || []).map(c => String(c).trim()).filter(Boolean);
+
+    const codes = [...new Set((sessionCodes || []).map(c => String(c).trim()).filter(Boolean))];
     if (!codes.length) {
-        cacheSet(key, { rows: [], field: 'session_code' }, { mode: 'range' });
+        cacheSet(k, { rows: [], field: 'session_code' }, { mode: 'range' });
         return { rows: [], mode: 'range', field: 'session_code', from: 'server', at: Date.now() };
     }
-    const { field } = await probeCodeField(name);
+
+    const { field } = await probeCodeField(name, src);
     const values = [];
     const seen = new Set();
     codes.forEach(c => {
@@ -1046,47 +955,53 @@ async function loadEnrollments(name, sessionCodes, startISO, endISO) {
         const n = Number(c);
         if (Number.isFinite(n) && !seen.has(n)) { seen.add(n); values.push(n); }
     });
+
+    const chunks = [];
+    for (let i = 0; i < values.length; i += 30) chunks.push(values.slice(i, i + 30));
+
     const map = new Map();
-    for (let i = 0; i < values.length; i += 30) {
-        const chunk = values.slice(i, i + 30);
-        const rows = await SRC.inList(name, field, chunk);
-        rows.forEach(r => map.set(r.id, r));
+    const CONCURRENCY = 6;
+    for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+        const batch = chunks.slice(i, i + CONCURRENCY);
+        const results = await Promise.all(batch.map(chunk => src.inList(name, field, chunk)));
+        results.forEach(rows => rows.forEach(r => map.set(r.id, r)));
     }
+
     const rows = [...map.values()];
-    cacheSet(key, { rows, field }, { mode: 'range' });
+    cacheSet(k, { rows, field }, { mode: 'range' });
     return { rows, mode: 'range', field, from: 'server', at: Date.now() };
 }
 async function loadDay(name, day) {
     const bypass = NO_CACHE_COLLECTIONS.has(name);
-    const key = 'day::' + name + '::' + day;
+    const k = 'day::' + name + '::' + day;
     if (!bypass) {
-        const hit = cacheGet(key, TTL.today);
+        const hit = cacheGet(k, TTL.today);
         if (hit) { STATE.cacheHits++; return { rows: hit.data.rows, mode: 'day', from: 'cache', at: hit.at }; }
     }
     const rows = await SRC.eq(name, 'date', day);
-    if (!bypass) cacheSet(key, { rows }, { mode: 'day' });
+    if (!bypass) cacheSet(k, { rows }, { mode: 'day' });
     return { rows, mode: 'day', field: 'date', from: 'server', at: Date.now() };
 }
 async function loadSpotResults(checks, day) {
     const bypass = NO_CACHE_COLLECTIONS.has('spot_check_results');
-    const key = 'spotres::' + day;
+    const k = 'spotres::' + day;
     if (!bypass) {
-        const hit = cacheGet(key, TTL.today);
+        const hit = cacheGet(k, TTL.today);
         if (hit) { STATE.cacheHits++; return { rows: hit.data.rows, mode: 'ids', from: 'cache', at: hit.at }; }
     }
     const ids = [...new Set((checks || []).map(c => String(c.id || '')).filter(Boolean))];
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30));
     const map = new Map();
-    for (let i = 0; i < ids.length; i += 30) {
-        const rows = await SRC.inList('spot_check_results', 'spot_check_id', ids.slice(i, i + 30));
-        rows.forEach(r => map.set(r.id, r));
-    }
+    const results = await Promise.all(chunks.map(c => SRC.inList('spot_check_results', 'spot_check_id', c)));
+    results.forEach(rows => rows.forEach(r => map.set(r.id, r)));
     const rows = [...map.values()];
-    if (!bypass) cacheSet(key, { rows }, { mode: 'ids' });
+    if (!bypass) cacheSet(k, { rows }, { mode: 'ids' });
     return { rows, mode: 'ids', field: 'spot_check_id', from: 'server', at: Date.now() };
 }
 async function loadBirthdays(month) {
-    const key = 'bday::' + month;
-    const hit = cacheGet(key, TTL.bday);
+    const k = 'bday::' + month;
+    const hit = cacheGet(k, TTL.bday);
     if (hit) { STATE.cacheHits++; return { rows: hit.data.rows, mode: 'range', field: hit.data.field, from: 'cache', at: hit.at }; }
     const numM = Number(month);
     const tries = [
@@ -1094,12 +1009,11 @@ async function loadBirthdays(month) {
         ['month', String(numM)], ['Month', String(numM)],
         ['month', String(numM).padStart(2, '0')], ['Month', String(numM).padStart(2, '0')]
     ];
-    let rows = [], field = 'month';
-    for (const [f, v] of tries) {
-        const got = await SRC.eq('employee_birthdays_final', f, v);
-        if (got.length) { rows = got; field = f; break; }
-    }
-    cacheSet(key, { rows, field }, { mode: 'range' });
+    const results = await Promise.all(tries.map(([f, v]) => SRC.eq('employee_birthdays_final', f, v).catch(() => [])));
+    const idx = results.findIndex(r => r.length > 0);
+    const rows = idx >= 0 ? results[idx] : [];
+    const field = idx >= 0 ? tries[idx][0] : 'month';
+    cacheSet(k, { rows, field }, { mode: 'range' });
     return { rows, mode: 'range', field, from: 'server', at: Date.now() };
 }
 async function guard(name, label, fn) {
@@ -1119,6 +1033,70 @@ async function guard(name, label, fn) {
         return [];
     }
 }
+
+/* ✅ استخراج تسجيلات On-Job من مصفوفة attendees داخل كل جلسة في onjobStorage */
+function extractOnJobEnrollmentsFromSessions(sessionsList) {
+    const out = [];
+    (sessionsList || []).forEach(s => {
+        const code = key(s.session_code || s.id);
+        const list = Array.isArray(s.attendees) ? s.attendees : [];
+        list.forEach((a, idx) => {
+            const empId = typeof a === 'object' && a !== null
+                ? key(a.employee_id ?? a.id ?? a.empId ?? a.code)
+                : key(a);
+            if (!empId) return;
+            const status = (typeof a === 'object' && a && (a.enrollment_status || a.status)) || 'Completed';
+            out.push({
+                id: `${empId}_${code}_${idx}`,
+                employee_id: empId,
+                session_code: code,
+                enrollment_status: status
+            });
+        });
+    });
+    return out;
+}
+
+async function loadOnJobFromStorage(startISO, endISO) {
+    await ensureOnJobStorageSession();
+    const [coursesRows, sessionsRows] = await Promise.all([
+        STATE.on.courses.length
+            ? Promise.resolve(STATE.on.courses)
+            : guard('onjob_courses', 'On Job Courses (onjobStorage)', () => loadRef('courses', ONJOB_SRC)),
+        guard('onjob_sessions', 'On Job Sessions (onjobStorage)', () => loadByPeriod('sessions', startISO, endISO, TTL.period, ONJOB_SRC))
+    ]);
+
+    STATE.on.courses = dedupe(coursesRows);
+    STATE.on.sessions = dedupe(sessionsRows).map(s => ({
+        ...s,
+        session_code: s.session_code || s.id
+    }));
+
+    // استخراج الحضور مباشرة من sessions.attendees بدون قراءات إضافية
+    const embeddedEnr = extractOnJobEnrollmentsFromSessions(STATE.on.sessions);
+    if (embeddedEnr.length > 0 || STATE.on.sessions.some(s => Array.isArray(s.attendees))) {
+        STATE.on.enrollments = dedupe(embeddedEnr);
+        STATE.meta['onjob_enrollments'] = {
+            label: 'On Job Attendees (embedded)',
+            from: STATE.meta['onjob_sessions']?.from || 'server',
+            at: STATE.meta['onjob_sessions']?.at || Date.now(),
+            count: STATE.on.enrollments.length,
+            mode: 'embedded'
+        };
+    } else {
+        const periodCodes = [...new Set(
+            STATE.on.sessions
+                .filter(s => inPeriod(s.session_date || s.date))
+                .map(s => s.session_code)
+                .filter(Boolean)
+        )];
+        const enrRows = await guard('onjob_enrollments', 'On Job Enrollments (onjobStorage)', () =>
+            loadEnrollments('enrollments', periodCodes, startISO, endISO, ONJOB_SRC)
+        );
+        STATE.on.enrollments = dedupe(enrRows);
+    }
+}
+
 async function loadDailyData() {
     const day = selectedDayISO();
     const [chk, phone, spots] = await Promise.all([
@@ -1132,52 +1110,84 @@ async function loadDailyData() {
     const spotRes = await guard('spot_check_results', 'Spot Check Results', () => loadSpotResults(STATE.spotChecks, day));
     STATE.spotResults = dedupe(spotRes);
 }
-async function loadAllData() {
-    STATE.errors = {};
-    STATE.meta = {};
+
+function getActiveTab() {
+    return document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+}
+
+async function ensureEmployeesLoaded() {
+    if (STATE.employees.length) return;
+    const emps = await guard('employees', 'Employees', () => loadRef('employees'));
+    STATE.employees = dedupe(emps);
+}
+
+async function loadTabData(tab) {
     const p = currentPeriod();
     const startISO = isoOf(p.start), endISO = isoOf(p.end);
-    const month = new Date().getMonth() + 1;
 
-    const [emps, offCourses, onCourses] = await Promise.all([
-        guard('employees', 'Employees', () => loadRef('employees')),
-        guard('offjob_courses', 'Off Job Courses', () => loadRef('offjob_courses')),
-        guard('onjob_courses', 'On Job Courses', () => loadRef('onjob_courses'))
-    ]);
-    STATE.employees = dedupe(emps);
-    STATE.off.courses = dedupe(offCourses);
-    STATE.on.courses = dedupe(onCourses);
+    if (tab === 'overview') {
+        await ensureEmployeesLoaded();
+        loadedTabs.add('overview');
+        return;
+    }
 
-    const [offSessions, onSessions] = await Promise.all([
-        guard('offjob_sessions', 'Off Job Sessions', () => loadByPeriod('offjob_sessions', startISO, endISO, TTL.period)),
-        guard('onjob_sessions', 'On Job Sessions', () => loadByPeriod('onjob_sessions', startISO, endISO, TTL.period))
-    ]);
-    STATE.off.sessions = dedupe(offSessions);
-    STATE.on.sessions = dedupe(onSessions);
+    if (tab === 'training' || tab === 'top') {
+        const [, offCourses, offSessions] = await Promise.all([
+            ensureEmployeesLoaded(),
+            STATE.off.courses.length
+                ? Promise.resolve(STATE.off.courses)
+                : guard('offjob_courses', 'Off Job Courses', () => loadRef('offjob_courses')),
+            guard('offjob_sessions', 'Off Job Sessions', () => loadByPeriod('offjob_sessions', startISO, endISO, TTL.period)),
+            loadOnJobFromStorage(startISO, endISO)
+        ]);
+        STATE.off.courses = dedupe(offCourses);
+        STATE.off.sessions = dedupe(offSessions);
 
-    const codesOf = list => list.map(s => s.session_code).filter(v => v !== undefined && v !== null && v !== '');
-    const [offEnr, onEnr] = await Promise.all([
-        guard('offjob_enrollments', 'Off Job Enrollments', () => loadEnrollments('offjob_enrollments', codesOf(STATE.off.sessions), startISO, endISO)),
-        guard('onjob_enrollments', 'On Job Enrollments', () => loadEnrollments('onjob_enrollments', codesOf(STATE.on.sessions), startISO, endISO))
-    ]);
-    STATE.off.enrollments = dedupe(offEnr);
-    STATE.on.enrollments = dedupe(onEnr);
+        const offPeriodCodes = [...new Set(
+            STATE.off.sessions
+                .filter(s => inPeriod(s.session_date || s.date))
+                .map(s => s.session_code)
+                .filter(v => v !== undefined && v !== null && v !== '')
+        )];
+        const offEnr = await guard('offjob_enrollments', 'Off Job Enrollments', () =>
+            loadEnrollments('offjob_enrollments', offPeriodCodes, startISO, endISO)
+        );
+        STATE.off.enrollments = dedupe(offEnr);
 
-    await loadDailyData();
+        loadedTabs.add('training');
+        loadedTabs.add('top');
+        return;
+    }
 
-    const [bdays, sched] = await Promise.all([
-        guard('employee_birthdays_final', 'Birthdays', () => loadBirthdays(month)),
-        guard('training_schedule', 'Training Schedule', () => {
+    if (tab === 'daily') {
+        await loadDailyData();
+        STATE.dailyLastAt = Date.now();
+        loadedTabs.add('daily');
+        return;
+    }
+
+    if (tab === 'birthdays') {
+        const month = new Date().getMonth() + 1;
+        const [, bdays] = await Promise.all([
+            ensureEmployeesLoaded(),
+            guard('employee_birthdays_final', 'Birthdays', () => loadBirthdays(month))
+        ]);
+        STATE.birthdays = dedupe(bdays);
+        loadedTabs.add('birthdays');
+        return;
+    }
+
+    if (tab === 'upcoming') {
+        const sched = await guard('training_schedule', 'Training Schedule', () => {
             const from = isoOf(new Date(Date.now() - 90 * 86400000));
             const to = isoOf(new Date(Date.now() + 365 * 86400000));
             return loadByPeriod('training_schedule', from, to, TTL.sched);
-        })
-    ]);
-    STATE.birthdays = dedupe(bdays);
-    STATE.schedule = dedupe(sched);
-
-    STATE.ready = true;
+        });
+        STATE.schedule = dedupe(sched);
+        loadedTabs.add('upcoming');
+    }
 }
+
 async function reloadDaily() {
     await loadDailyData();
     STATE.dailyLastAt = Date.now();
@@ -1195,11 +1205,8 @@ async function reloadDaily() {
 function currentPeriod() {
     const f = STATE.filters;
     if (f.day !== 'all' && f.month !== 'all') {
-        const m = Number(f.month);
-        const d = Number(f.day);
-        const start = new Date(f.year, m, d);
-        const end = new Date(f.year, m, d + 1);
-        return { year: f.year, months: [m], start, end, day: d };
+        const m = Number(f.month), d = Number(f.day);
+        return { year: f.year, months: [m], start: new Date(f.year, m, d), end: new Date(f.year, m, d + 1), day: d };
     }
     let months;
     if (f.month !== 'all') months = [Number(f.month)];
@@ -1207,9 +1214,7 @@ function currentPeriod() {
     else if (f.half === 'H1') months = [0,1,2,3,4,5];
     else if (f.half === 'H2') months = [6,7,8,9,10,11];
     else months = [0,1,2,3,4,5,6,7,8,9,10,11];
-    const start = new Date(f.year, Math.min(...months), 1);
-    const end = new Date(f.year, Math.max(...months) + 1, 1);
-    return { year: f.year, months, start, end };
+    return { year: f.year, months, start: new Date(f.year, Math.min(...months), 1), end: new Date(f.year, Math.max(...months) + 1, 1) };
 }
 function inPeriod(dateStr) {
     const d = parseDate(dateStr);
@@ -1219,9 +1224,7 @@ function inPeriod(dateStr) {
 }
 function periodLabel() {
     const f = STATE.filters;
-    if (f.day !== 'all' && f.month !== 'all') {
-        return `${MONTHS_SHORT[Number(f.month)]} ${f.day}, ${f.year}`;
-    }
+    if (f.day !== 'all' && f.month !== 'all') return `${MONTHS_SHORT[Number(f.month)]} ${f.day}, ${f.year}`;
     if (f.month !== 'all') return `${MONTHS_FULL[Number(f.month)]} ${f.year}`;
     if (f.quarter !== 'all') return `${f.quarter} ${f.year}`;
     if (f.half !== 'all') return f.half === 'H1' ? `H1 ${f.year} (Jan - Jun)` : `H2 ${f.year} (Jul - Dec)`;
@@ -1233,8 +1236,8 @@ function fillYearOptions() {
     const nowY = new Date().getFullYear();
     for (let y = nowY - 3; y <= nowY + 1; y++) years.add(y);
     years.add(STATE.filters.year);
-    const list = Array.from(years).sort((a, b) => b - a);
-    sel.innerHTML = list.map(y => `<option value="${y}"${y === STATE.filters.year ? ' selected' : ''}>${y}</option>`).join('');
+    sel.innerHTML = Array.from(years).sort((a, b) => b - a)
+        .map(y => `<option value="${y}"${y === STATE.filters.year ? ' selected' : ''}>${y}</option>`).join('');
 }
 function fillMonthOptions() {
     const sel = document.getElementById('filterMonth');
@@ -1251,11 +1254,7 @@ function fillMonthOptions() {
 function fillDayOptions() {
     const sel = document.getElementById('filterDay');
     const f = STATE.filters;
-    if (f.month === 'all') {
-        f.day = 'all';
-        sel.innerHTML = '<option value="all">All Days</option>';
-        return;
-    }
+    if (f.month === 'all') { f.day = 'all'; sel.innerHTML = '<option value="all">All Days</option>'; return; }
     const m = Number(f.month);
     const daysInMonth = new Date(f.year, m + 1, 0).getDate();
     const keep = f.day !== 'all' && Number(f.day) <= daysInMonth ? String(f.day) : 'all';
@@ -1264,88 +1263,60 @@ function fillDayOptions() {
         Array.from({length: daysInMonth}, (_, i) => i + 1)
             .map(d => `<option value="${d}"${String(d) === keep ? ' selected' : ''}>${d}</option>`).join('');
 }
-function onYearChange() {
-    STATE.filters.year = Number(document.getElementById('filterYear').value);
-    fillDayOptions();
-    applyFilters();
-}
+function onYearChange() { STATE.filters.year = Number(document.getElementById('filterYear').value); fillDayOptions(); applyFilters(); }
 function onHalfChange() {
     const f = STATE.filters;
-    f.half = document.getElementById('filterHalf').value;
-    f.day = 'all';
+    f.half = document.getElementById('filterHalf').value; f.day = 'all';
     if (f.half !== 'all') {
         const allowed = f.half === 'H1' ? [0,1,2,3,4,5] : [6,7,8,9,10,11];
         if (f.quarter !== 'all' && !QUARTER_MONTHS[f.quarter].every(m => allowed.includes(m))) f.quarter = 'all';
         if (f.month !== 'all' && !allowed.includes(Number(f.month))) f.month = 'all';
     }
-    syncFilterUI();
-    applyFilters();
+    syncFilterUI(); applyFilters();
 }
 function onQuarterChange() {
     const f = STATE.filters;
-    f.quarter = document.getElementById('filterQuarter').value;
-    f.day = 'all';
+    f.quarter = document.getElementById('filterQuarter').value; f.day = 'all';
     if (f.quarter !== 'all') {
         const months = QUARTER_MONTHS[f.quarter];
         f.half = months[0] < 6 ? 'H1' : 'H2';
         if (f.month !== 'all' && !months.includes(Number(f.month))) f.month = 'all';
     }
-    syncFilterUI();
-    applyFilters();
+    syncFilterUI(); applyFilters();
 }
 function onMonthChange() {
     const f = STATE.filters;
-    f.month = document.getElementById('filterMonth').value;
-    f.day = 'all';
+    f.month = document.getElementById('filterMonth').value; f.day = 'all';
     if (f.month !== 'all') {
         const m = Number(f.month);
         f.half = m < 6 ? 'H1' : 'H2';
         f.quarter = m < 3 ? 'Q1' : m < 6 ? 'Q2' : m < 9 ? 'Q3' : 'Q4';
     }
-    syncFilterUI();
-    applyFilters();
+    syncFilterUI(); applyFilters();
 }
 function onDayChange() {
     const f = STATE.filters;
     f.day = document.getElementById('filterDay').value;
     if (f.day !== 'all' && f.month === 'all') {
         const now = new Date();
-        if (f.year === now.getFullYear()) {
-            f.month = String(now.getMonth());
-            const m = now.getMonth();
-            f.half = m < 6 ? 'H1' : 'H2';
-            f.quarter = m < 3 ? 'Q1' : m < 6 ? 'Q2' : m < 9 ? 'Q3' : 'Q4';
-        } else {
-            f.month = '0';
-            f.half = 'H1';
-            f.quarter = 'Q1';
-        }
+        const m = f.year === now.getFullYear() ? now.getMonth() : 0;
+        f.month = String(m); f.half = m < 6 ? 'H1' : 'H2'; f.quarter = m < 3 ? 'Q1' : m < 6 ? 'Q2' : m < 9 ? 'Q3' : 'Q4';
     }
-    syncFilterUI();
-    applyFilters();
+    syncFilterUI(); applyFilters();
 }
 function syncFilterUI() {
     document.getElementById('filterHalf').value = STATE.filters.half;
     document.getElementById('filterQuarter').value = STATE.filters.quarter;
-    fillMonthOptions();
-    fillDayOptions();
+    fillMonthOptions(); fillDayOptions();
 }
-function resetFilters() {
-    STATE.filters = defaultFilters();
-    fillYearOptions();
-    syncFilterUI();
-    applyFilters();
-}
+function resetFilters() { STATE.filters = defaultFilters(); fillYearOptions(); syncFilterUI(); applyFilters(); }
 
 /* =====================================================================
    Calculations
    ===================================================================== */
 function employeeIndex() {
     const map = new Map();
-    STATE.employees.forEach(e => {
-        const id = key(e.id);
-        if (id) map.set(id, e);
-    });
+    STATE.employees.forEach(e => { const id = key(e.id); if (id) map.set(id, e); });
     return map;
 }
 function isActive(emp) {
@@ -1354,8 +1325,7 @@ function isActive(emp) {
 }
 function isExcludedCourse(name) {
     const cn = norm(name).toLowerCase();
-    if (!cn) return false;
-    return EXCLUDED_COURSES.some(x => cn.includes(x));
+    return cn ? EXCLUDED_COURSES.some(x => cn.includes(x)) : false;
 }
 function classifyLevel(emp) {
     const lvl = norm(emp.level).toUpperCase().trim();
@@ -1388,26 +1358,21 @@ function computeEmployeeLevelTable() {
             deptMap.set(dept, row);
         }
         const row = deptMap.get(dept);
-        const level = classifyLevel(e);
-        row[level]++;
+        row[classifyLevel(e)]++;
         row.total++;
     });
-    const rows = Array.from(deptMap.values())
-        .sort((a, b) => b.total - a.total || a.department.localeCompare(b.department));
+    const rows = Array.from(deptMap.values()).sort((a, b) => b.total - a.total || a.department.localeCompare(b.department));
     const totals = { total: 0 };
     EMPLOYEE_LEVELS.forEach(l => totals[l] = 0);
-    rows.forEach(r => {
-        EMPLOYEE_LEVELS.forEach(l => totals[l] += r[l]);
-        totals.total += r.total;
-    });
+    rows.forEach(r => { EMPLOYEE_LEVELS.forEach(l => totals[l] += r[l]); totals.total += r.total; });
     return { rows, totals };
 }
-function computeLatestSessions(limit = 12) {
+function computeLatestSessions(limitN = 12) {
     const all = [];
     ['off', 'on'].forEach(kind => {
         const set = kind === 'off' ? STATE.off : STATE.on;
         const courseByCode = new Map();
-        set.courses.forEach(c => { const k = key(c.course_code); if (k) courseByCode.set(k, c); });
+        set.courses.forEach(c => { const k = key(c.course_code || c.id); if (k) courseByCode.set(k, c); });
         const enrByCode = new Map();
         set.enrollments.forEach(e => {
             const code = key(e.session_code);
@@ -1418,39 +1383,42 @@ function computeLatestSessions(limit = 12) {
             if (norm(e.enrollment_status).toLowerCase().includes('complet')) entry.completed++;
         });
         set.sessions.forEach(s => {
-            const dateStr = s.session_date || s.date;
-            const date = parseDate(dateStr);
+            const date = parseDate(s.session_date || s.date);
             if (!date) return;
-            const code = key(s.session_code);
+            const code = key(s.session_code || s.id);
             const course = courseByCode.get(key(s.course_code));
-            const enr = enrByCode.get(code) || { total: 0, completed: 0 };
+            const enr = enrByCode.get(code) || { total: num(s.attendee_count), completed: num(s.attendee_count) };
             all.push({
-                kind,
-                code,
-                name: norm(course && course.course_name) || norm(s.course_name) || norm(s.session_name) || norm(s.topic) || `Session ${code || '-'}`,
+                kind, code,
+                name: norm(course && (course.course_name || course.name)) || norm(s.course_name) || norm(s.session_name) || norm(s.topic) || `Session ${code || '-'}`,
                 date,
                 attendees: enr.completed || enr.total,
                 totalEnrolled: enr.total
             });
         });
     });
-    return all.sort((a, b) => b.date - a.date).slice(0, limit);
+    return all.sort((a, b) => b.date - a.date).slice(0, limitN);
 }
 function computeTraining(kind) {
     const set = kind === 'off' ? STATE.off : STATE.on;
     const empIdx = employeeIndex();
     const sessions = set.sessions.filter(s => inPeriod(s.session_date || s.date));
-    const sessionCodes = new Set(sessions.map(s => key(s.session_code)).filter(Boolean));
+    const sessionCodes = new Set(sessions.map(s => key(s.session_code || s.id)).filter(Boolean));
     const enrollments = set.enrollments.filter(e => sessionCodes.has(key(e.session_code)));
     const completed = enrollments.filter(e => norm(e.enrollment_status).toLowerCase().includes('complet'));
     const codesWithCompleted = new Set(completed.map(e => key(e.session_code)));
     const hoursByCode = new Map();
-    sessions.forEach(s => hoursByCode.set(key(s.session_code), sessionHours(s)));
+    const dateByCode = new Map();
+    sessions.forEach(s => {
+        const c = key(s.session_code || s.id);
+        hoursByCode.set(c, sessionHours(s));
+        dateByCode.set(c, parseDate(s.session_date || s.date));
+    });
     let completedSessions = 0, activePlans = 0, cancelledSessions = 0;
     sessions.forEach(s => {
         const st = norm(s.session_status || s.status).toLowerCase();
         if (st.includes('cancel')) { cancelledSessions++; return; }
-        if (st.includes('complet') || codesWithCompleted.has(key(s.session_code))) completedSessions++;
+        if (st.includes('complet') || codesWithCompleted.has(key(s.session_code || s.id)) || num(s.attendee_count) > 0) completedSessions++;
         else activePlans++;
     });
     const trained = new Set();
@@ -1470,23 +1438,18 @@ function computeTraining(kind) {
         d.hours += h;
         if (empId) d.employees.add(empId);
         d.sessions.add(code);
-        const sd = parseDate((sessions.find(s => key(s.session_code) === code) || {}).session_date);
+        const sd = dateByCode.get(code);
         if (sd) monthHours[sd.getMonth()] += h;
     });
     const deptStats = Array.from(deptMap.entries()).map(([department, v]) => ({
-        department, hours: Math.round(v.hours * 10) / 10,
-        employees: v.employees.size, sessions: v.sessions.size
+        department, hours: Math.round(v.hours * 10) / 10, employees: v.employees.size, sessions: v.sessions.size
     })).sort((a, b) => b.hours - a.hours);
     const employeesTrained = trained.size;
     return {
-        sessionsCount: sessions.length,
-        activePlans, completedSessions, cancelledSessions,
-        employeesTrained,
-        totalHours: Math.round(totalHours * 10) / 10,
+        sessionsCount: sessions.length, activePlans, completedSessions, cancelledSessions,
+        employeesTrained, totalHours: Math.round(totalHours * 10) / 10,
         avgHours: employeesTrained ? Math.round((totalHours / employeesTrained) * 10) / 10 : 0,
-        deptStats, monthHours,
-        enrollments: enrollments.length,
-        coursesCount: set.courses.length,
+        deptStats, monthHours, enrollments: enrollments.length, coursesCount: set.courses.length,
         completionRate: enrollments.length ? Math.round((completed.length / enrollments.length) * 1000) / 10 : 0
     };
 }
@@ -1497,13 +1460,16 @@ function computeTopPerformers() {
         enrollments: [...STATE.off.enrollments, ...STATE.on.enrollments],
         courses: [...STATE.off.courses, ...STATE.on.courses]
     };
-    const codes = new Set(combined.sessions.map(s => key(s.session_code)).filter(Boolean));
+    const codes = new Set(combined.sessions.map(s => key(s.session_code || s.id)).filter(Boolean));
     const hoursByCode = new Map();
-    combined.sessions.forEach(s => hoursByCode.set(key(s.session_code), sessionHours(s)));
-    const courseByCode = new Map();
-    combined.courses.forEach(c => { const k = key(c.course_code); if (k) courseByCode.set(k, c); });
     const sessionByCode = new Map();
-    combined.sessions.forEach(s => sessionByCode.set(key(s.session_code), s));
+    combined.sessions.forEach(s => {
+        const c = key(s.session_code || s.id);
+        hoursByCode.set(c, sessionHours(s));
+        sessionByCode.set(c, s);
+    });
+    const courseByCode = new Map();
+    combined.courses.forEach(c => { const k = key(c.course_code || c.id); if (k) courseByCode.set(k, c); });
     const completed = combined.enrollments.filter(e =>
         codes.has(key(e.session_code)) && norm(e.enrollment_status).toLowerCase().includes('complet'));
     const empMap = new Map();
@@ -1516,12 +1482,12 @@ function computeTopPerformers() {
         const session = sessionByCode.get(key(e.session_code));
         const course = session ? courseByCode.get(key(session.course_code)) : null;
         const h = num(hoursByCode.get(key(e.session_code)));
-        const countHours = !isExcludedCourse(course ? course.course_name : '');
+        const countHours = !isExcludedCourse(course ? (course.course_name || course.name) : (session?.course_name || ''));
         if (!empMap.has(empId)) empMap.set(empId, { id: empId, sessions: 0, hours: 0, courses: new Set() });
         const st = empMap.get(empId);
         st.sessions++;
         if (countHours) st.hours += h;
-        if (course && course.course_name) st.courses.add(course.course_name);
+        if (course && (course.course_name || course.name)) st.courses.add(course.course_name || course.name);
         const dept = norm(emp.department) || 'Unassigned';
         if (!deptMap.has(dept)) deptMap.set(dept, { hours: 0, employees: new Set(), sessions: new Set() });
         const ds = deptMap.get(dept);
@@ -1532,54 +1498,39 @@ function computeTopPerformers() {
     const list = Array.from(empMap.values()).map(x => {
         const emp = empIdx.get(x.id) || {};
         return {
-            id: x.id,
-            name: norm(emp.fullName || emp.name) || `Employee ${x.id}`,
-            department: norm(emp.department) || 'Unassigned',
-            position: norm(emp.position) || '-',
-            level: norm(emp.level),
-            sessions: x.sessions,
-            hours: Math.round(x.hours * 10) / 10,
-            courses: x.courses.size
+            id: x.id, name: norm(emp.fullName || emp.name) || `Employee ${x.id}`,
+            department: norm(emp.department) || 'Unassigned', position: norm(emp.position) || '-',
+            level: norm(emp.level), sessions: x.sessions, hours: Math.round(x.hours * 10) / 10, courses: x.courses.size
         };
-    }).filter(x => !EXCLUDED_LEVELS.includes(x.level) &&
-        !EXCLUDED_POSITIONS.some(p => x.position.includes(p)));
+    }).filter(x => !EXCLUDED_LEVELS.includes(x.level) && !EXCLUDED_POSITIONS.some(p => x.position.includes(p)));
     const deptStats = Array.from(deptMap.entries()).map(([department, v]) => ({
-        department,
-        hours: Math.round(v.hours * 10) / 10,
-        employees: v.employees.size,
-        sessions: v.sessions.size
+        department, hours: Math.round(v.hours * 10) / 10, employees: v.employees.size, sessions: v.sessions.size
     })).sort((a, b) => b.hours - a.hours || b.employees - a.employees);
     return {
         topByHours: [...list].sort((a, b) => b.hours - a.hours || b.sessions - a.sessions || a.name.localeCompare(b.name, 'ar')).slice(0, 5),
-        deptStats,
-        trainedCount: list.length
+        deptStats, trainedCount: list.length
     };
 }
 function computeTodayBirthdays() {
     const now = new Date();
     const day = now.getDate(), month = now.getMonth() + 1;
+    const empIdx = employeeIndex();
     const activeIds = new Set(STATE.employees.filter(isActive).map(e => key(e.id)).filter(Boolean));
-    const rows = STATE.birthdays.filter(b => {
-        const d = num(b.day || b.Day), m = num(b.month || b.Month);
-        return d === day && m === month;
-    }).map(b => {
+    const rows = STATE.birthdays.filter(b => num(b.day || b.Day) === day && num(b.month || b.Month) === month).map(b => {
         const code = key(b.code || b.id);
-        const emp = employeeIndex().get(code) || {};
+        const emp = empIdx.get(code) || {};
         const year = num(b.year || b.Year);
         return {
-            code,
-            name: norm(b.name || b.fullName || emp.fullName) || 'Unnamed',
+            code, name: norm(b.name || b.fullName || emp.fullName) || 'Unnamed',
             department: norm(b.department || emp.department) || 'Unassigned',
             position: norm(b.position || emp.position) || '-',
             age: year > 1900 ? now.getFullYear() - year : null,
             active: activeIds.size ? activeIds.has(code) : true
         };
     });
-    const thisMonth = STATE.birthdays.filter(b => num(b.month || b.Month) === month).length;
     return {
         today: rows.filter(r => r.active).sort((a, b) => a.name.localeCompare(b.name, 'ar')),
-        inactiveCount: rows.filter(r => !r.active).length,
-        thisMonth
+        thisMonth: STATE.birthdays.filter(b => num(b.month || b.Month) === month).length
     };
 }
 function computeChecklistToday() {
@@ -1600,8 +1551,7 @@ function computeChecklistToday() {
     });
     return {
         total: rows.length, existYes, existNo, implYes, implNo, complete,
-        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v }))
-            .sort((a, b) => b.total - a.total)
+        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v })).sort((a, b) => b.total - a.total)
     };
 }
 function computePhoneToday() {
@@ -1611,8 +1561,7 @@ function computePhoneToday() {
     const byDept = new Map();
     rows.forEach(r => {
         const reply = norm(r.reply);
-        if (counts[reply] === undefined) counts[reply] = 0;
-        counts[reply]++;
+        counts[reply] = (counts[reply] || 0) + 1;
         const dept = norm(r.department) || 'Unassigned';
         if (!byDept.has(dept)) byDept.set(dept, { total: 0, sat: 0, needs: 0, not: 0, na: 0 });
         const d = byDept.get(dept);
@@ -1627,8 +1576,7 @@ function computePhoneToday() {
         total: rows.length, totalReply,
         sat: counts['Satisfactory'], needs: counts['Needs Improvement'],
         notSat: counts['Not Satisfactory'], na: counts['N.A'] || 0,
-        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v }))
-            .sort((a, b) => b.total - a.total)
+        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v })).sort((a, b) => b.total - a.total)
     };
 }
 function computeUpcoming() {
@@ -1637,22 +1585,14 @@ function computeUpcoming() {
     const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1);
     const rows = STATE.schedule.map(s => {
         const d = parseDate(s.date);
-        return {
-            date: d, dateStr: d ? isoOf(d) : norm(s.date),
-            topic: norm(s.topic) || '-', time: norm(s.time) || '-',
-            category: norm(s.required_category) || '-',
-            status: norm(s.status).toLowerCase() || 'scheduled'
-        };
+        return { date: d, dateStr: d ? isoOf(d) : norm(s.date), topic: norm(s.topic) || '-', time: norm(s.time) || '-', category: norm(s.required_category) || '-', status: norm(s.status).toLowerCase() || 'scheduled' };
     }).filter(r => r.date);
-    const upcoming = rows.filter(r => r.date >= today && r.status !== 'completed' && r.status !== 'cancelled')
-        .sort((a, b) => a.date - b.date);
+    const upcoming = rows.filter(r => r.date >= today && r.status !== 'completed' && r.status !== 'cancelled').sort((a, b) => a.date - b.date);
     return {
-        upcoming,
-        next7: upcoming.filter(r => r.date < weekEnd).length,
+        upcoming, next7: upcoming.filter(r => r.date < weekEnd).length,
         thisMonth: upcoming.filter(r => r.date < monthEnd).length,
         completed: rows.filter(r => r.status === 'completed').length,
-        cancelled: rows.filter(r => r.status === 'cancelled' || r.status === 'postponed').length,
-        total: rows.length
+        cancelled: rows.filter(r => r.status === 'cancelled' || r.status === 'postponed').length
     };
 }
 function computeSpotToday() {
@@ -1674,30 +1614,22 @@ function computeSpotToday() {
         checksCount: checks.length, tasks: [...new Set(checks.map(c => norm(c.task_name)).filter(Boolean))],
         total: results.length, know, dont,
         rate: results.length ? Math.round((know / results.length) * 1000) / 10 : 0,
-        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v }))
-            .sort((a, b) => b.total - a.total)
+        byDept: Array.from(byDept.entries()).map(([department, v]) => ({ department, ...v })).sort((a, b) => b.total - a.total)
     };
 }
 
 /* =====================================================================
-   Rendering helpers
+   Rendering
    ===================================================================== */
 function kpi(label, value, cls, hint) {
-    return `<div class="kpi ${cls || ''}">
-        <div class="kpi-label">${label}</div>
-        <div class="kpi-value">${value}</div>
-        ${hint ? `<div class="kpi-hint">${hint}</div>` : ''}
-    </div>`;
+    return `<div class="kpi ${cls || ''}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${hint ? `<div class="kpi-hint">${hint}</div>` : ''}</div>`;
 }
 function noData(title, sub) {
     return `<div class="no-data"><strong>${esc(title)}</strong>${sub ? esc(sub) : ''}</div>`;
 }
 function table(headers, rows, emptyMsg) {
     if (!rows.length) return noData(emptyMsg || 'No data available');
-    return `<div style="overflow-x:auto;"><table class="data">
-        <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div>`;
+    return `<div style="overflow-x:auto;"><table class="data"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function chart(id, config) {
     const el = document.getElementById(id);
@@ -1705,272 +1637,168 @@ function chart(id, config) {
     if (config.type === 'bar' && config.options && config.options.indexAxis !== 'y') {
         config.options.layout = Object.assign({ padding: { top: 26 } }, config.options.layout || {});
     }
-    if (STATE.charts[id]) { STATE.charts[id].destroy(); }
+    if (STATE.charts[id]) STATE.charts[id].destroy();
     STATE.charts[id] = new Chart(el.getContext('2d'), config);
 }
 const CHART_FONT = { family: 'Tajawal', size: 12, weight: '700' };
 function fmtDate(v) {
     const d = parseDate(v);
-    if (!d) return esc(v);
-    return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    return d ? `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : esc(v);
 }
 const BASE_SCALES = {
     y: { beginAtZero: true, grid: { display: false }, ticks: { font: CHART_FONT, color: '#4a5568' } },
     x: { grid: { display: false }, ticks: { font: CHART_FONT, color: '#4a5568' } }
 };
-
-function employeePhotoSrc(code) {
-    if (!code) return '';
-    const clean = String(code).trim();
-    if (!clean) return '';
-    return CLOUDINARY_BASE + encodeURIComponent(clean) + '.webp';
-}
 function photoTag(code, name) {
     const initials = String(name || '?').split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
-    const src = employeePhotoSrc(code);
-    const fallback = `<div class="emp-photo-fallback">${esc(initials)}</div>`;
-    if (!src) {
-        return `<div class="emp-photo-wrap">${fallback}</div>`;
-    }
-    return `<div class="emp-photo-wrap">
-        <img class="emp-photo" src="${esc(src)}" alt="" loading="lazy"
-            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        <div class="emp-photo-fallback" style="display:none;">${esc(initials)}</div>
-    </div>`;
+    const clean = String(code || '').trim();
+    if (!clean) return `<div class="emp-photo-wrap"><div class="emp-photo-fallback">${esc(initials)}</div></div>`;
+    const src = CLOUDINARY_BASE + encodeURIComponent(clean) + '.webp';
+    return `<div class="emp-photo-wrap"><img class="emp-photo" src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="emp-photo-fallback" style="display:none;">${esc(initials)}</div></div>`;
 }
 
-/* ---------- Employees ---------- */
 function renderEmployees() {
     const wrap = document.getElementById('empCards');
     if (STATE.errors['employees']) {
         wrap.innerHTML = noData('Failed to load employees data', STATE.errors['employees']);
-        document.getElementById('empSource').textContent = '';
         document.getElementById('levelTable').innerHTML = noData('Failed to load employees data');
         return;
     }
     const active = STATE.employees.filter(isActive);
     const depts = new Map();
-    active.forEach(e => {
-        const d = norm(e.department) || 'Unassigned';
-        depts.set(d, (depts.get(d) || 0) + 1);
-    });
+    active.forEach(e => { const d = norm(e.department) || 'Unassigned'; depts.set(d, (depts.get(d) || 0) + 1); });
     wrap.innerHTML = [
         kpi('👥 Total Active Employees', fmt(active.length), 'green', `out of ${fmt(STATE.employees.length)} total records`),
         kpi('🏢 Departments Count', fmt(depts.size), 'blue', 'Departments with active employees')
     ].join('');
     const empMeta = STATE.meta['employees'] || {};
     document.getElementById('empSource').textContent = empMeta.from === 'cache'
-        ? `from cache (${Math.max(0, Math.round((Date.now() - empMeta.at) / 60000))} min ago)`
-        : 'Direct read from employees collection';
+        ? `from cache (${Math.max(0, Math.round((Date.now() - empMeta.at) / 60000))} min ago)` : 'Direct read';
     const topDepts = Array.from(depts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
     chart('chartEmpDept', {
         type: 'bar',
-        data: {
-            labels: topDepts.map(d => d[0]),
-            datasets: [{ label: 'Employees', data: topDepts.map(d => d[1]), backgroundColor: '#2b7a4b', borderRadius: 8 }]
-        },
+        data: { labels: topDepts.map(d => d[0]), datasets: [{ label: 'Employees', data: topDepts.map(d => d[1]), backgroundColor: '#2b7a4b', borderRadius: 8 }] },
         options: {
-            responsive: true, maintainAspectRatio: false, indexAxis: 'y',
-            layout: { padding: { right: 40 } },
+            responsive: true, maintainAspectRatio: false, indexAxis: 'y', layout: { padding: { right: 40 } },
             plugins: { legend: { display: false }, datalabels: { display: true, color: '#ffffff', font: CHART_FONT, anchor: 'center', align: 'center' } },
             scales: { x: { beginAtZero: true, grid: { display: false }, ticks: { font: CHART_FONT } }, y: { grid: { display: false }, ticks: { font: CHART_FONT } } }
         }
     });
-    renderEmployeeLevelTable();
-}
-function renderEmployeeLevelTable() {
-    const wrap = document.getElementById('levelTable');
-    if (!wrap) return;
-    if (STATE.errors['employees']) {
-        wrap.innerHTML = noData('Failed to load employees data', STATE.errors['employees']);
-        return;
-    }
     const { rows, totals } = computeEmployeeLevelTable();
-    if (!rows.length) { wrap.innerHTML = noData('No active employees'); return; }
-    const headerHtml = `<thead><tr>
-        <th>Department</th>
-        ${EMPLOYEE_LEVELS.map(l => `<th>${l === 'R&F' ? 'R&amp;F' : esc(l)}</th>`).join('')}
-        <th>Total</th>
-    </tr></thead>`;
-    const bodyHtml = `<tbody>${rows.map(r => `<tr>
-        <td>${esc(r.department)}</td>
-        ${EMPLOYEE_LEVELS.map(l => `<td class="${r[l] === 0 ? 'zero' : ''}">${r[l] === 0 ? '—' : fmt(r[l])}</td>`).join('')}
-        <td class="total-cell">${fmt(r.total)}</td>
-    </tr>`).join('')}</tbody>`;
-    const footerHtml = `<tfoot><tr>
-        <td>Total</td>
-        ${EMPLOYEE_LEVELS.map(l => `<td>${fmt(totals[l])}</td>`).join('')}
-        <td>${fmt(totals.total)}</td>
-    </tr></tfoot>`;
-    wrap.innerHTML = `<div style="overflow-x:auto;"><table class="level-table">${headerHtml}${bodyHtml}${footerHtml}</table></div>`;
+    const lWrap = document.getElementById('levelTable');
+    if (!rows.length) { lWrap.innerHTML = noData('No active employees'); return; }
+    lWrap.innerHTML = `<div style="overflow-x:auto;"><table class="level-table">
+        <thead><tr><th>Department</th>${EMPLOYEE_LEVELS.map(l => `<th>${l === 'R&F' ? 'R&amp;F' : esc(l)}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${esc(r.department)}</td>${EMPLOYEE_LEVELS.map(l => `<td class="${r[l] === 0 ? 'zero' : ''}">${r[l] === 0 ? '—' : fmt(r[l])}</td>`).join('')}<td class="total-cell">${fmt(r.total)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td>${EMPLOYEE_LEVELS.map(l => `<td>${fmt(totals[l])}</td>`).join('')}<td>${fmt(totals.total)}</td></tr></tfoot>
+    </table></div>`;
 }
 
-/* ---------- Training ---------- */
 function renderTraining(kind) {
     const isOff = kind === 'off';
-    const cardId = isOff ? 'offjobCards' : 'onjobCards';
-    const wrap = document.getElementById(cardId);
+    const wrap = document.getElementById(isOff ? 'offjobCards' : 'onjobCards');
     const errKey = isOff ? 'offjob_sessions' : 'onjob_sessions';
     const errKey2 = isOff ? 'offjob_enrollments' : 'onjob_enrollments';
     if (STATE.errors[errKey] || STATE.errors[errKey2]) {
-        wrap.innerHTML = `<div class="warn-note err">Failed to load ${isOff ? 'Off Job' : 'On Job'} data (${esc(STATE.errors[errKey] || STATE.errors[errKey2])}). Numbers unavailable. Rest of dashboard works normally.</div>`;
+        wrap.innerHTML = `<div class="warn-note err">Failed to load ${isOff ? 'Off Job' : 'On Job'} data (${esc(STATE.errors[errKey] || STATE.errors[errKey2])}).</div>`;
         return;
     }
     const t = computeTraining(kind);
     wrap.innerHTML = [
-        kpi('📚 Available Courses', fmt(t.coursesCount), 'amber', 'Courses in the catalog'),
+        kpi('📚 Available Courses', fmt(t.coursesCount), 'amber', 'Courses in catalog'),
         kpi('🎯 Completed Sessions', fmt(t.completedSessions), 'green', `out of ${fmt(t.sessionsCount)} sessions`),
-        kpi('👥 Employees Trained', fmt(t.employeesTrained), 'blue', 'Employees who completed training'),
+        kpi('👥 Employees Trained', fmt(t.employeesTrained), 'blue', 'Completed training'),
         kpi('⏰ Total Hours', fmt1(t.totalHours), 'purple', 'Total attendance hours'),
-        kpi('📊 Avg Hours/Employee', fmt1(t.avgHours), 'teal', 'Average hours per employee')
+        kpi('📊 Avg Hours/Employee', fmt1(t.avgHours), 'teal', 'Average per employee')
     ].join('');
     chart(isOff ? 'chartOffjobMonths' : 'chartOnjobMonths', {
         type: 'bar',
-        data: {
-            labels: MONTHS_SHORT,
-            datasets: [{ label: 'Hours', data: t.monthHours, backgroundColor: isOff ? '#10b981' : '#3b82f6', borderRadius: 6 }]
-        },
+        data: { labels: MONTHS_SHORT, datasets: [{ label: 'Hours', data: t.monthHours, backgroundColor: isOff ? '#10b981' : '#3b82f6', borderRadius: 6 }] },
         options: {
             responsive: true, maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#1e3a5f', anchor: 'end', align: 'top', font: { family: 'Tajawal', size: 10, weight: '700' }, formatter: v => fmt1(v) }
-            },
+            plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#1e3a5f', anchor: 'end', align: 'top', font: { family: 'Tajawal', size: 10, weight: '700' }, formatter: v => fmt1(v) } },
             scales: BASE_SCALES
         }
     });
     const depts = t.deptStats.slice(0, 8);
     chart(isOff ? 'chartOffjobDept' : 'chartOnjobDept', {
         type: 'bar',
-        data: {
-            labels: depts.length ? depts.map(d => d.department) : ['No data'],
-            datasets: [{ label: 'Hours', data: depts.length ? depts.map(d => d.hours) : [0], backgroundColor: isOff ? '#059669' : '#2563eb', borderRadius: 8 }]
-        },
+        data: { labels: depts.length ? depts.map(d => d.department) : ['No data'], datasets: [{ label: 'Hours', data: depts.length ? depts.map(d => d.hours) : [0], backgroundColor: isOff ? '#059669' : '#2563eb', borderRadius: 8 }] },
         options: {
-            responsive: true, maintainAspectRatio: false, indexAxis: 'y',
-            layout: { padding: { right: 40 } },
+            responsive: true, maintainAspectRatio: false, indexAxis: 'y', layout: { padding: { right: 40 } },
             plugins: { legend: { display: false }, datalabels: { display: true, color: '#ffffff', font: CHART_FONT, anchor: 'center', align: 'center', formatter: v => v ? fmt1(v) : '' } },
             scales: { x: { beginAtZero: true, grid: { display: false }, ticks: { font: CHART_FONT } }, y: { grid: { display: false }, ticks: { font: CHART_FONT } } }
         }
     });
 }
+
 function renderLatestSessions() {
     const wrap = document.getElementById('latestSessionsTable');
     if (!wrap) return;
-    const errAny = STATE.errors['offjob_sessions'] || STATE.errors['onjob_sessions'];
-    if (errAny) { wrap.innerHTML = noData('Failed to load sessions', errAny); return; }
     const list = computeLatestSessions(12);
-    if (!list.length) {
-        wrap.innerHTML = noData('No sessions recorded in the selected period', 'Adjust the filters to widen the period');
-        return;
-    }
-    const rows = list.map(s => [
-        `<span class="type-badge ${s.kind === 'off' ? 'off' : 'on'}">${s.kind === 'off' ? '📘 Off Job' : '📗 On Job'}</span>`,
-        `<strong>${esc(s.name)}</strong>`,
-        fmtDate(s.date),
-        `<span class="attendees-badge">${fmt(s.attendees)}</span>`,
-        `<span style="color:#a0aec0;font-size:0.8rem;">${fmt(s.totalEnrolled)}</span>`
-    ]);
+    if (!list.length) { wrap.innerHTML = noData('No sessions recorded in the selected period'); return; }
     wrap.innerHTML = `<div style="overflow-x:auto;"><table class="latest-table">
-        <thead><tr>
-            <th>Type</th>
-            <th>Session Name</th>
-            <th>Date</th>
-            <th>Attendance</th>
-            <th>Enrolled</th>
-        </tr></thead>
-        <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        <thead><tr><th>Type</th><th>Session Name</th><th>Date</th><th>Attendance</th><th>Enrolled</th></tr></thead>
+        <tbody>${list.map(s => `<tr>
+            <td><span class="type-badge ${s.kind === 'off' ? 'off' : 'on'}">${s.kind === 'off' ? '📘 Off Job' : '📗 On Job'}</span></td>
+            <td><strong>${esc(s.name)}</strong></td>
+            <td>${fmtDate(s.date)}</td>
+            <td><span class="attendees-badge">${fmt(s.attendees)}</span></td>
+            <td style="color:#a0aec0;font-size:0.8rem;">${fmt(s.totalEnrolled)}</td>
+        </tr>`).join('')}</tbody>
     </table></div>`;
 }
 
-/* ---------- Birthdays ---------- */
 function renderBirthdays() {
     const wrap = document.getElementById('bdayCards');
-    const label = document.getElementById('bdayDateLabel');
     const now = new Date();
-    label.textContent = fmtDate(now);
+    document.getElementById('bdayDateLabel').textContent = fmtDate(now);
     if (STATE.errors['employee_birthdays_final']) {
         wrap.innerHTML = noData('Failed to load birthdays', STATE.errors['employee_birthdays_final']);
-        document.getElementById('bdayTable').innerHTML = '';
-        return;
+        document.getElementById('bdayTable').innerHTML = ''; return;
     }
     const b = computeTodayBirthdays();
     wrap.innerHTML = [
         kpi('🎂 Birthdays Today', fmt(b.today.length), 'pink', 'Employees'),
         kpi('📅 Birthdays This Month', fmt(b.thisMonth), 'purple', MONTHS_FULL[now.getMonth()])
     ].join('');
-    if (!b.today.length) {
-        document.getElementById('bdayTable').innerHTML = noData('No birthdays today', "Dashboard shows only today's birthdays");
-        return;
-    }
-    const rows = b.today.map(r => [
-        `<div class="bday-name-cell">${photoTag(r.code, r.name)}<span class="bday-name-text">${esc(r.name)}</span></div>`,
-        esc(r.department),
-        esc(r.position),
-        r.age ? `${fmt(r.age)} years` : '-',
-        `<span class="tag blue">${esc(r.code)}</span>`
-    ]);
+    if (!b.today.length) { document.getElementById('bdayTable').innerHTML = noData('No birthdays today'); return; }
     document.getElementById('bdayTable').innerHTML = table(
         ['Employee', 'Department', 'Position', 'Age', 'Employee Code'],
-        rows
+        b.today.map(r => [`<div class="bday-name-cell">${photoTag(r.code, r.name)}<span class="bday-name-text">${esc(r.name)}</span></div>`, esc(r.department), esc(r.position), r.age ? `${fmt(r.age)} years` : '-', `<span class="tag blue">${esc(r.code)}</span>`])
     );
 }
 
-/* ---------- Checklist ---------- */
 function renderChecklist() {
     const wrap = document.getElementById('chkCards');
-    const label = document.getElementById('chkDateLabel');
-    label.textContent = ``;
     if (STATE.errors['checklist_records']) {
         wrap.innerHTML = `<div class="warn-note err">Failed to load checklist records (${esc(STATE.errors['checklist_records'])}).</div>`;
-        document.getElementById('chkTable').innerHTML = '';
-        return;
+        document.getElementById('chkTable').innerHTML = ''; return;
     }
     const c = computeChecklistToday();
     wrap.innerHTML = [
-        kpi('📋 Total Records', fmt(c.total), 'teal', 'Selected day records'),
+        kpi('📋 Total Records', fmt(c.total), 'teal', 'Selected day'),
         kpi('✔ Exist', fmt(c.existYes), 'green', `✖ Not Exist: ${fmt(c.existNo)}`),
         kpi('✔ Implemented', fmt(c.implYes), 'blue', `✖ Not Impl: ${fmt(c.implNo)}`),
         kpi('✅ Complete', fmt(c.complete), 'purple', 'Exists + Implemented')
     ].join('');
     chart('chartChecklist', {
         type: 'bar',
-        data: {
-            labels: ['Exist ✔', 'Not Exist ✖', 'Implemented ✔', 'Not Implemented ✖', 'Complete ✅'],
-            datasets: [{
-                label: 'Records',
-                data: [c.existYes, c.existNo, c.implYes, c.implNo, c.complete],
-                backgroundColor: ['#10b981', '#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6'],
-                borderRadius: 8
-            }]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT } },
-            scales: BASE_SCALES
-        }
+        data: { labels: ['Exist ✔', 'Not Exist ✖', 'Implemented ✔', 'Not Impl ✖', 'Complete ✅'], datasets: [{ label: 'Records', data: [c.existYes, c.existNo, c.implYes, c.implNo, c.complete], backgroundColor: ['#10b981', '#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6'], borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT } }, scales: BASE_SCALES }
     });
     document.getElementById('chkTable').innerHTML = table(
         ['Department', 'Records', 'Exist', 'Implemented', 'Complete'],
-        c.byDept.slice(0, 10).map(d => [
-            esc(d.department), `<span class="num">${fmt(d.total)}</span>`,
-            `<span class="tag green">${fmt(d.exist)}</span>`,
-            `<span class="tag blue">${fmt(d.impl)}</span>`,
-            `<span class="tag purple">${fmt(d.complete)}</span>`
-        ]),
+        c.byDept.slice(0, 10).map(d => [esc(d.department), `<span class="num">${fmt(d.total)}</span>`, `<span class="tag green">${fmt(d.exist)}</span>`, `<span class="tag blue">${fmt(d.impl)}</span>`, `<span class="tag purple">${fmt(d.complete)}</span>`]),
         'No checklist records for selected day'
     );
 }
 
-/* ---------- Telephone ---------- */
 function renderPhone() {
     const wrap = document.getElementById('phoneCards');
-    const label = document.getElementById('phoneDateLabel');
-    label.innerHTML = ``;
     if (STATE.errors['telephone_manners_records']) {
         wrap.innerHTML = `<div class="warn-note err">Failed to load telephone records (${esc(STATE.errors['telephone_manners_records'])}).</div>`;
-        document.getElementById('phoneTable').innerHTML = '';
-        return;
+        document.getElementById('phoneTable').innerHTML = ''; return;
     }
     const p = computePhoneToday();
     wrap.innerHTML = [
@@ -1983,38 +1811,21 @@ function renderPhone() {
     ].join('');
     chart('chartPhone', {
         type: 'doughnut',
-        data: {
-            labels: [`Satisfactory (${fmt(p.sat)})`, `Needs Improvement (${fmt(p.needs)})`, `Not Satisfactory (${fmt(p.notSat)})`, `No Answer (${fmt(p.na)})`],
-            datasets: [{ data: [p.sat, p.needs, p.notSat, p.na], backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#94a3b8'], borderWidth: 0 }]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false, cutout: '55%',
-            plugins: {
-                legend: { position: 'bottom', labels: { font: CHART_FONT, color: '#4a5568' } },
-                datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0 && ctx.dataset.data[ctx.dataIndex] / (p.total || 1) > 0.1, color: '#fff', font: { family: 'Tajawal', size: 13, weight: '800' }, formatter: v => fmt(v) }
-            }
-        }
+        data: { labels: [`Satisfactory (${fmt(p.sat)})`, `Needs Imp (${fmt(p.needs)})`, `Not Sat (${fmt(p.notSat)})`, `No Answer (${fmt(p.na)})`], datasets: [{ data: [p.sat, p.needs, p.notSat, p.na], backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#94a3b8'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { font: CHART_FONT, color: '#4a5568' } }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0 && ctx.dataset.data[ctx.dataIndex] / (p.total || 1) > 0.1, color: '#fff', font: { family: 'Tajawal', size: 13, weight: '800' }, formatter: v => fmt(v) } } }
     });
     document.getElementById('phoneTable').innerHTML = table(
         ['Department', 'Checks', 'Satisfactory', 'Needs Imp', 'Not Sat', 'N.A'],
-        p.byDept.slice(0, 10).map(d => [
-            esc(d.department), `<span class="num">${fmt(d.total)}</span>`,
-            `<span class="tag green">${fmt(d.sat)}</span>`,
-            `<span class="tag amber">${fmt(d.needs)}</span>`,
-            `<span class="tag red">${fmt(d.not)}</span>`,
-            `<span class="tag slate">${fmt(d.na)}</span>`
-        ]),
+        p.byDept.slice(0, 10).map(d => [esc(d.department), `<span class="num">${fmt(d.total)}</span>`, `<span class="tag green">${fmt(d.sat)}</span>`, `<span class="tag amber">${fmt(d.needs)}</span>`, `<span class="tag red">${fmt(d.not)}</span>`, `<span class="tag slate">${fmt(d.na)}</span>`]),
         'No telephone checks for selected day'
     );
 }
 
-/* ---------- Upcoming ---------- */
 function renderUpcoming() {
     const wrap = document.getElementById('upcomingCards');
     if (STATE.errors['training_schedule']) {
         wrap.innerHTML = `<div class="warn-note err">Failed to load training schedule (${esc(STATE.errors['training_schedule'])}).</div>`;
-        document.getElementById('upcomingTable').innerHTML = '';
-        return;
+        document.getElementById('upcomingTable').innerHTML = ''; return;
     }
     const u = computeUpcoming();
     wrap.innerHTML = [
@@ -2024,273 +1835,95 @@ function renderUpcoming() {
         kpi('✅ Completed', fmt(u.completed), 'green', `Cancelled/Postponed: ${fmt(u.cancelled)}`)
     ].join('');
     const target = document.getElementById('upcomingTable');
-    if (!u.upcoming.length) {
-        target.innerHTML = noData('No upcoming sessions in schedule');
-        return;
-    }
-    const statusInfo = s => {
-        if (s === 'completed') return { cls: 'green', label: 'Completed', icon: '✅' };
-        if (s === 'cancelled') return { cls: 'red',   label: 'Cancelled', icon: '❌' };
-        if (s === 'postponed') return { cls: 'amber', label: 'Postponed', icon: '⏸️' };
-        return { cls: 'blue', label: 'Scheduled', icon: '📌' };
-    };
-    const cards = u.upcoming.slice(0, 12).map(r => {
+    if (!u.upcoming.length) { target.innerHTML = noData('No upcoming sessions in schedule'); return; }
+    const statusInfo = s => s === 'completed' ? { cls: 'green', label: 'Completed', icon: '✅' } : s === 'cancelled' ? { cls: 'red', label: 'Cancelled', icon: '❌' } : s === 'postponed' ? { cls: 'amber', label: 'Postponed', icon: '⏸️' } : { cls: 'blue', label: 'Scheduled', icon: '📌' };
+    target.innerHTML = `<div class="upcoming-grid">${u.upcoming.slice(0, 12).map(r => {
         const st = statusInfo(r.status);
         return `<div class="upcoming-card status-${st.cls}">
             <div class="upcoming-card-top">
-                <div class="upcoming-date-box">
-                    <div class="upcoming-day">${r.date.getDate()}</div>
-                    <div class="upcoming-month">${MONTHS_SHORT[r.date.getMonth()]}</div>
-                </div>
-                <div class="upcoming-status"><span class="tag ${st.cls}">${st.icon} ${st.label}</span></div>
+                <div class="upcoming-date-box"><div class="upcoming-day">${r.date.getDate()}</div><div class="upcoming-month">${MONTHS_SHORT[r.date.getMonth()]}</div></div>
+                <div><span class="tag ${st.cls}">${st.icon} ${st.label}</span></div>
             </div>
             <div class="upcoming-topic">${esc(r.topic)}</div>
-            <div class="upcoming-meta">
-                <span>🕐 ${esc(r.time)}</span>
-                <span>🏷️ ${esc(r.category)}</span>
-            </div>
+            <div class="upcoming-meta"><span>🕐 ${esc(r.time)}</span><span>🏷️ ${esc(r.category)}</span></div>
         </div>`;
-    }).join('');
-    target.innerHTML = `<div class="upcoming-grid">${cards}</div>`;
+    }).join('')}</div>`;
 }
 
-/* ---------- Spot Check (matched to reference page) ---------- */
 function renderSpot() {
     const wrap = document.getElementById('spotCards');
-    const label = document.getElementById('spotDateLabel');
-    if (label) label.textContent = '';
     if (!wrap) return;
-
     if (STATE.errors['spot_checks'] || STATE.errors['spot_check_results']) {
         wrap.innerHTML = `<div class="warn-note err">Failed to load Spot Check data (${esc(STATE.errors['spot_checks'] || STATE.errors['spot_check_results'])}).</div>`;
         return;
     }
-
     const s = computeSpotToday();
     const dateStr = fmtDate(selectedDayISO());
-    const taskLabel = s.tasks.length === 0
-        ? '—'
-        : s.tasks.length === 1
-            ? s.tasks[0]
-            : `${s.tasks.length} Tasks`;
-
+    const taskLabel = s.tasks.length === 0 ? '—' : s.tasks.length === 1 ? s.tasks[0] : `${s.tasks.length} Tasks`;
     if (s.total === 0) {
-        if (STATE.charts['chartSpot']) {
-            STATE.charts['chartSpot'].destroy();
-            STATE.charts['chartSpot'] = null;
-        }
-        wrap.innerHTML = `
-            <div class="no-data"><strong>No Spot Check results</strong>For the selected day</div>
-        `;
+        if (STATE.charts['chartSpot']) { STATE.charts['chartSpot'].destroy(); STATE.charts['chartSpot'] = null; }
+        wrap.innerHTML = `<div class="no-data"><strong>No Spot Check results</strong>For the selected day</div>`;
         return;
     }
-
-    wrap.innerHTML = `
-
-        <div class="chart-dept-wrapper">
-            <div class="panel">
-                <h3>📈 Overall Performance</h3>
-                <div class="chart-box"><canvas id="chartSpot"></canvas></div>
+    wrap.innerHTML = `<div class="chart-dept-wrapper">
+        <div class="panel"><h3>📈 Overall Performance</h3><div class="chart-box"><canvas id="chartSpot"></canvas></div></div>
+        <div class="panel">
+            <div class="dept-summary-header" style="margin-bottom:.7rem;padding:.65rem .85rem;">
+                <div class="info"><div class="value" style="font-size:15px;" title="${esc(s.tasks.join(' · '))}">${esc(taskLabel)}</div></div>
+                <div class="date-badge" style="font-size:14px;">📅 ${esc(dateStr)}</div>
             </div>
-            <div class="panel">
-                <div class="dept-summary-header" style="margin-bottom:.7rem;padding:.65rem .85rem;">
-                    <div class="info">
-                        <div class="value" style="font-size:15px;" title="${esc(s.tasks.join(' · '))}">${esc(taskLabel)}</div>
-                    </div>
-                    <div class="date-badge" style="font-size:14px;">📅 ${esc(dateStr)}</div>
-                </div>
-                <div style="overflow-x:auto;">
-                    <table class="spot-dept-table" id="spotDeptTable">
-                        <thead>
-                            <tr>
-                                <th style="width:44px">#</th>
-                                <th data-spot-sort="department" style="text-align:left">Department <span class="sort-icon">↕</span></th>
-                                <th data-spot-sort="total">Number of employee <span class="sort-icon">↕</span></th>
-                                <th data-spot-sort="know">Know <span class="sort-icon">↕</span></th>
-                                <th data-spot-sort="dont">Don't Know <span class="sort-icon">↕</span></th>
-                                <th data-spot-sort="pct">Percentage <span class="sort-icon">↕</span></th>
-                            </tr>
-                        </thead>
-                        <tbody id="spotDeptBody"></tbody>
-                    </table>
-                </div>
-            </div>
+            <div style="overflow-x:auto;"><table class="spot-dept-table" id="spotDeptTable">
+                <thead><tr>
+                    <th style="width:44px">#</th>
+                    <th data-spot-sort="department" style="text-align:left">Department <span class="sort-icon">↕</span></th>
+                    <th data-spot-sort="total">Employees <span class="sort-icon">↕</span></th>
+                    <th data-spot-sort="know">Know <span class="sort-icon">↕</span></th>
+                    <th data-spot-sort="dont">Don't Know <span class="sort-icon">↕</span></th>
+                    <th data-spot-sort="pct">Percentage <span class="sort-icon">↕</span></th>
+                </tr></thead>
+                <tbody id="spotDeptBody"></tbody>
+            </table></div>
         </div>
-
-    `;
-
+    </div>`;
     renderSpotChart(s);
     renderSpotDeptTable(s);
-    renderSpotOverallSummary(s);
 }
 
 function renderSpotChart(s) {
     const el = document.getElementById('chartSpot');
     if (!el) return;
-
-    const total = s.total;
-    const know = s.know;
-    const dont = s.dont;
-    const percentage = s.rate;
-
-    const valueLabelsPlugin = {
-        id: 'spotValueLabels',
-        afterDatasetsDraw(chart) {
-            const ctx = chart.ctx;
-            ctx.save();
-            ctx.font = 'bold 16px Tajawal, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'bottom';
-            chart.data.datasets.forEach((dataset, dsIdx) => {
-                const meta = chart.getDatasetMeta(dsIdx);
-                if (meta.hidden) return;
-                meta.data.forEach((element, i) => {
-                    const value = dataset.data[i];
-                    if (value == null) return;
-                    let label = '', color = '#2c5282';
-                    if (dataset.label === 'Percentage %') { label = value + '%'; color = '#b7791f'; }
-                    else label = String(value);
-                    const x = element.x, y = element.y;
-                    const offset = dataset.type === 'line' ? -14 : -8;
-                    ctx.save();
-                    const tw = ctx.measureText(label).width;
-                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                    ctx.fillRect(x - tw / 2 - 4, y + offset - 18, tw + 8, 20);
-                    ctx.restore();
-                    ctx.fillStyle = color;
-                    ctx.fillText(label, x, y + offset);
-                });
-            });
-            ctx.restore();
-        }
-    };
-
-    if (STATE.charts['chartSpot']) { STATE.charts['chartSpot'].destroy(); }
+    if (STATE.charts['chartSpot']) STATE.charts['chartSpot'].destroy();
     STATE.charts['chartSpot'] = new Chart(el.getContext('2d'), {
         type: 'bar',
         data: {
             labels: [''],
             datasets: [
-                { label: 'Number of employees', data: [total], backgroundColor: '#4299e1', borderColor: '#3182ce', borderWidth: 2, order: 1, yAxisID: 'y1', barPercentage: 0.6, categoryPercentage: 0.7 },
-                { label: 'Know', data: [know], backgroundColor: '#ed8936', borderColor: '#dd6b20', borderWidth: 2, order: 2, yAxisID: 'y1', barPercentage: 0.6, categoryPercentage: 0.7 },
-                { label: "Don't Know", data: [dont], backgroundColor: '#a0aec0', borderColor: '#718096', borderWidth: 2, order: 3, yAxisID: 'y1', barPercentage: 0.6, categoryPercentage: 0.7 },
-                { label: 'Percentage %', data: [percentage], type: 'line', borderColor: '#d69e2e', backgroundColor: '#fefcbf', borderWidth: 3, pointRadius: 0, pointBackgroundColor: '#fefcbf', pointBorderColor: '#d69e2e', pointBorderWidth: 3, pointHoverRadius: 0, tension: 0, order: 0, yAxisID: 'y2' }
+                { label: 'Employees', data: [s.total], backgroundColor: '#4299e1', borderRadius: 6, yAxisID: 'y1' },
+                { label: 'Know', data: [s.know], backgroundColor: '#ed8936', borderRadius: 6, yAxisID: 'y1' },
+                { label: "Don't Know", data: [s.dont], backgroundColor: '#a0aec0', borderRadius: 6, yAxisID: 'y1' },
+                { label: 'Percentage %', data: [s.rate], type: 'line', borderColor: '#d69e2e', borderWidth: 3, pointRadius: 4, yAxisID: 'y2' }
             ]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
-            layout: { padding: { top: 40, right: 20, left: 10, bottom: 10 } },
-            plugins: {
-                legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 12, weight: '700' }, usePointStyle: true, pointStyle: 'rectRounded', padding: 12, color: '#2d3748', boxWidth: 12 } },
-                datalabels: { display: false },
-                tooltip: {
-                    backgroundColor: '#1e3a5f',
-                    titleFont: { family: 'Tajawal', size: 14 },
-                    bodyFont: { family: 'Tajawal', size: 13 },
-                    padding: 12,
-                    callbacks: {
-                        label: (ctx) => {
-                            const label = ctx.dataset.label || '';
-                            const val = ctx.parsed.y;
-                            if (label.includes('%')) return ` ${label}: ${val}%`;
-                            return ` ${label}: ${val}`;
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: { grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 14, weight: '700' }, color: '#4a5568' } },
-                y1: {
-                    type: 'linear', position: 'left', beginAtZero: true,
-                    suggestedMax: Math.max(total, know, 1) * 1.2,
-                    ticks: { font: { family: 'Tajawal', size: 11 }, color: '#718096', precision: 0, stepSize: Math.max(10, Math.ceil(Math.max(total, 100) / 5 / 10) * 10) },
-                    grid: { color: '#edf2f7' }
-                },
-                y2: {
-                    type: 'linear', position: 'right', beginAtZero: true, max: 100,
-                    ticks: { font: { family: 'Tajawal', size: 11 }, color: '#d69e2e', callback: v => v + '%', stepSize: 20 },
-                    grid: { drawOnChartArea: false }
-                }
-            }
-        },
-        plugins: [valueLabelsPlugin]
+            plugins: { legend: { position: 'bottom' }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT } },
+            scales: { y1: { type: 'linear', position: 'left', beginAtZero: true }, y2: { type: 'linear', position: 'right', beginAtZero: true, max: 100, grid: { drawOnChartArea: false } } }
+        }
     });
 }
 
 function renderSpotDeptTable(s) {
     const body = document.getElementById('spotDeptBody');
     if (!body) return;
-
-    // Update sort icons in header
-    document.querySelectorAll('#spotCards th[data-spot-sort]').forEach(th => {
-        const k = th.getAttribute('data-spot-sort');
-        const ic = th.querySelector('.sort-icon');
-        if (ic) ic.textContent = (k === spotSortKey) ? (spotSortDir === 'asc' ? '↑' : '↓') : '↕';
-        th.classList.toggle('sorted', k === spotSortKey);
-    });
-
     s = s || computeSpotToday();
-    const stats = s.byDept.map(d => ({
-        department: d.department,
-        total: d.total,
-        know: d.know,
-        dont: d.dont,
-        pct: d.total ? (d.know / d.total * 100) : 0
-    }));
-
-    if (stats.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" class="empty" style="color:#a0aec0;font-weight:400;padding:1.5rem;">No data for this day</td></tr>';
-        return;
-    }
-
-    const sorted = [...stats].sort((a, b) => {
-        let va = a[spotSortKey], vb = b[spotSortKey];
-        if (spotSortKey === 'department') {
-            return spotSortDir === 'asc' ? va.localeCompare(vb, 'en') : vb.localeCompare(va, 'en');
-        }
-        return spotSortDir === 'asc' ? va - vb : vb - va;
-    });
-
+    const stats = s.byDept.map(d => ({ ...d, pct: d.total ? (d.know / d.total * 100) : 0 }));
+    const sorted = [...stats].sort((a, b) => spotSortKey === 'department' ? (spotSortDir === 'asc' ? a.department.localeCompare(b.department, 'en') : b.department.localeCompare(a.department, 'en')) : (spotSortDir === 'asc' ? a[spotSortKey] - b[spotSortKey] : b[spotSortKey] - a[spotSortKey]));
     body.innerHTML = sorted.map((d, i) => {
         const pctCls = d.pct >= 95 ? 'good' : d.pct >= 80 ? 'mid' : 'bad';
         const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-        const rank = spotSortKey === 'pct' && spotSortDir === 'desc'
-            ? `<span class="rank-badge ${rankCls}">${i + 1}</span>`
-            : (i + 1);
-        return `<tr>
-            <td>${rank}</td>
-            <td class="dept-cell">${esc(d.department)}</td>
-            <td>${fmt(d.total)}</td>
-            <td style="color:#38a169;font-weight:700">${fmt(d.know)}</td>
-            <td style="color:#e53e3e;font-weight:700">${fmt(d.dont)}</td>
-            <td class="pct-cell ${pctCls}">${d.pct.toFixed(1)}%</td>
-        </tr>`;
-    }).join('');
-
-    const gT = stats.reduce((a, b) => a + b.total, 0);
-    const gK = stats.reduce((a, b) => a + b.know, 0);
-    const gD = gT - gK;
-    const gP = gT ? (gK / gT * 100).toFixed(2) : '0.00';
-    body.innerHTML += `<tr class="total-row">
-        <td>—</td>
-        <td class="dept-cell">TOTAL</td>
-        <td>${fmt(gT)}</td>
-        <td style="color:#38a169">${fmt(gK)}</td>
-        <td style="color:#e53e3e">${fmt(gD)}</td>
-        <td class="pct-cell good">${gP}%</td>
-    </tr>`;
-}
-
-function renderSpotOverallSummary(s) {
-    const el = document.getElementById('spotOverallSummary');
-    if (!el) return;
-    s = s || computeSpotToday();
-    el.innerHTML = `
-        <div class="summary-box"><div class="lbl">Total Checked</div><div class="val">${fmt(s.total)}</div></div>
-        <div class="summary-box know"><div class="lbl">Know</div><div class="val">${fmt(s.know)}</div></div>
-        <div class="summary-box dont"><div class="lbl">Don't Know</div><div class="val">${fmt(s.dont)}</div></div>
-        <div class="summary-box pct"><div class="lbl">Overall %</div><div class="val">${fmt1(s.rate)}%</div></div>
-    `;
+        const rank = spotSortKey === 'pct' && spotSortDir === 'desc' ? `<span class="rank-badge ${rankCls}">${i + 1}</span>` : (i + 1);
+        return `<tr><td>${rank}</td><td class="dept-cell">${esc(d.department)}</td><td>${fmt(d.total)}</td><td style="color:#38a169;font-weight:700">${fmt(d.know)}</td><td style="color:#e53e3e;font-weight:700">${fmt(d.dont)}</td><td class="pct-cell ${pctCls}">${d.pct.toFixed(1)}%</td></tr>`;
+    }).join('') + `<tr class="total-row"><td>—</td><td class="dept-cell">TOTAL</td><td>${fmt(s.total)}</td><td style="color:#38a169">${fmt(s.know)}</td><td style="color:#e53e3e">${fmt(s.dont)}</td><td class="pct-cell good">${s.rate.toFixed(1)}%</td></tr>`;
 }
 
 function initSpotSortHandlers() {
@@ -2307,97 +1940,56 @@ function initSpotSortHandlers() {
     });
 }
 
-/* ---------- Top Performers ---------- */
 function renderTop() {
     document.getElementById('topPeriodLabel').textContent = periodLabel();
-    const empErr = STATE.errors['offjob_enrollments'] && STATE.errors['onjob_enrollments'];
-    if (empErr) {
-        document.getElementById('topHours').innerHTML = noData('Failed to load training data');
-        document.getElementById('topDeptTable').innerHTML = '';
-        return;
-    }
     const t = computeTopPerformers();
-    const listHtml = (rows, unit, valueOf) => rows.length ? rows.map((r, i) => `
+    document.getElementById('topHours').innerHTML = t.topByHours.length ? t.topByHours.map((r, i) => `
         <div class="top-item ${i === 1 ? 'r2' : i === 2 ? 'r3' : i === 3 ? 'r4' : i === 4 ? 'r5' : ''}">
             <div class="top-rank">${i + 1}</div>
-            <div class="top-info">
-                <div class="top-name">${esc(r.name)}</div>
-                <div class="top-meta">${esc(r.department)} · ${esc(r.position)}</div>
-            </div>
-            <div class="top-value">${fmt1(valueOf(r))}<br><small>${unit}</small></div>
+            <div class="top-info"><div class="top-name">${esc(r.name)}</div><div class="top-meta">${esc(r.department)} · ${esc(r.position)}</div></div>
+            <div class="top-value">${fmt1(r.hours)}<br><small>hours</small></div>
         </div>`).join('') : noData('No training data for selected period');
-    document.getElementById('topHours').innerHTML = listHtml(t.topByHours, 'hours', r => r.hours);
     document.getElementById('topDeptTable').innerHTML = table(
         ['Department', 'Hours', 'Employees', 'Sessions'],
-        t.deptStats.slice(0, 8).map(d => [
-            esc(d.department),
-            `<span class="num">${fmt1(d.hours)}</span>`,
-            fmt(d.employees), fmt(d.sessions)
-        ]),
+        t.deptStats.slice(0, 8).map(d => [esc(d.department), `<span class="num">${fmt1(d.hours)}</span>`, fmt(d.employees), fmt(d.sessions)]),
         'No department data for selected period'
     );
-    const offT = computeTraining('off');
-    const offDepts = offT.deptStats.slice(0, 10);
+    const offDepts = computeTraining('off').deptStats.slice(0, 10);
     chart('chartTopOffDept', {
         type: 'bar',
-        data: {
-            labels: offDepts.length ? offDepts.map(d => d.department) : ['No data'],
-            datasets: [{ label: 'Off Job Hours', data: offDepts.length ? offDepts.map(d => d.hours) : [0], backgroundColor: '#10b981', borderRadius: 8 }]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT, formatter: v => v ? fmt1(v) : '' } },
-            scales: BASE_SCALES
-        }
+        data: { labels: offDepts.length ? offDepts.map(d => d.department) : ['No data'], datasets: [{ label: 'Off Job Hours', data: offDepts.length ? offDepts.map(d => d.hours) : [0], backgroundColor: '#10b981', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT, formatter: v => v ? fmt1(v) : '' } }, scales: BASE_SCALES }
     });
-    const onT = computeTraining('on');
-    const onDepts = onT.deptStats.slice(0, 10);
+    const onDepts = computeTraining('on').deptStats.slice(0, 10);
     chart('chartTopOnDept', {
         type: 'bar',
-        data: {
-            labels: onDepts.length ? onDepts.map(d => d.department) : ['No data'],
-            datasets: [{ label: 'On Job Hours', data: onDepts.length ? onDepts.map(d => d.hours) : [0], backgroundColor: '#3b82f6', borderRadius: 8 }]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT, formatter: v => v ? fmt1(v) : '' } },
-            scales: BASE_SCALES
-        }
+        data: { labels: onDepts.length ? onDepts.map(d => d.department) : ['No data'], datasets: [{ label: 'On Job Hours', data: onDepts.length ? onDepts.map(d => d.hours) : [0], backgroundColor: '#3b82f6', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: true, color: '#1e3a5f', anchor: 'end', align: 'top', font: CHART_FONT, formatter: v => v ? fmt1(v) : '' } }, scales: BASE_SCALES }
     });
 }
 
-/* ---------- Notices ---------- */
 function renderNotices() {
     const box = document.getElementById('globalNotice');
     const keys = Object.keys(STATE.errors);
     if (!keys.length) { box.innerHTML = ''; return; }
-    const names = keys.map(k => (STATE.meta[k] && STATE.meta[k].label) || k);
     const detail = keys.map(k => `${(STATE.meta[k] && STATE.meta[k].label) || k}: ${STATE.errors[k]}`).join(' · ');
-    box.innerHTML = `<div class="warn-note">⚠️ Failed to load: ${names.map(esc).join(' · ')}. Related sections show "unavailable" instead of incorrect numbers. The rest of the dashboard works normally.
-        <div style="margin-top:0.4rem;font-size:0.75rem;color:#975a16;">${esc(detail)}</div></div>`;
+    box.innerHTML = `<div class="warn-note">⚠️ Some sources failed to load: ${esc(detail)}</div>`;
 }
 
-/* =====================================================================
-   Startup
-   ===================================================================== */
-function refreshAll() {
+function renderActiveTab(tab) {
     document.getElementById('periodChip').textContent = `Period: ${periodLabel()}`;
     renderNotices();
-    renderEmployees();
-    renderTraining('off');
-    renderTraining('on');
-    renderLatestSessions();
-    renderBirthdays();
-    renderChecklist();
-    renderPhone();
-    renderUpcoming();
-    renderSpot();
-    renderTop();
+    if (tab === 'overview') renderEmployees();
+    else if (tab === 'training') { renderTraining('off'); renderTraining('on'); renderLatestSessions(); }
+    else if (tab === 'daily') { renderChecklist(); renderPhone(); renderSpot(); updateDailyLastRefresh(); }
+    else if (tab === 'birthdays') renderBirthdays();
+    else if (tab === 'upcoming') renderUpcoming();
+    else if (tab === 'top') renderTop();
     renderReadStats();
-    updateDailyLastRefresh();
     const p = document.getElementById('sourcesPanel');
     if (p && p.classList.contains('open')) renderSources();
 }
+
 function showLoading(show, text) {
     const ov = document.getElementById('loadingOverlay');
     if (!ov) return;
@@ -2409,115 +2001,82 @@ function updateDailyLastRefresh() {
     if (!el) return;
     if (!STATE.dailyLastAt) { el.textContent = 'Last: —'; return; }
     const d = new Date(STATE.dailyLastAt);
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    const ss = String(d.getSeconds()).padStart(2, '0');
-    el.textContent = `Last: ${hh}:${mm}:${ss}`;
+    el.textContent = `Last: ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
 }
 function renderReadStats() {
     const el = document.getElementById('readStats');
     if (!el) return;
     const t = new Date();
-    const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
     el.innerHTML = `
         <span class="rs-item">📥 Session reads: <b>${fmt(STATE.reads)}</b></span>
         <span class="rs-item">📦 From cache: <b>${fmt(STATE.cacheHits)}</b></span>
         <span class="rs-item">📅 <b>${esc(periodLabel())}</b></span>
-        <span class="rs-item">🕒 Last load: <b>${hhmm}</b></span>
+        <span class="rs-item">🕒 Last load: <b>${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</b></span>
         <span class="rs-spacer"></span>
         <button class="btn-soft" onclick="toggleSources()">🔍 Data Sources</button>
         <button class="btn-soft" onclick="clearDashCache()">🧹 Clear Cache &amp; Reload</button>`;
 }
-const MODE_TEXT = {
-    range: 'Server filter', day: 'Day query (no cache)',
-    ids: 'ID query (no cache)', full: 'Full cached read',
-    empty: 'No data', probe: 'Probe'
-};
 function renderSources() {
     const body = document.getElementById('sourcesBody');
-    if (!body) return;
     const keys = Object.keys(STATE.meta);
     if (!keys.length) { body.innerHTML = noData('No sources loaded'); return; }
-    const rows = keys.map(k => {
+    body.innerHTML = `<div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Source</th><th>Records</th><th>Loaded</th><th>Mode</th></tr></thead><tbody>${keys.map(k => {
         const m = STATE.meta[k] || {};
-        if (m.error) {
-            return `<tr><td>${esc(m.label || k)}</td><td><span class="tag-src err">Error</span></td><td>—</td><td>—</td><td>${esc(STATE.errors[k] || '')}</td></tr>`;
-        }
+        if (m.error) return `<tr><td>${esc(m.label || k)}</td><td><span class="tag-src err">Error</span></td><td>—</td><td>—</td><td>${esc(STATE.errors[k] || '')}</td></tr>`;
         const src = m.from === 'cache' ? '<span class="tag-src cache">Cache</span>' : '<span class="tag-src srv">Server</span>';
         const age = m.at ? Math.max(0, Math.round((Date.now() - m.at) / 60000)) : null;
-        const when = age === null ? '—' : (age < 1 ? 'just now' : `${age} min ago`);
-        const isRef = (k === 'employees' || /_courses$/.test(k));
-        let modeText = MODE_TEXT[m.mode] || m.mode || '';
-        if (m.noCache) modeText = '🔴 LIVE (no cache)';
-        const modeCell = (m.mode === 'full' && !isRef)
-            ? `<span class="tag-src full">${esc(modeText)}</span>`
-            : esc(modeText);
-        return `<tr><td>${esc(m.label || k)}</td><td>${src}</td><td>${fmt(m.count || 0)}</td><td>${esc(when)}</td><td>${modeCell}</td></tr>`;
-    }).join('');
-    body.innerHTML = `<div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Source</th><th>Records</th><th>Loaded</th><th>Read Mode</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        return `<tr><td>${esc(m.label || k)}</td><td>${src}</td><td>${fmt(m.count || 0)}</td><td>${age === null ? '—' : (age < 1 ? 'just now' : `${age} min ago`)}</td><td>${esc(m.noCache ? '🔴 LIVE' : (m.mode || ''))}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
 }
 function toggleSources() {
     const p = document.getElementById('sourcesPanel');
-    if (!p) return;
     p.classList.toggle('open');
     if (p.classList.contains('open')) renderSources();
 }
-async function clearDashCache() {
-    cacheClearAll();
-    await applyFilters();
-}
 
-/* ---------- Daily manual refresh ---------- */
 let dailyManualBusy = false;
 async function manualDailyRefresh() {
     if (dailyManualBusy) return;
     dailyManualBusy = true;
     const btn = document.getElementById('dailyRefreshBtn');
-    const old = btn ? btn.textContent : '';
     if (btn) { btn.textContent = '⏳ Refreshing...'; btn.disabled = true; }
     try { await reloadDaily(); }
-    finally {
-        dailyManualBusy = false;
-        if (btn) { btn.textContent = old || '🔄 Refresh now'; btn.disabled = false; }
-    }
+    finally { dailyManualBusy = false; if (btn) { btn.textContent = '🔄 Refresh now'; btn.disabled = false; } }
 }
 
-/* ---------- Auto-refresh ---------- */
 let dailyTimer = null;
 function startDailyAutoRefresh() {
     if (dailyTimer) clearInterval(dailyTimer);
     dailyTimer = setInterval(() => {
         const dailyTab = document.getElementById('tab-daily');
-        if (dailyTab && dailyTab.classList.contains('active')) {
-            reloadDaily().catch(err => console.warn('Auto-refresh daily failed:', err));
-        }
+        if (dailyTab && dailyTab.classList.contains('active')) reloadDaily().catch(() => {});
     }, DAILY_AUTO_REFRESH_MS);
 }
 
-/* ---------- Tabs ---------- */
 function initTabs() {
     const buttons = document.querySelectorAll('.tab-btn');
     buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
             const target = btn.dataset.tab;
             buttons.forEach(b => b.classList.toggle('active', b === btn));
-            document.querySelectorAll('.tab-panel').forEach(p => {
-                p.classList.toggle('active', p.id === 'tab-' + target);
-            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+            if (!loadedTabs.has(target) || target === 'daily') {
+                showLoading(true, '⏳ Loading ' + target + '...');
+                try {
+                    await loadTabData(target);
+                    renderActiveTab(target);
+                } finally { showLoading(false); }
+            }
             setTimeout(() => {
                 document.querySelectorAll('#tab-' + target + ' canvas').forEach(canvas => {
                     const ch = STATE.charts[canvas.id];
-                    if (ch) { try { ch.resize(); } catch (e) {} }
+                    if (ch) { try { ch.resize(); } catch {} }
                 });
             }, 60);
-            if (target === 'daily') {
-                reloadDaily().catch(err => console.warn('Daily tab refresh failed:', err));
-            }
         });
     });
 }
 
-/* ---------- Filter loader ---------- */
 let busy = false, queued = false;
 async function applyFilters() {
     if (busy) { queued = true; return; }
@@ -2525,19 +2084,33 @@ async function applyFilters() {
     try {
         do {
             queued = false;
-            showLoading(true, '⏳ Loading data for ' + periodLabel() + '...');
-            await loadAllData();
-            STATE.dailyLastAt = Date.now();
-            refreshAll();
+            loadedTabs.delete('training');
+            loadedTabs.delete('top');
+            loadedTabs.delete('daily');
+            const tab = getActiveTab();
+            showLoading(true, '⏳ Loading ' + periodLabel() + '...');
+            await loadTabData(tab);
+            renderActiveTab(tab);
         } while (queued);
     } catch (err) {
         console.error('Dashboard load error:', err);
-        document.getElementById('globalNotice').innerHTML =
-            `<div class="warn-note err">Failed to load data: ${esc(err && err.message ? err.message : err)}</div>`;
-    } finally {
-        showLoading(false);
-        busy = false;
-    }
+        document.getElementById('globalNotice').innerHTML = `<div class="warn-note err">Failed to load data: ${esc(err?.message || err)}</div>`;
+    } finally { showLoading(false); busy = false; }
+}
+
+async function clearDashCache() {
+    cacheClearAll();
+    loadedTabs.clear();
+    STATE.employees = [];
+    STATE.off.courses = [];
+    STATE.on.courses = [];
+    await applyFilters();
+}
+async function refreshData() {
+    const btn = document.getElementById('refreshBtn');
+    if (btn) { btn.textContent = '⏳ Refreshing...'; btn.disabled = true; }
+    try { await clearDashCache(); }
+    finally { if (btn) { btn.textContent = '🔄 Refresh Data'; btn.disabled = false; } }
 }
 
 async function boot() {
@@ -2550,21 +2123,6 @@ async function boot() {
     startDailyAutoRefresh();
     await applyFilters();
 }
-async function refreshData() {
-    const btn = document.getElementById('refreshBtn');
-    const old = btn ? btn.textContent : '';
-    if (btn) { btn.textContent = '⏳ Refreshing...'; btn.disabled = true; }
-    try {
-        cacheClearAll();
-        await applyFilters();
-    } finally {
-        if (btn) { btn.textContent = old || '🔄 Refresh Data'; btn.disabled = false; }
-    }
-}
-async function logout() {
-    try { await signOut(auth); window.location.href = 'login.html'; }
-    catch (e) { console.error(e); }
-}
 
 window.onYearChange = onYearChange;
 window.onHalfChange = onHalfChange;
@@ -2576,11 +2134,10 @@ window.refreshData = refreshData;
 window.toggleSources = toggleSources;
 window.clearDashCache = clearDashCache;
 window.manualDailyRefresh = manualDailyRefresh;
-window.logout = logout;
 
 onAuthStateChanged(auth, (user) => {
-    if (user) { boot(); }
-    else { window.location.href = 'login.html'; }
+    if (user) boot();
+    else window.location.href = 'login.html';
 });
 </script>
 </body>
