@@ -3,266 +3,405 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>تسجيل تدريبات -Off Job </title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>تسجيل تدريبات - Off Job</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme-unified.css">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0B3B82">
+    <meta name="theme-color" content="#0B2A6B">
 
     <script type="module" src="auth-guard.js"></script>
     <script type="module" src="database.js"></script>
+    <script type="module" src="layout-unified.js"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-        body { background: #f0f4f8; }
+        body { background: #f0f4f8; padding-bottom: 80px; color: #1e293b; font-size: var(--ld-font-size, 15px); }
 
-        .navbar {
-            background: white;
-            padding: 0.8rem 1rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        .container { max-width: 1320px; margin: 1.1rem auto; padding: 0 1rem; }
+
+        /* شريط الأدوات المستقل */
+        .toolbar-bar {
+            background: #fff;
+            border-radius: 1rem;
+            padding: .75rem 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.8rem;
+            gap: .5rem;
+            border: 1px solid #e2e8f0;
         }
-        .logo h2 { color: #1e3a5f; font-size: 1.1rem; }
-        .logo span { color: #2b7a4b; }
-        .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .nav-links a, .nav-links button {
-            text-decoration: none;
-            padding: 0.4rem 0.8rem;
+        .toolbar-group { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+        .toolbar-bar button {
+            padding: .5rem .95rem;
             border-radius: 2rem;
-            font-weight: 500;
+            font-weight: 700;
             cursor: pointer;
             border: none;
-            font-size: 0.75rem;
+            font-size: .82rem;
+            transition: .2s;
+            font-family: 'Tajawal', sans-serif;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
         }
-        .nav-links .home { background: #2b7a4b; color: white; }
-        .nav-links .logout { background: #e53e3e; color: white; }
+        .toolbar-bar button:hover { transform: translateY(-1px); filter: brightness(.95); }
+        .tb-tab { background: #64748b; }
+        .tb-tab.active { background: var(--ld-primary, #1e3a5f); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+        .tb-add-session { background: var(--ld-accent, #2b7a4b); }
+        .tb-add-course { background: #0284c7; }
+        .tb-refresh { background: #4299e1; }
+        .tb-export { background: #d97706; }
+        .tb-clean { background: #dc2626; }
 
-        .container { max-width: 1200px; margin: 1rem auto; padding: 0 1rem; }
-
-        .last-code-card {
-            background: linear-gradient(135deg, #1e3a5f, #2b7a4b);
+        /* كارت الإحصائيات السريعة وآخر الأكواد */
+        .top-kpi-bar {
+            background: linear-gradient(135deg, var(--ld-primary, #1e3a5f), var(--primary-dark));
             border-radius: 1rem;
-            padding: 1rem 1.5rem;
-            margin-bottom: 1.5rem;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .last-code-card .label { font-size: 0.85rem; opacity: 0.8; }
-        .last-code-card .code { font-size: 1.8rem; font-weight: bold; background: rgba(255,255,255,0.15); padding: 0.3rem 1.2rem; border-radius: 2rem; letter-spacing: 2px; }
-        .last-code-card .no-data { font-size: 0.9rem; opacity: 0.7; }
-        .last-code-card .code-group { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
-        .last-code-card .code-item { text-align: center; }
-        .last-code-card .code-item .code-label { font-size: 0.7rem; opacity: 0.7; }
-
-        .action-bar { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.5rem; justify-content: space-between; align-items: center; }
-        .search-box { display: flex; gap: 0.5rem; flex: 1; max-width: 400px; }
-        .search-box input { flex: 1; padding: 0.5rem 1rem; border: 2px solid #e2e8f0; border-radius: 2rem; font-size: 0.8rem; }
-        .search-box button { padding: 0.5rem 1rem; background: #4299e1; margin-top: 0; font-size: 0.8rem; }
-        .action-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .action-buttons button { padding: 0.5rem 1rem; font-size: 0.8rem; }
-
-        .enrollment-card { background: linear-gradient(135deg, #1e3a5f, #2b7a4b); border-radius: 1rem; padding: 1rem; margin-bottom: 1.5rem; color: white; }
-        .enrollment-card h3 { font-size: 0.9rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
-        .enrollment-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; }
-        .enrollment-form .form-group { flex: 1; min-width: 150px; }
-        .enrollment-form .form-group label { font-size: 0.7rem; opacity: 0.8; display: block; margin-bottom: 0.2rem; }
-        .enrollment-form input, .enrollment-form select { width: 100%; padding: 0.5rem; border: none; border-radius: 0.8rem; font-size: 0.8rem; background: white; color: #1a202c; }
-        .enrollment-form button { margin: 0; padding: 0.5rem 1rem; background: #ed8936; min-width: 100px; }
-        .enrollment-form button:hover { background: #dd6b20; }
-
-        .batch-input-area { background: rgba(255,255,255,0.15); border-radius: 0.8rem; padding: 0.8rem; margin-top: 0.8rem; }
-        .batch-input-area textarea { width: 100%; padding: 0.5rem; border: none; border-radius: 0.8rem; font-size: 0.8rem; direction: ltr; color: #1a202c; }
-        .batch-input-area button { background: #4299e1; margin-top: 0.5rem; }
-
-        .delete-enroll-card { background: linear-gradient(135deg, #7b341e, #e53e3e); border-radius: 1rem; padding: 1rem; margin-bottom: 1.5rem; color: white; }
-        .delete-enroll-card h3 { font-size: 0.9rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
-        .delete-enroll-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; }
-        .delete-enroll-form .form-group { flex: 1; min-width: 180px; }
-        .delete-enroll-form .form-group label { font-size: 0.7rem; opacity: 0.8; display: block; margin-bottom: 0.2rem; }
-        .delete-enroll-form input { width: 100%; padding: 0.5rem; border: none; border-radius: 0.8rem; font-size: 0.8rem; background: white; color: #1a202c; }
-        .delete-enroll-form button { margin: 0; padding: 0.5rem 1rem; background: #ffd700; color: #7b341e; min-width: 100px; font-weight: bold; }
-        .delete-enroll-form button:hover { background: #ffc107; }
-
-        .empty-msg { text-align: center; padding: 2rem; color: #718096; }
-
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 1rem; }
-        .modal-content { background: white; border-radius: 1rem; padding: 1.2rem; width: 90%; max-width: 550px; max-height: 90vh; overflow-y: auto; }
-        .modal-buttons { display: flex; gap: 0.8rem; margin-top: 1rem; }
-        .modal-buttons button { flex: 1; margin: 0; }
-        .form-group { margin-bottom: 0.8rem; }
-        .form-group label { display: block; font-size: 0.75rem; color: #000000; margin-bottom: 0.3rem; font-weight: bold; }
-        input, select, textarea { width: 100%; padding: 0.6rem; border: 2px solid #e2e8f0; border-radius: 0.8rem; font-size: 0.85rem; }
-        button { background: #2b7a4b; color: white; padding: 0.5rem 1rem; border: none; border-radius: 0.8rem; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
-        button:hover { transform: translateY(-2px); opacity: 0.9; }
-        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        .sessions-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
-        .session-card { background: #f7fafc; border-radius: 1rem; padding: 0.8rem; border-right: 4px solid #2b7a4b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-        .session-info { flex: 1; }
-        .session-code { background: #2b7a4b; color: white; padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 0.5rem; }
-        .session-date { font-size: 0.8rem; color: #4a5568; display: block; }
-        .session-trainer { font-size: 0.75rem; color: #2b7a4b; display: block; margin-top: 0.2rem; font-weight: bold; }
-        .session-time { font-size: 0.7rem; color: #718096; display: block; margin-top: 0.2rem; }
-        .session-actions { display: flex; gap: 0.5rem; }
-        .session-actions button { padding: 0.3rem 0.8rem; font-size: 0.7rem; }
-
-        .no-sessions { text-align: center; padding: 2rem; color: #718096; background: #f7fafc; border-radius: 1rem; }
-
-        .footer { text-align: center; padding: 1rem; color: #718096; font-size: 0.7rem; margin-top: 1rem; }
-        .toast-msg { position: fixed; bottom: 1rem; right: 1rem; left: 1rem; background: #2b7a4b; color: white; padding: 0.6rem; border-radius: 2rem; text-align: center; z-index: 1000; font-size: 0.8rem; max-width: calc(100% - 2rem); margin: 0 auto; }
-        .toast-msg.error { background: #e53e3e; }
-        .toast-msg.warn { background: #ed8936; }
-
-        .tabs-bar { display: flex; gap: 0.6rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
-        .tab-btn {
-            background: white;
-            color: #1e3a5f;
-            border: 2px solid #cbd5e0;
-            padding: 0.65rem 1.3rem;
-            border-radius: 2rem;
-            font-weight: bold;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .tab-btn:hover { background: #edf2f7; transform: translateY(-1px); }
-        .tab-btn.active {
-            background: linear-gradient(135deg, #1e3a5f, #2b7a4b);
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 4px 10px rgba(30, 58, 95, 0.25);
-        }
-
-        .grades-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 1.2rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-            margin-bottom: 1.5rem;
-        }
-        .grades-card h3 { color: #1e3a5f; margin-bottom: 1rem; font-size: 1.05rem; }
-        .grades-search-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            align-items: flex-end;
-            background: #f8fafc;
-            padding: 1rem;
-            border-radius: 0.8rem;
-            border: 1px solid #e2e8f0;
+            padding: 1rem 1.3rem;
             margin-bottom: 1rem;
+            color: #fff;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: .8rem;
+            box-shadow: 0 6px 18px rgba(30,58,95,.18);
         }
-        .grades-search-row .form-group { flex: 1; min-width: 220px; margin-bottom: 0; }
-        .session-meta-bar {
-            background: linear-gradient(135deg, #ebf8ff, #f0fff4);
-            border: 1px solid #bee3f8;
-            border-radius: 0.8rem;
-            padding: 0.85rem 1rem;
-            margin-bottom: 1rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: space-between;
-            align-items: center;
-            color: #1e3a5f;
-            font-size: 0.85rem;
-        }
-        .grades-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.8rem;
-        }
-        .grades-toolbar input { max-width: 300px; }
-        .grades-table-wrap {
-            overflow-x: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.8rem;
-        }
-        .grades-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 880px;
-        }
-        .grades-table th, .grades-table td {
-            padding: 0.65rem 0.6rem;
-            border-bottom: 1px solid #e2e8f0;
+        .kpi-item {
+            background: rgba(255,255,255,.12);
+            border-radius: .85rem;
+            padding: .65rem .9rem;
             text-align: center;
-            font-size: 0.82rem;
         }
-        .grades-table th {
-            background: #1e3a5f;
-            color: white;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .grades-table tr:nth-child(even) { background: #f8fafc; }
-        .grades-table tr.row-dirty { background: #fefcbf !important; }
-        .grades-table input, .grades-table select {
-            padding: 0.4rem 0.5rem;
-            font-size: 0.8rem;
-            border-radius: 0.5rem;
-            border: 1px solid #cbd5e0;
-        }
-        .grades-table input[type="number"] { width: 85px; text-align: center; }
-        .grades-table input[type="date"] { width: 135px; }
-        .grades-table input[type="text"] { min-width: 140px; }
-        .grades-table select { min-width: 120px; }
-        .row-actions { display: flex; gap: 0.35rem; justify-content: center; }
-        .row-actions button { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
-    </style>
+        .kpi-label { font-size: .75rem; opacity: .88; margin-bottom: .2rem; }
+        .kpi-val { font-size: 1.25rem; font-weight: 900; letter-spacing: .8px; direction: ltr; display: inline-block; }
 
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="layout-unified.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+        /* الكروت العامة */
+        .card {
+            background: #fff;
+            border-radius: 1.1rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+            border: 1px solid #e2e8f0;
+        }
+        .card-title {
+            color: var(--ld-primary, #1e3a5f);
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: .9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+            border-right: 4px solid var(--ld-accent, #2b7a4b);
+            padding-right: .65rem;
+        }
+
+        /* شريط اختيار الجلسة النشطة */
+        .active-session-bar {
+            display: grid;
+            grid-template-columns: 180px 1fr auto;
+            gap: .7rem;
+            align-items: end;
+        }
+        @media (max-width: 820px) { .active-session-bar { grid-template-columns: 1fr; } }
+
+        .session-meta-box {
+            margin-top: .9rem;
+            background: linear-gradient(135deg, #f0f9ff, #f0fdf4);
+            border: 1.5px solid #bae6fd;
+            border-radius: .9rem;
+            padding: .85rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .8rem 1.4rem;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .86rem;
+            color: #0f172a;
+        }
+        .capacity-wrap { min-width: 180px; }
+        .capacity-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .capacity-fill { height: 100%; background: #2b7a4b; transition: width .25s; }
+        .capacity-fill.warn { background: #d97706; }
+        .capacity-fill.full { background: #dc2626; }
+
+        /* تبويبات طرق التسجيل الداخلية */
+        .reg-mode-tabs {
+            display: flex;
+            gap: .45rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: .65rem;
+        }
+        .reg-mode-btn {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            padding: .5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: .84rem;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .reg-mode-btn.active {
+            background: var(--ld-primary, #1e3a5f);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* الحقول والأزرار */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; align-items: end; }
+        .form-group { margin-bottom: .75rem; }
+        .form-group label { display: block; font-size: .78rem; color: #334155; margin-bottom: .3rem; font-weight: 700; }
+        input, select, textarea {
+            width: 100%;
+            padding: .62rem .8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: .75rem;
+            font-size: .88rem;
+            background: #fff;
+            color: #0f172a;
+            font-family: 'Tajawal', sans-serif;
+            transition: .2s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ld-accent, #2b7a4b); }
+        input[readonly] { background: #f1f5f9; color: #475569; }
+
+        .btn {
+            background: var(--ld-accent, #2b7a4b);
+            color: #fff;
+            padding: .62rem 1.1rem;
+            border: none;
+            border-radius: .75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            font-size: .85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: .94; }
+        .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+        .btn-blue { background: #0284c7; }
+        .btn-orange { background: #ea580c; }
+        .btn-red { background: #dc2626; }
+        .btn-gray { background: #64748b; }
+        .btn-sm { padding: .35rem .7rem; font-size: .76rem; border-radius: .55rem; }
+
+        /* معاينة الموظف الفورية */
+        .emp-preview {
+            margin-top: .75rem;
+            padding: .75rem 1rem;
+            border-radius: .8rem;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .6rem;
+            font-size: .86rem;
+        }
+        .emp-preview.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+        .emp-preview.dup { background: #fefce8; border-color: #fde047; color: #854d0e; }
+        .emp-preview.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+        /* معاينة التسجيل الجماعي */
+        .batch-preview-pills {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            margin: .6rem 0;
+        }
+        .pill {
+            padding: .25rem .75rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 800;
+        }
+        .pill-ok { background: #dcfce7; color: #166534; }
+        .pill-dup { background: #fef3c7; color: #92400e; }
+        .pill-bad { background: #fee2e2; color: #991b1b; }
+
+        /* اختيار بالقسم */
+        .dept-emp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: .5rem;
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1.5px solid #e2e8f0;
+            border-radius: .85rem;
+            padding: .65rem;
+            background: #f8fafc;
+            margin: .7rem 0;
+        }
+        .dept-emp-item {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .5rem .65rem;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: .65rem;
+            cursor: pointer;
+            transition: .15s;
+            font-size: .82rem;
+        }
+        .dept-emp-item:hover { border-color: var(--ld-accent, #2b7a4b); }
+        .dept-emp-item.checked { background: #f0fdf4; border-color: #22c55e; }
+        .dept-emp-item.already { opacity: .6; background: #f1f5f9; cursor: not-allowed; }
+        .dept-emp-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ld-accent, #2b7a4b); flex-shrink: 0; }
+
+        /* الجداول */
+        .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: .85rem; }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        th, td { padding: .6rem .55rem; border-bottom: 1px solid #e2e8f0; text-align: center; font-size: .83rem; }
+        th { background: var(--ld-primary, #1e3a5f); color: #fff; font-weight: 700; white-space: nowrap; }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tbody tr.row-dirty { background: #fef9c3 !important; }
+        .status-badge { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 800; }
+        .st-completed { background: #dcfce7; color: #166534; }
+        .st-progress { background: #dbeafe; color: #1e40af; }
+        .st-failed { background: #fee2e2; color: #991b1b; }
+        .code-chip {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: .2rem .6rem;
+            border-radius: .5rem;
+            font-weight: 800;
+            direction: ltr;
+            display: inline-block;
+            font-family: monospace;
+            font-size: .85rem;
+        }
+
+        /* المودال */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.58); justify-content: center; align-items: center; z-index: 2000; padding: 1rem; }
+        .modal-content { background: #fff; border-radius: 1.1rem; padding: 1.3rem; width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+        .modal-content h3 { color: var(--ld-primary, #1e3a5f); margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-buttons { display: flex; gap: .7rem; margin-top: 1rem; }
+        .modal-buttons button { flex: 1; }
+        .auto-code-hint { font-size: .74rem; color: #166534; background: #dcfce7; padding: .25rem .6rem; border-radius: .45rem; margin-top: .3rem; display: inline-block; font-weight: 700; }
+
+        /* Toast */
+        .toast-msg { position: fixed; bottom: 1.2rem; right: 1.2rem; background: #16a34a; color: #fff; padding: .75rem 1.25rem; border-radius: 2rem; z-index: 4000; font-size: .86rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.22); max-width: 90%; }
+        .toast-msg.error { background: #dc2626; }
+        .toast-msg.warn { background: #d97706; }
+
+        .empty-msg { text-align: center; padding: 2rem 1rem; color: #64748b; font-size: .92rem; }
+        .row-actions { display: flex; gap: .35rem; justify-content: center; flex-wrap: wrap; }
+
+        /* Dark Mode */
+        body.ld-dark-mode { background: #0f172a; color: #e2e8f0; }
+        body.ld-dark-mode .toolbar-bar,
+        body.ld-dark-mode .card,
+        body.ld-dark-mode .modal-content { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        body.ld-dark-mode .card-title,
+        body.ld-dark-mode .form-group label,
+        body.ld-dark-mode .modal-content h3 { color: #f1f5f9; }
+        body.ld-dark-mode input,
+        body.ld-dark-mode select,
+        body.ld-dark-mode textarea { background: #0f172a; border-color: #334155; color: #f8fafc; }
+        body.ld-dark-mode .session-meta-box,
+        body.ld-dark-mode .dept-emp-grid,
+        body.ld-dark-mode .emp-preview { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.ld-dark-mode .dept-emp-item { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        body.ld-dark-mode .reg-mode-btn { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        body.ld-dark-mode tbody tr:nth-child(even) { background: #0f172a; }
+        body.ld-dark-mode td { border-color: #334155; }
+    </style>
 </head>
 <body>
     <div id="app">
-        <div style="text-align:center; padding:100px; font-size:1.5rem; color:#1e3a5f;">
+        <div style="text-align:center; padding:100px; font-size:1.3rem; color:#1e3a5f; font-weight:700;">
             ⏳ جاري التحميل والاتصال بقاعدة البيانات...
         </div>
     </div>
 
+    <!-- QR Scanner Modal -->
+    <div id="offQrModal" style="display:none; position:fixed; inset:0; background:rgba(10,22,48,0.65); z-index:2500; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:#fff; border-radius:16px; max-width:440px; width:100%; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.3); direction:rtl;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #dce4f0; padding-bottom:8px;">
+          <strong style="color:#0B2A6B;">📷 مسح QR / باركود كارنيه الموظف</strong>
+          <button type="button" id="btnCloseOffQr" style="border:1px solid #dce4f0; background:#fff; color:#0f172a; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">✖ إغلاق</button>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.84rem; font-weight:700; color:#166534; background:#f0fdf4; padding:8px 10px; border-radius:10px; cursor:pointer;">
+          <input type="checkbox" id="qrAutoRegisterToggle" checked style="width:18px; height:18px; accent-color:#16a34a;">
+          <span>⚡ تسجيل تلقائي فوري في الجلسة النشطة عند المسح</span>
+        </label>
+        <div id="offQrReader" style="width:100%; min-height:220px; background:#0f172a; border-radius:10px; overflow:hidden;"></div>
+        <div id="offQrStatus" style="margin-top:8px; font-size:0.84rem; font-weight:700; color:#0B2A6B; text-align:center;">وجّه الكاميرا إلى باركود / QR الموظف...</div>
+      </div>
+    </div>
+
     <script type="module">
         import { auth, DB } from './database.js';
-        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
         let currentUser = null;
-
         let courses = [];
         let sessions = [];
         let employeesList = [];
         let enrollments = [];
-        let searchTerm = "";
-        let activeTab = "main"; // "main" | "grades"
+
+        // واجهة المستخدم والحالة
+        let activeTab = "register"; // "register" | "grades" | "manage"
+        let regMode = "quick";      // "quick" | "dept" | "batch"
+        let activeSessionCode = "";
+        let sessionDateFilter = "";
+        let selectedDeptForPicker = "";
+        let deptPickerSearch = "";
+        let deptPickedIds = new Set();
+
+        // تبويب الدرجات
         let selectedGradeSessionCode = "";
         let selectedGradeDateFilter = "";
         let gradeEmployeeFilter = "";
-        let isSavingGrades = false;
 
-        // ===== أقفال الحفظ لمنع الضغط المزدوج (Race Condition) =====
+        // تبويب إدارة الكورسات والجلسات
+        let manageSearch = "";
+
+        // أقفال منع الضغط المزدوج
         let isSavingCourse = false;
         let isSavingSession = false;
         let isSavingEnrollment = false;
         let isSavingBatch = false;
+        let isSavingGrades = false;
         let isDeleting = false;
 
         let lastDuplicatesInfo = { courses: 0, sessions: 0, enrollments: 0 };
+
+        /* ===================== أدوات مساعدة ===================== */
+        function todayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
 
         function showToast(msg, isError = false, isWarn = false) {
             const toast = document.createElement('div');
@@ -272,7 +411,35 @@
             setTimeout(() => toast.remove(), 3500);
         }
 
-        // ===== أدوات إزالة التكرار =====
+        /* ===================== ✅ توليد كود السيشن الأوتوماتيك (DDMMYYYY001) ===================== */
+        function generateSessionCodeForDate(isoDate) {
+            const d = (isoDate || todayISO()).trim();
+            const parts = d.split('-');
+            if (parts.length !== 3) return '';
+            const [yyyy, mm, dd] = parts;
+            const prefix = `${dd}${mm}${yyyy}`; // مثال: 26122026
+
+            let maxSeq = 0;
+            sessions.forEach(s => {
+                const code = String(s.session_code || '').trim();
+                if (code.startsWith(prefix) && code.length === prefix.length + 3) {
+                    const seq = parseInt(code.slice(prefix.length), 10);
+                    if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+                }
+            });
+            return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+        }
+
+        function generateNextCourseCode() {
+            let maxCode = 100;
+            courses.forEach(c => {
+                const n = parseInt(c.course_code, 10);
+                if (!isNaN(n) && n > maxCode) maxCode = n;
+            });
+            return maxCode + 1;
+        }
+
+        /* ===================== إزالة التكرار ===================== */
         function getRecordTimestamp(obj) {
             if (!obj) return 0;
             const v = obj.updated_at || obj.updatedAt || obj.registered_at || obj.created_at || obj.createdAt;
@@ -298,27 +465,17 @@
         }
 
         function dedupeCourses(list) {
-            return dedupeByKey(
-                list,
-                c => (c.course_code !== undefined && c.course_code !== null) ? String(c.course_code).trim() : null,
-                (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b)
-            );
+            return dedupeByKey(list, c => c.course_code != null ? String(c.course_code).trim() : null, (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b));
         }
-
         function dedupeSessions(list) {
-            return dedupeByKey(
-                list,
-                s => (s.session_code !== undefined && s.session_code !== null) ? String(s.session_code).trim() : null,
-                (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b)
-            );
+            return dedupeByKey(list, s => s.session_code != null ? String(s.session_code).trim() : null, (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b));
         }
-
         function dedupeEnrollments(list) {
             return dedupeByKey(
                 list,
                 e => {
-                    const sc = (e.session_code !== undefined && e.session_code !== null) ? String(e.session_code).trim() : '';
-                    const emp = (e.employee_id !== undefined && e.employee_id !== null) ? String(e.employee_id).trim() : '';
+                    const sc = e.session_code != null ? String(e.session_code).trim() : '';
+                    const emp = e.employee_id != null ? String(e.employee_id).trim() : '';
                     return (sc && emp) ? `${emp}_${sc}` : null;
                 },
                 (a, b) => {
@@ -329,34 +486,59 @@
             );
         }
 
-        // ===== فحوصات أقوى للموجود =====
         function findExistingEnrollment(sessionCode, employeeId) {
             const sc = String(sessionCode).trim();
             const emp = String(employeeId).trim();
-            return enrollments.find(e => {
-                if (String(e.id).trim() === `${emp}_${sc}`) return true;
-                return String(e.session_code).trim() === sc && String(e.employee_id).trim() === emp;
-            });
+            return enrollments.find(e =>
+                String(e.id).trim() === `${emp}_${sc}` ||
+                (String(e.session_code).trim() === sc && String(e.employee_id).trim() === emp)
+            );
         }
-
         function findExistingSession(code) {
             const c = String(code).trim();
             return sessions.find(s => String(s.session_code).trim() === c);
         }
-
+        function isSessionActive(sess) {
+            return String(sess?.status || '').trim().toLowerCase() === 'active';
+        }
         function findExistingCourse(code) {
             const c = String(code).trim();
             return courses.find(co => String(co.course_code).trim() === c);
         }
+        function getCourseName(courseCode) {
+            const c = findExistingCourse(courseCode);
+            return c ? c.course_name : '—';
+        }
+        function getEmpById(empId) {
+            const idStr = String(empId).trim();
+            return employeesList.find(e => String(e.id).trim() === idStr);
+        }
+        function getActiveEmployees() {
+            return employeesList.filter(e => {
+                const st = String(e.status || 'Active').toLowerCase();
+                return st !== 'resigned' && st !== 'terminated' && st !== 'inactive';
+            });
+        }
+        function getSortedSessions(dateFilter = '') {
+            return [...sessions]
+                .filter(s => !dateFilter || String(s.session_date || '').trim() === dateFilter)
+                .sort((a, b) => {
+                    const da = String(a.session_date || '');
+                    const db = String(b.session_date || '');
+                    if (db !== da) return db.localeCompare(da);
+                    return String(b.session_code || '').localeCompare(String(a.session_code || ''), undefined, { numeric: true });
+                });
+        }
 
-        // ===== جلب البيانات بشكل حي من Firestore + إزالة تكرار =====
+        /* ===================== تحميل البيانات ===================== */
         async function loadAllDataFromDB() {
             await DB.init();
-
-            const rawCourses = await DB.getAll('offjob_courses') || [];
-            const rawSessions = await DB.getAll('offjob_sessions') || [];
-            const rawEnrollments = await DB.getAll('offjob_enrollments') || [];
-            const rawEmployees = await DB.getAll('employees') || [];
+            const [rawCourses, rawSessions, rawEnrollments, rawEmployees] = await Promise.all([
+                DB.getAll('offjob_courses').then(r => r || []),
+                DB.getAll('offjob_sessions').then(r => r || []),
+                DB.getAll('offjob_enrollments').then(r => r || []),
+                DB.getAll('employees').then(r => r || [])
+            ]);
 
             courses = dedupeCourses(rawCourses);
             sessions = dedupeSessions(rawSessions);
@@ -369,108 +551,75 @@
                 enrollments: rawEnrollments.length - enrollments.length
             };
 
-            const totalDup = lastDuplicatesInfo.courses + lastDuplicatesInfo.sessions + lastDuplicatesInfo.enrollments;
-            if (totalDup > 0) {
-                console.warn(`⚠️ تم العثور على سجلات مكررة في قاعدة البيانات:`, lastDuplicatesInfo);
-            } else {
-                console.log(`✅ تم تحميل البيانات بنجاح - لا توجد تكرارات`);
+            // اختيار الجلسة النشطة (Active) فقط عند الفتح، ولو مفيش نشطة تظل فارغة
+            if (!activeSessionCode && sessions.length > 0) {
+                const activeToday = getSortedSessions(todayISO()).filter(isSessionActive);
+                const anyActive = getSortedSessions().filter(isSessionActive);
+                const pick = activeToday[0] || anyActive[0] || null;
+                activeSessionCode = pick ? String(pick.session_code).trim() : '';
+            } else if (activeSessionCode && !findExistingSession(activeSessionCode)) {
+                const anyActive = getSortedSessions().filter(isSessionActive);
+                activeSessionCode = anyActive[0] ? String(anyActive[0].session_code).trim() : '';
             }
 
-            return totalDup;
+            return lastDuplicatesInfo.courses + lastDuplicatesInfo.sessions + lastDuplicatesInfo.enrollments;
         }
 
         window.refreshFromLocal = async () => {
             showToast('⏳ جاري جلب أحدث البيانات من السيرفر...');
             const dup = await loadAllDataFromDB();
             renderPage();
-            if (dup > 0) {
-                showToast(`⚠️ يوجد ${dup} سجلات مكررة في قاعدة البيانات - اضغط زر "تنظيف التكرارات"`, false, true);
-            } else {
-                showToast('🔄 تم التحديث بنجاح');
-            }
+            if (dup > 0) showToast(`⚠️ يوجد ${dup} سجلات مكررة - اضغط "تنظيف التكرارات"`, false, true);
+            else showToast('🔄 تم التحديث بنجاح');
         };
+        window.refreshData = window.refreshFromLocal;
 
-        // ===== تنظيف التكرارات من Firestore =====
+        /* ===================== تنظيف التكرارات ===================== */
         window.cleanupDuplicates = async () => {
             if (isDeleting) return;
             isDeleting = true;
-
             try {
                 showToast('⏳ جاري فحص قاعدة البيانات...');
-
                 const rawCourses = await DB.getAll('offjob_courses') || [];
                 const rawSessions = await DB.getAll('offjob_sessions') || [];
                 const rawEnrollments = await DB.getAll('offjob_enrollments') || [];
-
-                // تحديد ما سيُحذف
                 const toDelete = { courses: [], sessions: [], enrollments: [] };
 
-                const courseGroups = new Map();
-                rawCourses.forEach(c => {
-                    const k = String(c.course_code || '').trim();
-                    if (!k) return;
-                    if (!courseGroups.has(k)) courseGroups.set(k, []);
-                    courseGroups.get(k).push(c);
-                });
-                for (const [, group] of courseGroups) {
-                    if (group.length <= 1) continue;
-                    group.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
-                    toDelete.courses.push(...group.slice(1));
-                }
-
-                const sessionGroups = new Map();
-                rawSessions.forEach(s => {
-                    const k = String(s.session_code || '').trim();
-                    if (!k) return;
-                    if (!sessionGroups.has(k)) sessionGroups.set(k, []);
-                    sessionGroups.get(k).push(s);
-                });
-                for (const [, group] of sessionGroups) {
-                    if (group.length <= 1) continue;
-                    group.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
-                    toDelete.sessions.push(...group.slice(1));
-                }
-
-                const enrollGroups = new Map();
-                rawEnrollments.forEach(e => {
-                    const k = `${String(e.employee_id || '').trim()}_${String(e.session_code || '').trim()}`;
-                    if (!k || k === '_') return;
-                    if (!enrollGroups.has(k)) enrollGroups.set(k, []);
-                    enrollGroups.get(k).push(e);
-                });
-                for (const [, group] of enrollGroups) {
-                    if (group.length <= 1) continue;
-                    group.sort((a, b) => {
-                        const ra = (String(a.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1);
-                        const rb = (String(b.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1);
-                        if (ra !== rb) return rb - ra;
-                        return getRecordTimestamp(b) - getRecordTimestamp(a);
+                const groupAndMark = (arr, keyFn, sortFn, bucket) => {
+                    const g = new Map();
+                    arr.forEach(item => {
+                        const k = keyFn(item);
+                        if (!k) return;
+                        if (!g.has(k)) g.set(k, []);
+                        g.get(k).push(item);
                     });
-                    toDelete.enrollments.push(...group.slice(1));
-                }
+                    for (const [, list] of g) {
+                        if (list.length <= 1) continue;
+                        list.sort(sortFn);
+                        bucket.push(...list.slice(1));
+                    }
+                };
+
+                groupAndMark(rawCourses, c => String(c.course_code || '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.courses);
+                groupAndMark(rawSessions, s => String(s.session_code || '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.sessions);
+                groupAndMark(rawEnrollments, e => {
+                    const k = `${String(e.employee_id || '').trim()}_${String(e.session_code || '').trim()}`;
+                    return k === '_' ? '' : k;
+                }, (a, b) => {
+                    const ra = String(a.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1;
+                    const rb = String(b.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1;
+                    if (ra !== rb) return rb - ra;
+                    return getRecordTimestamp(b) - getRecordTimestamp(a);
+                }, toDelete.enrollments);
 
                 const total = toDelete.courses.length + toDelete.sessions.length + toDelete.enrollments.length;
-                if (total === 0) {
-                    showToast('✅ لا توجد تكرارات في قاعدة البيانات');
-                    isDeleting = false;
-                    return;
-                }
-
-                if (!confirm(`⚠️ سيتم حذف ${total} سجل مكرر من قاعدة البيانات نهائياً:\n\n📚 كورسات: ${toDelete.courses.length}\n🎯 جلسات: ${toDelete.sessions.length}\n📋 تسجيلات: ${toDelete.enrollments.length}\n\nهل تريد المتابعة؟`)) {
-                    isDeleting = false;
-                    return;
-                }
+                if (total === 0) { showToast('✅ لا توجد تكرارات في قاعدة البيانات'); return; }
+                if (!confirm(`⚠️ سيتم حذف ${total} سجل مكرر نهائياً:\n📚 كورسات: ${toDelete.courses.length}\n🎯 جلسات: ${toDelete.sessions.length}\n📋 تسجيلات: ${toDelete.enrollments.length}\n\nهل تريد المتابعة؟`)) return;
 
                 let deleted = 0;
-                for (const r of toDelete.courses) {
-                    try { await DB.delete('offjob_courses', String(r.id)); deleted++; } catch (e) { console.error('delete course failed', e); }
-                }
-                for (const r of toDelete.sessions) {
-                    try { await DB.delete('offjob_sessions', String(r.id)); deleted++; } catch (e) { console.error('delete session failed', e); }
-                }
-                for (const r of toDelete.enrollments) {
-                    try { await DB.delete('offjob_enrollments', String(r.id)); deleted++; } catch (e) { console.error('delete enrollment failed', e); }
-                }
+                for (const r of toDelete.courses) { await DB.delete('offjob_courses', String(r.id)).catch(() => {}); deleted++; }
+                for (const r of toDelete.sessions) { await DB.delete('offjob_sessions', String(r.id)).catch(() => {}); deleted++; }
+                for (const r of toDelete.enrollments) { await DB.delete('offjob_enrollments', String(r.id)).catch(() => {}); deleted++; }
 
                 await loadAllDataFromDB();
                 renderPage();
@@ -478,16 +627,28 @@
             } catch (err) {
                 console.error(err);
                 showToast('❌ حدث خطأ أثناء التنظيف', true);
-            } finally {
-                isDeleting = false;
-            }
+            } finally { isDeleting = false; }
         };
 
-        // ===== حفظ الكورس =====
-        window.saveCourse = async () => {
-            if (isSavingCourse) { showToast('⏳ جاري الحفظ...', true); return; }
-            isSavingCourse = true;
+        /* ===================== الكورسات ===================== */
+        window.openCourseModal = (item = null) => {
+            document.getElementById('courseModalTitle').innerText = item ? '✏️ تعديل كورس' : '➕ إضافة كورس جديد';
+            document.getElementById('courseCode').value = item?.course_code || generateNextCourseCode();
+            document.getElementById('courseName').value = item?.course_name || '';
+            document.getElementById('courseDescription').value = item?.description || '';
+            document.getElementById('courseCategory').value = item?.category || '';
+            document.getElementById('courseTargetAudience').value = item?.target_audience || '';
+            document.getElementById('courseDuration').value = item?.duration_hours || 2;
+            document.getElementById('courseTrainingType').value = item?.training_type || 'Off Job';
+            document.getElementById('courseStatus').value = item?.status || 'Active';
+            document.getElementById('courseModal').dataset.editMode = item ? 'true' : 'false';
+            document.getElementById('courseModal').dataset.oldCode = item?.course_code || '';
+            document.getElementById('courseModal').style.display = 'flex';
+        };
 
+        window.saveCourse = async () => {
+            if (isSavingCourse) return;
+            isSavingCourse = true;
             try {
                 const code = document.getElementById('courseCode').value.trim();
                 const name = document.getElementById('courseName').value.trim();
@@ -496,58 +657,44 @@
                 const duration = document.getElementById('courseDuration').value.trim();
                 const trainingType = document.getElementById('courseTrainingType').value;
                 const status = document.getElementById('courseStatus').value;
-
                 const editMode = document.getElementById('courseModal').dataset.editMode === 'true';
-                const oldCodeRaw = document.getElementById('courseModal').dataset.oldCode;
-                const oldCode = oldCodeRaw ? parseInt(oldCodeRaw) : NaN;
-                const newCodeNum = parseInt(code);
+                const oldCode = document.getElementById('courseModal').dataset.oldCode;
+                const newCodeNum = parseInt(code, 10);
 
-                if (!code || isNaN(newCodeNum)) { showToast('❌ الرجاء إدخال كود الكورس بشكل صحيح', true); return; }
-                if (!name) { showToast('❌ الرجاء إدخال اسم الكورس', true); return; }
-                if (!category) { showToast('❌ الرجاء اختيار التصنيف', true); return; }
-                if (!targetAudience) { showToast('❌ الرجاء إدخال الجمهور المستهدف', true); return; }
-                if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) { showToast('❌ الرجاء إدخال مدة ساعات صحيحة', true); return; }
-                if (!trainingType) { showToast('❌ الرجاء اختيار نوع التدريب', true); return; }
-                if (!status) { showToast('❌ الرجاء اختيار الحالة', true); return; }
+                if (!code || isNaN(newCodeNum)) return showToast('❌ الرجاء إدخال كود كورس صحيح', true);
+                if (!name) return showToast('❌ الرجاء إدخال اسم الكورس', true);
+                if (!category) return showToast('❌ الرجاء اختيار التصنيف', true);
+                if (!targetAudience) return showToast('❌ الرجاء إدخال الجمهور المستهدف', true);
+                if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) return showToast('❌ الرجاء إدخال مدة ساعات صحيحة', true);
 
                 const data = {
                     id: String(newCodeNum),
                     course_code: newCodeNum,
                     course_name: name,
                     description: document.getElementById('courseDescription').value.trim(),
-                    category: category,
+                    category,
                     target_audience: targetAudience,
                     duration_hours: Number(duration),
                     training_type: trainingType,
-                    status: status,
+                    status,
                     updated_at: new Date().toISOString()
                 };
 
                 if (editMode) {
-                    if (newCodeNum !== oldCode && findExistingCourse(newCodeNum)) {
-                        showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true); return;
+                    if (String(newCodeNum) !== String(oldCode) && findExistingCourse(newCodeNum)) {
+                        return showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true);
                     }
-                    if (newCodeNum !== oldCode && !isNaN(oldCode)) {
-                        // تحديث كود - احذف القديم وأضف الجديد
+                    if (String(newCodeNum) !== String(oldCode) && oldCode) {
                         await DB.delete('offjob_courses', String(oldCode));
                         await DB.insert('offjob_courses', data);
                     } else {
                         await DB.update('offjob_courses', data);
                     }
-                    showToast('✅ تم تحديث الكورس بالسيرفر');
+                    showToast('✅ تم تحديث الكورس بنجاح');
                 } else {
-                    if (findExistingCourse(newCodeNum)) {
-                        showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true); return;
-                    }
-                    // إضافة للتحديث الفوري المحلي قبل await (يحمي من الضغط المزدوج لو القفل فشل)
-                    courses.push(data);
-                    try {
-                        await DB.insert('offjob_courses', data);
-                    } catch (e) {
-                        courses = courses.filter(c => String(c.course_code) !== String(newCodeNum));
-                        throw e;
-                    }
-                    showToast('✅ تم إضافة الكورس للسيرفر');
+                    if (findExistingCourse(newCodeNum)) return showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true);
+                    await DB.insert('offjob_courses', data);
+                    showToast('✅ تم إضافة الكورس بنجاح');
                 }
 
                 await loadAllDataFromDB();
@@ -556,986 +703,1311 @@
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحفظ - تحقق من الاتصال', true);
-            } finally {
-                isSavingCourse = false;
-            }
+            } finally { isSavingCourse = false; }
         };
 
         window.deleteCourse = async (courseCode) => {
             if (isDeleting) return;
-            if (!confirm('⚠️ هل أنت متأكد من حذف هذا الكورس من السيرفر نهائياً؟')) return;
+            if (!confirm('⚠️ هل أنت متأكد من حذف هذا الكورس نهائياً؟')) return;
             isDeleting = true;
             try {
                 const records = courses.filter(c => String(c.course_code) === String(courseCode));
-                for (const r of records) {
-                    await DB.delete('offjob_courses', String(r.id));
-                }
+                for (const r of records) await DB.delete('offjob_courses', String(r.id));
                 await loadAllDataFromDB();
                 renderPage();
-                showToast('🗑️ تم الحذف بنجاح');
+                showToast('🗑️ تم حذف الكورس');
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحذف', true);
-            } finally {
-                isDeleting = false;
-            }
+            } finally { isDeleting = false; }
         };
 
-        // ===== حفظ الجلسة =====
-        window.saveSession = async () => {
-            if (isSavingSession) { showToast('⏳ جاري الحفظ...', true); return; }
-            isSavingSession = true;
+        /* ===================== الجلسات (مع التوليد الأوتوماتيك للكود) ===================== */
+        window.onSessionDateInput = () => {
+            const modal = document.getElementById('sessionModal');
+            if (modal.dataset.editMode === 'true') return;
+            const dateVal = document.getElementById('sessionDate').value;
+            const autoCode = generateSessionCodeForDate(dateVal);
+            document.getElementById('sessionCode').value = autoCode;
+            const hint = document.getElementById('autoCodeHint');
+            if (hint) hint.textContent = autoCode ? `✨ كود تلقائي لليوم: ${autoCode}` : '';
+        };
 
+        window.openSessionModal = (item = null) => {
+            const isEdit = Boolean(item);
+            const modal = document.getElementById('sessionModal');
+            modal.dataset.editMode = isEdit ? 'true' : 'false';
+            modal.dataset.oldCode = item ? String(item.session_code).trim() : '';
+
+            document.getElementById('sessionModalTitle').innerText = isEdit ? '✏️ تعديل جلسة' : '⚡ إضافة جلسة جديدة (كود تلقائي)';
+
+            const defaultDate = item?.session_date || todayISO();
+            document.getElementById('sessionDate').value = defaultDate;
+
+            const codeInput = document.getElementById('sessionCode');
+            const autoCode = isEdit ? String(item.session_code).trim() : generateSessionCodeForDate(defaultDate);
+            codeInput.value = autoCode;
+            codeInput.readOnly = !isEdit;
+
+            const hint = document.getElementById('autoCodeHint');
+            if (hint) {
+                hint.style.display = isEdit ? 'none' : 'inline-block';
+            }
+
+            const trainers = [...new Set(sessions.map(s => (s.trainer_name || '').trim()).filter(Boolean))].sort();
+            const locations = [...new Set(sessions.map(s => (s.location || '').trim()).filter(Boolean))].sort();
+            document.getElementById('trainersDatalist').innerHTML = trainers.map(t => `<option value="${esc(t)}">`).join('');
+            document.getElementById('locationsDatalist').innerHTML = locations.map(l => `<option value="${esc(l)}">`).join('');
+
+            document.getElementById('trainerName').value = item?.trainer_name || '';
+            document.getElementById('sessionStartTime').value = item?.start_time || '10:00';
+            document.getElementById('sessionEndTime').value = item?.end_time || '12:00';
+            document.getElementById('sessionLocation').value = item?.location || 'Training Room';
+            document.getElementById('sessionMaxCapacity').value = item?.max_capacity || 25;
+            document.getElementById('sessionStatus').value = item?.status || 'Active';
+            document.getElementById('sessionNotes').value = item?.notes || '';
+
+            document.getElementById('sessionCourseCode').innerHTML =
+                '<option value="">-- اختر الكورس --</option>' +
+                [...courses].sort((a, b) => a.course_code - b.course_code).map(c =>
+                    `<option value="${c.course_code}" ${item && String(item.course_code) === String(c.course_code) ? 'selected' : ''}>${c.course_code} - ${esc(c.course_name)}</option>`
+                ).join('');
+
+            modal.style.display = 'flex';
+        };
+
+        window.saveSession = async () => {
+            if (isSavingSession) return;
+            isSavingSession = true;
             try {
-                const code = document.getElementById('sessionCode').value.trim();
+                const modal = document.getElementById('sessionModal');
+                const editMode = modal.dataset.editMode === 'true';
+                const oldCode = modal.dataset.oldCode || '';
+
+                const sessionDate = document.getElementById('sessionDate').value;
+                const code = editMode
+                    ? document.getElementById('sessionCode').value.trim()
+                    : generateSessionCodeForDate(sessionDate);
+
                 const courseCode = document.getElementById('sessionCourseCode').value.trim();
                 const trainerName = document.getElementById('trainerName').value.trim();
-                const sessionDate = document.getElementById('sessionDate').value;
                 const startTime = document.getElementById('sessionStartTime').value;
                 const endTime = document.getElementById('sessionEndTime').value;
                 const location = document.getElementById('sessionLocation').value.trim();
                 const maxCapacity = document.getElementById('sessionMaxCapacity').value.trim();
                 const status = document.getElementById('sessionStatus').value;
 
-                const editMode = document.getElementById('sessionModal').dataset.editMode === 'true';
-                const oldCodeRaw = document.getElementById('sessionModal').dataset.oldCode;
-                const oldCode = oldCodeRaw ? parseInt(oldCodeRaw) : NaN;
-                const newCodeNum = parseInt(code);
-                const courseCodeNum = parseInt(courseCode);
-
-                if (!code || isNaN(newCodeNum)) { showToast('❌ الرجاء إدخال كود الجلسة بشكل صحيح', true); return; }
-                if (!courseCode || isNaN(courseCodeNum)) { showToast('❌ الرجاء اختيار الكورس التابع له', true); return; }
-                if (!trainerName) { showToast('❌ الرجاء إدخال اسم المدرب', true); return; }
-                if (!sessionDate) { showToast('❌ الرجاء إدخال تاريخ الجلسة', true); return; }
-                if (!startTime) { showToast('❌ الرجاء إدخال وقت البداية', true); return; }
-                if (!endTime) { showToast('❌ الرجاء إدخال وقت النهاية', true); return; }
-                if (endTime <= startTime) { showToast('❌ وقت النهاية يجب أن يكون بعد وقت البداية', true); return; }
-                if (!location) { showToast('❌ الرجاء إدخال الموقع', true); return; }
-                if (!maxCapacity || isNaN(Number(maxCapacity)) || Number(maxCapacity) <= 0) { showToast('❌ الرجاء إدخال سعة قصوى صحيحة', true); return; }
-                if (!status) { showToast('❌ الرجاء اختيار الحالة', true); return; }
+                if (!code) return showToast('❌ تعذر توليد كود الجلسة', true);
+                if (!courseCode || isNaN(parseInt(courseCode, 10))) return showToast('❌ الرجاء اختيار الكورس', true);
+                if (!trainerName) return showToast('❌ الرجاء إدخال اسم المدرب', true);
+                if (!sessionDate) return showToast('❌ الرجاء إدخال التاريخ', true);
+                if (!startTime || !endTime) return showToast('❌ الرجاء إدخال وقت البداية والنهاية', true);
+                if (endTime <= startTime) return showToast('❌ وقت النهاية يجب أن يكون بعد وقت البداية', true);
+                if (!location) return showToast('❌ الرجاء إدخال الموقع', true);
+                if (!maxCapacity || Number(maxCapacity) <= 0) return showToast('❌ الرجاء إدخال سعة قصوى صحيحة', true);
 
                 const data = {
-                    id: String(newCodeNum),
-                    session_code: newCodeNum,
-                    course_code: courseCodeNum,
+                    id: String(code),
+                    session_code: String(code),
+                    course_code: parseInt(courseCode, 10),
                     trainer_name: trainerName,
                     session_date: sessionDate,
                     start_time: startTime,
                     end_time: endTime,
-                    location: location,
+                    location,
                     max_capacity: Number(maxCapacity),
-                    status: status,
+                    status,
                     notes: document.getElementById('sessionNotes').value.trim(),
                     updated_at: new Date().toISOString()
                 };
 
                 if (editMode) {
-                    if (newCodeNum !== oldCode && findExistingSession(newCodeNum)) {
-                        showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true); return;
+                    if (code !== oldCode && findExistingSession(code)) {
+                        return showToast(`❌ الكود ${code} مستخدم بالفعل!`, true);
                     }
-                    if (newCodeNum !== oldCode && !isNaN(oldCode)) {
+                    if (code !== oldCode && oldCode) {
                         await DB.delete('offjob_sessions', String(oldCode));
                         await DB.insert('offjob_sessions', data);
                     } else {
                         await DB.update('offjob_sessions', data);
                     }
-                    showToast('✅ تم تحديث الجلسة بالسيرفر');
+                    showToast(`✅ تم تحديث الجلسة ${code}`);
                 } else {
-                    if (findExistingSession(newCodeNum)) {
-                        showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true); return;
-                    }
-                    sessions.push(data);
-                    try {
-                        await DB.insert('offjob_sessions', data);
-                    } catch (e) {
-                        sessions = sessions.filter(s => String(s.session_code) !== String(newCodeNum));
-                        throw e;
-                    }
-                    showToast('✅ تم إضافة الجلسة للسيرفر');
+                    if (findExistingSession(code)) return showToast(`❌ الكود ${code} مستخدم بالفعل!`, true);
+                    await DB.insert('offjob_sessions', data);
+                    activeSessionCode = String(code);
+                    activeTab = 'register';
+                    showToast(`✅ تم إنشاء الجلسة ${code} وتفعيلها للتسجيل الفوري`);
                 }
 
                 await loadAllDataFromDB();
                 renderPage();
-                document.getElementById('sessionModal').style.display = 'none';
+                modal.style.display = 'none';
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحفظ - تحقق من الاتصال', true);
-            } finally {
-                isSavingSession = false;
-            }
+            } finally { isSavingSession = false; }
         };
 
         window.deleteSession = async (sessionCode) => {
             if (isDeleting) return;
-            if (!confirm('⚠️ هل أنت متأكد من حذف هذه الجلسة من السيرفر نهائياً؟')) return;
+            const scStr = String(sessionCode).trim();
+            const count = enrollments.filter(e => String(e.session_code).trim() === scStr).length;
+            if (!confirm(`⚠️ هل أنت متأكد من حذف الجلسة ${scStr}؟${count ? `\n(ملاحظة: يوجد ${count} تسجيل مرتبط بها)` : ''}`)) return;
             isDeleting = true;
             try {
-                const records = sessions.filter(s => String(s.session_code) === String(sessionCode));
-                for (const r of records) {
-                    await DB.delete('offjob_sessions', String(r.id));
-                }
+                const records = sessions.filter(s => String(s.session_code).trim() === scStr);
+                for (const r of records) await DB.delete('offjob_sessions', String(r.id));
+                if (activeSessionCode === scStr) activeSessionCode = '';
                 await loadAllDataFromDB();
                 renderPage();
-                const sm = document.getElementById('sessionsModal');
-                if (sm) sm.style.display = 'none';
-                showToast('🗑️ تم الحذف بنجاح');
+                showToast(`🗑️ تم حذف الجلسة ${scStr}`);
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحذف', true);
-            } finally {
-                isDeleting = false;
-            }
+            } finally { isDeleting = false; }
         };
 
-        // ===== تسجيل سريع =====
-        window.quickAddEnrollment = async () => {
-            if (isSavingEnrollment) { showToast('⏳ جاري التسجيل...', true); return; }
-            isSavingEnrollment = true;
+        /* ===================== التسجيل الفوري (فردي + QR) ===================== */
+        window.previewQuickEmployee = () => {
+            const raw = (document.getElementById('quickEmployeeInput')?.value || '').trim();
+            const box = document.getElementById('quickEmpPreview');
+            if (!box) return;
+            if (!raw) { box.style.display = 'none'; return; }
 
-            try {
-                const sessionCodeRaw = document.getElementById('quickSessionCode').value.trim();
-                const empIdRaw = document.getElementById('quickEmployeeId').value.trim();
-                const status = document.getElementById('quickStatus').value;
-                const scoreRaw = document.getElementById('quickScore').value.trim();
+            const matchNum = raw.match(/^\d+/);
+            const emp = matchNum ? getEmpById(matchNum[0]) : employeesList.find(e => (e.fullName || e.name || '').toLowerCase() === raw.toLowerCase());
 
-                if (!sessionCodeRaw || !empIdRaw) { showToast('⚠️ يرجى إدخال كود الجلسة وكود الموظف', true); return; }
-
-                const sessionCode = parseInt(sessionCodeRaw);
-                const employeeId = parseInt(empIdRaw);
-
-                if (isNaN(sessionCode) || isNaN(employeeId)) { showToast('❌ الأكواد يجب أن تكون أرقاماً صحيحة', true); return; }
-                if (!sessions.some(s => parseInt(s.session_code) === sessionCode)) { showToast(`❌ الجلسة ${sessionCode} غير موجودة!`, true); return; }
-                if (findExistingEnrollment(sessionCode, employeeId)) { showToast(`❌ الموظف ${employeeId} مسجل بالفعل في هذه الجلسة!`, true); return; }
-
-                const docId = `${employeeId}_${sessionCode}`;
-                const enrollmentData = {
-                    id: docId,
-                    employee_id: employeeId,
-                    session_code: sessionCode,
-                    enrollment_status: String(status),
-                    score: scoreRaw !== '' ? parseFloat(scoreRaw) : null,
-                    completion_date: new Date().toISOString().slice(0,10),
-                    feedback: '',
-                    registered_manually: true,
-                    registered_at: new Date().toISOString(),
-                    updated_at: new Date().toISOString()
-                };
-
-                // إضافة محلية قبل await (تمنع تمرير نفس التسجيل مرة ثانية)
-                enrollments.push(enrollmentData);
-                try {
-                    await DB.insert('offjob_enrollments', enrollmentData);
-                } catch (e) {
-                    enrollments = enrollments.filter(x => x.id !== docId);
-                    throw e;
+            box.style.display = 'flex';
+            if (!emp) {
+                if (matchNum) {
+                    const dup = activeSessionCode && findExistingEnrollment(activeSessionCode, matchNum[0]);
+                    box.className = 'emp-preview ' + (dup ? 'dup' : 'err');
+                    box.innerHTML = dup
+                        ? `<span>⚠️ الكود <strong>${esc(matchNum[0])}</strong> مسجل بالفعل في هذه الجلسة</span>`
+                        : `<span>⚠️ الكود <strong>${esc(matchNum[0])}</strong> غير موجود بجدول الموظفين (يمكنك تسجيله يدوياً)</span>`;
+                } else {
+                    box.className = 'emp-preview err';
+                    box.innerHTML = `<span>❌ لم يتم العثور على موظف مطابق</span>`;
                 }
+                return;
+            }
 
-                showToast(`✅ تم تسجيل الموظف بالسيرفر بنجاح`);
-                await loadAllDataFromDB();
-                document.getElementById('quickEmployeeId').value = '';
-                document.getElementById('quickScore').value = '';
+            const already = activeSessionCode && findExistingEnrollment(activeSessionCode, emp.id);
+            box.className = 'emp-preview ' + (already ? 'dup' : 'ok');
+            box.innerHTML = `
+                <div>
+                    <strong>${esc(emp.fullName || emp.name)}</strong>
+                    <span class="code-chip" style="margin-right:6px;">#${esc(emp.id)}</span>
+                    <div style="font-size:.78rem; opacity:.85; margin-top:2px;">🏢 ${esc(emp.department || '—')} ${emp.position ? '• ' + esc(emp.position) : ''}</div>
+                </div>
+                <div style="font-weight:800;">${already ? '⚠️ مسجل بالفعل في الجلسة' : '✅ جاهز للتسجيل (اضغط Enter)'}</div>
+            `;
+        };
+
+        window.quickAddEnrollment = async (empIdOverride = null) => {
+            if (isSavingEnrollment) return false;
+            const activeSessObj = findExistingSession(activeSessionCode);
+            if (!activeSessObj) {
+                showToast('⚠️ يرجى اختيار جلسة نشطة أولاً', true);
+                return false;
+            }
+            if (!isSessionActive(activeSessObj)) {
+                showToast(`🔒 الجلسة حالتها (${activeSessObj.status || 'غير نشطة'}) — التسجيل متاح للجلسات Active فقط`, true);
+                return false;
+            }
+
+            const rawVal = empIdOverride !== null
+                ? String(empIdOverride).trim()
+                : (document.getElementById('quickEmployeeInput')?.value || '').trim();
+
+            if (!rawVal) { showToast('⚠️ أدخل كود أو اسم الموظف', true); return false; }
+
+            let empId = '';
+            const numMatch = rawVal.match(/^\d+/);
+            if (numMatch) empId = numMatch[0];
+            else {
+                const byName = employeesList.find(e => (e.fullName || e.name || '').toLowerCase() === rawVal.toLowerCase());
+                if (byName) empId = String(byName.id).trim();
+            }
+
+            const employeeIdNum = parseInt(empId, 10);
+            if (!empId || isNaN(employeeIdNum)) { showToast('❌ يرجى إدخال كود موظف صحيح أو اختياره من القائمة', true); return false; }
+
+            if (findExistingEnrollment(activeSessionCode, employeeIdNum)) {
+                showToast(`⚠️ الموظف #${employeeIdNum} مسجل بالفعل في هذه الجلسة`, false, true);
+                return false;
+            }
+
+            const status = document.getElementById('quickStatus')?.value || 'Completed';
+            const scoreRaw = (document.getElementById('quickScore')?.value || '').trim();
+            const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
+            if (score !== null && (isNaN(score) || score < 0 || score > 100)) {
+                showToast('❌ الدرجة يجب أن تكون بين 0 و 100', true);
+                return false;
+            }
+
+            const docId = `${employeeIdNum}_${activeSessionCode}`;
+            const enrollmentData = {
+                id: docId,
+                employee_id: employeeIdNum,
+                session_code: String(activeSessionCode),
+                enrollment_status: String(status),
+                score,
+                completion_date: activeSessObj.session_date || todayISO(),
+                feedback: '',
+                registered_manually: true,
+                registered_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            };
+
+            isSavingEnrollment = true;
+            try {
+                enrollments.push(enrollmentData);
+                await DB.insert('offjob_enrollments', enrollmentData);
+                const emp = getEmpById(employeeIdNum);
+                showToast(`✅ تم تسجيل ${emp ? (emp.fullName || emp.name) : '#' + employeeIdNum}`);
                 renderPage();
+                setTimeout(() => {
+                    const inp = document.getElementById('quickEmployeeInput');
+                    if (inp) { inp.value = ''; inp.focus(); }
+                }, 30);
+                return true;
             } catch (err) {
+                enrollments = enrollments.filter(x => x.id !== docId);
                 console.error(err);
                 showToast('❌ فشل التسجيل - تحقق من الاتصال', true);
-            } finally {
-                isSavingEnrollment = false;
-            }
+                return false;
+            } finally { isSavingEnrollment = false; }
         };
 
-        // ===== تسجيل دفعة =====
-        window.batchAddEnrollments = async () => {
-            if (isSavingBatch) { showToast('⏳ جاري تسجيل الدفعة...', true); return; }
-            isSavingBatch = true;
+        /* ===================== التسجيل الجماعي الذكي ===================== */
+        function parseBatchCodes(rawText) {
+            const tokens = String(rawText || '').split(/[\n,\t\s;]+/).map(s => s.trim()).filter(Boolean);
+            const seen = new Set();
+            const validNew = [];
+            const duplicates = [];
+            const invalid = [];
 
-            try {
-                const sessionCodeRaw = document.getElementById('batchSessionCode').value.trim();
-                const status = document.getElementById('batchStatus').value;
-                const scoreRaw = document.getElementById('batchScore').value.trim();
-                const rawInput = document.getElementById('batchEmployeeIds').value;
-
-                if (!sessionCodeRaw) { showToast('⚠️ يرجى اختيار الجلسة أولاً', true); return; }
-                const sessionCode = parseInt(sessionCodeRaw);
-                if (!sessions.some(s => parseInt(s.session_code) === sessionCode)) { showToast(`❌ الجلسة ${sessionCode} غير موجودة!`, true); return; }
-
-                const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
-                const employeeIdsRaw = rawInput.split(/[\n,]+/).map(id => id.trim()).filter(id => id.length > 0);
-
-                let duplicateCount = 0;
-                let invalidCount = 0;
-                const newEnrollments = [];
-                const seen = new Set();
-
-                employeeIdsRaw.forEach(rawId => {
-                    const empId = parseInt(rawId);
-                    if (isNaN(empId)) { invalidCount++; return; }
-                    if (seen.has(empId)) { duplicateCount++; return; }
-                    seen.add(empId);
-
-                    if (findExistingEnrollment(sessionCode, empId)) {
-                        duplicateCount++;
-                        return;
-                    }
-
-                    const docId = `${empId}_${sessionCode}`;
-                    const enrollmentData = {
-                        id: docId,
-                        employee_id: empId,
-                        session_code: sessionCode,
-                        enrollment_status: String(status),
-                        score: score,
-                        completion_date: new Date().toISOString().slice(0,10),
-                        feedback: '',
-                        registered_manually: true,
-                        registered_at: new Date().toISOString(),
-                        updated_at: new Date().toISOString()
-                    };
-                    newEnrollments.push(enrollmentData);
-                    enrollments.push(enrollmentData); // فوري قبل await
-                });
-
-                if (newEnrollments.length > 0) {
-                    try {
-                        await DB.bulkInsert('offjob_enrollments', newEnrollments);
-                    } catch (e) {
-                        // rollback
-                        const ids = new Set(newEnrollments.map(x => x.id));
-                        enrollments = enrollments.filter(x => !ids.has(x.id));
-                        throw e;
-                    }
+            tokens.forEach(tok => {
+                const n = parseInt(tok, 10);
+                if (isNaN(n) || !/^\d+$/.test(tok)) { invalid.push(tok); return; }
+                if (seen.has(n)) { duplicates.push(n); return; }
+                seen.add(n);
+                if (activeSessionCode && findExistingEnrollment(activeSessionCode, n)) {
+                    duplicates.push(n);
+                    return;
                 }
-
-                let msg = `✅ تم تسجيل ${newEnrollments.length} موظف بنجاح بالسيرفر`;
-                if (duplicateCount > 0) msg += `، وتم تخطي ${duplicateCount} مسجل مسبقاً/مكرر`;
-                if (invalidCount > 0) msg += `، وتم تجاهل ${invalidCount} كود غير صالح`;
-                showToast(msg);
-
-                await loadAllDataFromDB();
-                document.getElementById('batchEmployeeIds').value = '';
-                document.getElementById('batchScore').value = '';
-                renderPage();
-            } catch (err) {
-                console.error(err);
-                showToast('❌ فشل تسجيل الدفعة - تحقق من الاتصال', true);
-            } finally {
-                isSavingBatch = false;
-            }
-        };
-
-        // ===== حذف تسجيل =====
-        window.deleteEnrollmentByCode = async () => {
-            if (isDeleting) return;
-            const sessionCodeRaw = document.getElementById('deleteSessionCode').value.trim();
-            const empIdRaw = document.getElementById('deleteEmployeeId').value.trim();
-
-            if (!sessionCodeRaw || !empIdRaw) { showToast('⚠️ الرجاء إدخال كود الجلسة والموظف', true); return; }
-
-            const sc = String(parseInt(sessionCodeRaw));
-            const emp = String(parseInt(empIdRaw));
-            if (sc === 'NaN' || emp === 'NaN') { showToast('❌ الأكواد يجب أن تكون أرقاماً صحيحة', true); return; }
-
-            const found = enrollments.find(e =>
-                String(e.id) === `${emp}_${sc}` ||
-                (String(e.session_code).trim() === sc && String(e.employee_id).trim() === emp)
-            );
-
-            if (!found) { showToast('❌ لم يتم العثور على تسجيل مطابِق', true); return; }
-            if (!confirm(`⚠️ هل أنت متأكد من حذف تسجيل الموظف ${emp} من الجلسة ${sc}؟`)) return;
-
-            isDeleting = true;
-            try {
-                // احذف كل نسخة بنفس (employee_id + session_code) لضمان التنظيف
-                const all = enrollments.filter(e =>
-                    String(e.session_code).trim() === sc && String(e.employee_id).trim() === emp
-                );
-                for (const r of all) {
-                    await DB.delete('offjob_enrollments', String(r.id));
-                }
-                await loadAllDataFromDB();
-                document.getElementById('deleteSessionCode').value = '';
-                document.getElementById('deleteEmployeeId').value = '';
-                showToast('✅ تم الحذف من السيرفر بنجاح');
-                renderPage();
-            } catch (err) {
-                console.error(err);
-                showToast('❌ فشل الحذف', true);
-            } finally {
-                isDeleting = false;
-            }
-        };
-
-        // ===== تصدير Excel =====
-        window.exportEnrollmentsToExcel = () => {
-            if (courses.length === 0 && sessions.length === 0 && enrollments.length === 0) {
-                showToast('⚠️ لا توجد أي بيانات حالياً لتصديرها', true); return;
-            }
-
-            const coursesData = courses.map(c => ({
-                'course_code': c.course_code || '', 'course_name': c.course_name || '', 'description': c.description || '', 'category': c.category || '', 'target_audience': c.target_audience || '', 'duration_hours': c.duration_hours || 0, 'training_type': c.training_type || 'Off Job', 'status': c.status || 'Active'
-            }));
-
-            const sessionsData = sessions.map(s => ({
-                'session_code': s.session_code || '', 'course_code': s.course_code || '', 'trainer_name': s.trainer_name || '', 'session_date': s.session_date || '', 'start_time': s.start_time || '', 'end_time': s.end_time || '', 'location': s.location || '', 'max_capacity': s.max_capacity || '', 'status': s.status || 'Active', 'notes': s.notes || ''
-            }));
-
-            const enrollmentsData = enrollments.map(e => ({
-                'employee_id': e.employee_id || '', 'session_code': e.session_code || '', 'enrollment_status': e.enrollment_status || 'Completed', 'completion_date': e.completion_date || (e.registered_at ? e.registered_at.slice(0, 10) : ''), 'score': e.score !== null && e.score !== undefined ? e.score : '', 'feedback': e.feedback || ''
-            }));
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coursesData), 'Courses');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessionsData), 'Sessions');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(enrollmentsData), 'Enrollments');
-
-            XLSX.writeFile(wb, `OffJob_System_Backup_${new Date().toISOString().slice(0,10)}.xlsx`);
-            showToast('📥 تم التصدير بنجاح');
-        };
-
-        window.showCourseSessions = (courseCode, courseName) => {
-            const relatedSessions = sessions.filter(s => String(s.course_code) === String(courseCode));
-            relatedSessions.sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
-
-            let sessionsHtml = '';
-            if (relatedSessions.length === 0) {
-                sessionsHtml = `<div class="no-sessions">📭 لا توجد جلسات مسجلة لهذا الكورس حتى الآن</div>`;
-            } else {
-                sessionsHtml = `<div class="sessions-list">`;
-                relatedSessions.forEach(session => {
-                    sessionsHtml += `
-                        <div class="session-card">
-                            <div class="session-info">
-                                <span class="session-code">🎯 ${session.session_code}</span>
-                                <span class="session-date">📅 ${session.session_date || 'غير محدد'}</span>
-                                ${session.trainer_name ? `<span class="session-trainer">👨‍🏫 المدرب: ${session.trainer_name}</span>` : ''}
-                                ${session.start_time ? `<span class="session-time">🕐 ${session.start_time} - ${session.end_time}</span>` : ''}
-                            </div>
-                            <div class="session-actions">
-                                <button onclick='window.openSessionModal(${JSON.stringify(session)})' style="background:#ed8936;">✏️ تعديل</button>
-                                <button onclick='window.deleteSession(${session.session_code})' style="background:#e53e3e;">🗑️ حذف</button>
-                            </div>
-                        </div>
-                    `;
-                });
-                sessionsHtml += `</div>`;
-            }
-
-            document.getElementById('sessionsModalTitle').innerText = `📚 جلسات كورس: ${courseCode} - ${courseName}`;
-            document.getElementById('sessionsModalContent').innerHTML = sessionsHtml;
-            document.getElementById('sessionsModal').style.display = 'flex';
-        };
-
-        function getLastCodes() {
-            let lastCourse = courses.length > 0 ? [...courses].sort((a, b) => parseInt(b.course_code) - parseInt(a.course_code))[0] : null;
-            let lastSession = sessions.length > 0 ? [...sessions].sort((a, b) => parseInt(b.session_code) - parseInt(a.session_code))[0] : null;
-            return { lastCourse, lastSession };
-        }
-
-        function renderLastCodesCard() {
-            const { lastCourse, lastSession } = getLastCodes();
-            return `
-                <div class="last-code-card">
-                    <div class="code-group">
-                        <div class="code-item"><div class="code-label">📚 آخر كود كورس</div><div class="${lastCourse ? 'code' : 'no-data'}">${lastCourse ? lastCourse.course_code : 'لا يوجد'}</div></div>
-                        <div class="code-item"><div class="code-label">🎯 آخر كود سيشن</div><div class="${lastSession ? 'code' : 'no-data'}">${lastSession ? lastSession.session_code : 'لا يوجد'}</div></div>
-                    </div>
-                </div>
-            `;
-        }
-
-        window.openCourseModal = (item = null) => {
-            document.getElementById('courseModalTitle').innerText = item ? '✏️ تعديل كورس' : '➕ إضافة كورس جديد';
-            document.getElementById('courseCode').value = item?.course_code || '';
-            document.getElementById('courseName').value = item?.course_name || '';
-            document.getElementById('courseDescription').value = item?.description || '';
-            document.getElementById('courseCategory').value = item?.category || '';
-            document.getElementById('courseTargetAudience').value = item?.target_audience || '';
-            document.getElementById('courseDuration').value = item?.duration_hours || '';
-            document.getElementById('courseTrainingType').value = item?.training_type || 'Off Job';
-            document.getElementById('courseStatus').value = item?.status || 'Active';
-            document.getElementById('courseModal').dataset.editMode = item ? 'true' : 'false';
-            document.getElementById('courseModal').dataset.oldCode = item?.course_code || '';
-            document.getElementById('courseModal').style.display = 'flex';
-        };
-
-        window.openSessionModal = (item = null) => {
-            document.getElementById('sessionModalTitle').innerText = item ? '✏️ تعديل جلسة' : '➕ إضافة جلسة جديدة';
-            document.getElementById('sessionCode').value = item?.session_code || '';
-            document.getElementById('sessionDate').value = item?.session_date || '';
-            document.getElementById('trainerName').value = item?.trainer_name || '';
-            document.getElementById('sessionStartTime').value = item?.start_time || '';
-            document.getElementById('sessionEndTime').value = item?.end_time || '';
-            document.getElementById('sessionLocation').value = item?.location || '';
-            document.getElementById('sessionMaxCapacity').value = item?.max_capacity || '';
-            document.getElementById('sessionStatus').value = item?.status || 'Active';
-            document.getElementById('sessionNotes').value = item?.notes || '';
-
-            document.getElementById('sessionCourseCode').innerHTML = '<option value="">اختر الكورس</option>' + [...courses].sort((a, b) => a.course_code - b.course_code).map(c =>
-                `<option value="${c.course_code}" ${item?.course_code == c.course_code ? 'selected' : ''}>${c.course_code} - ${c.course_name}</option>`
-            ).join('');
-
-            document.getElementById('sessionModal').dataset.editMode = item ? 'true' : 'false';
-            document.getElementById('sessionModal').dataset.oldCode = item?.session_code || '';
-            document.getElementById('sessionModal').style.display = 'flex';
-        };
-
-        window.addCourse = () => window.openCourseModal();
-        window.addSession = () => window.openSessionModal();
-        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
-
-        window.searchData = () => { searchTerm = document.getElementById('searchInput')?.value.trim() || ""; renderPage(); };
-        window.clearSearch = () => { document.getElementById('searchInput').value = ''; searchTerm = ''; renderPage(); };
-
-
-        // ===== تبويب تعديل الدرجات وبيانات الجلسة =====
-        window.switchTab = (tab) => {
-            activeTab = tab;
-            renderPage();
-        };
-
-        window.loadSessionForGrades = (codeOverride = null) => {
-            const inputVal = codeOverride !== null
-                ? String(codeOverride).trim()
-                : (document.getElementById('gradeSessionSelect')?.value.trim() || document.getElementById('gradeSessionSearchInput')?.value.trim() || '');
-
-            if (!inputVal) {
-                showToast('⚠️ يرجى إدخال أو اختيار كود الجلسة', true);
-                return;
-            }
-            const foundSession = findExistingSession(inputVal);
-            if (!foundSession) {
-                showToast(`❌ لم يتم العثور على جلسة بالكود ${inputVal}`, true);
-                return;
-            }
-            selectedGradeSessionCode = String(foundSession.session_code).trim();
-            gradeEmployeeFilter = '';
-            renderPage();
-        };
-
-        window.onGradeSessionSearchEnter = (e) => {
-            if (e.key === 'Enter') window.loadSessionForGrades();
-        };
-
-        window.onGradeDateFilterChange = (dateVal) => {
-            selectedGradeDateFilter = (dateVal || '').trim();
-            if (selectedGradeDateFilter) {
-                const matching = sessions.filter(s => String(s.session_date || '').trim() === selectedGradeDateFilter);
-                if (matching.length === 1) {
-                    selectedGradeSessionCode = String(matching[0].session_code).trim();
-                    gradeEmployeeFilter = '';
-                } else if (matching.length > 0 && selectedGradeSessionCode) {
-                    const stillMatches = matching.some(s => String(s.session_code).trim() === selectedGradeSessionCode);
-                    if (!stillMatches) selectedGradeSessionCode = '';
-                } else if (matching.length === 0) {
-                    selectedGradeSessionCode = '';
-                    showToast(`📭 لا توجد جلسات مسجلة بتاريخ ${selectedGradeDateFilter}`, false, true);
-                }
-            }
-            renderPage();
-        };
-
-        window.clearGradeDateFilter = () => {
-            selectedGradeDateFilter = '';
-            renderPage();
-        };
-
-        window.filterGradeEmployees = (val) => {
-            gradeEmployeeFilter = (val || '').trim().toLowerCase();
-            renderGradesTableBody();
-        };
-
-        window.markGradeRowDirty = (docId) => {
-            const tr = document.querySelector(`tr[data-doc-id="${docId}"]`);
-            if (tr) tr.classList.add('row-dirty');
-        };
-
-        function getSessionGradeRows() {
-            if (!selectedGradeSessionCode) return [];
-            const empMap = new Map();
-            employeesList.forEach(emp => empMap.set(String(emp.id).trim(), emp));
-
-            return enrollments
-                .filter(e => String(e.session_code).trim() === selectedGradeSessionCode)
-                .map(e => {
-                    const empId = String(e.employee_id).trim();
-                    const emp = empMap.get(empId);
-                    return {
-                        enrollment: e,
-                        empId,
-                        fullName: emp?.fullName || 'غير مسجل بجدول الموظفين',
-                        department: emp?.department || '-'
-                    };
-                })
-                .sort((a, b) => a.empId.localeCompare(b.empId, undefined, { numeric: true }));
-        }
-
-        function renderGradesTableBody() {
-            const tbody = document.getElementById('gradesTableBody');
-            if (!tbody) return;
-            const rows = getSessionGradeRows().filter(r => {
-                if (!gradeEmployeeFilter) return true;
-                return r.empId.toLowerCase().includes(gradeEmployeeFilter) ||
-                       r.fullName.toLowerCase().includes(gradeEmployeeFilter) ||
-                       r.department.toLowerCase().includes(gradeEmployeeFilter);
+                validNew.push(n);
             });
+            return { validNew, duplicates, invalid };
+        }
 
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" style="padding:2rem; color:#718096;">📭 لا يوجد موظفين مسجلين مطابقين في هذه الجلسة</td></tr>`;
-                return;
+        window.updateBatchPreview = () => {
+            const raw = document.getElementById('batchEmployeeIds')?.value || '';
+            const box = document.getElementById('batchPreviewPills');
+            if (!box) return;
+            if (!raw.trim()) { box.innerHTML = ''; return; }
+            const { validNew, duplicates, invalid } = parseBatchCodes(raw);
+            box.innerHTML = `
+                <span class="pill pill-ok">✅ جاهز للتسجيل: ${validNew.length}</span>
+                ${duplicates.length ? `<span class="pill pill-dup">⚠️ مكرر / مسجل مسبقاً: ${duplicates.length}</span>` : ''}
+                ${invalid.length ? `<span class="pill pill-bad">❌ أكواد غير صالحة: ${invalid.length}</span>` : ''}
+            `;
+        };
+
+        window.batchAddEnrollments = async () => {
+            if (isSavingBatch) return;
+            const activeSessObj = findExistingSession(activeSessionCode);
+            if (!activeSessObj) return showToast('⚠️ اختر الجلسة النشطة أولاً', true);
+            if (!isSessionActive(activeSessObj)) {
+                return showToast(`🔒 الجلسة حالتها (${activeSessObj.status || 'غير نشطة'}) — التسجيل متاح للجلسات Active فقط`, true);
             }
 
-            tbody.innerHTML = rows.map((r, idx) => {
-                const e = r.enrollment;
-                const docId = String(e.id);
-                const statusVal = e.enrollment_status || 'Completed';
-                const scoreVal = (e.score !== null && e.score !== undefined) ? e.score : '';
-                const dateVal = e.completion_date || (e.registered_at ? String(e.registered_at).slice(0, 10) : '');
-                const feedbackVal = (e.feedback || '').replace(/"/g, '&quot;');
+            const raw = document.getElementById('batchEmployeeIds')?.value || '';
+            const { validNew, duplicates, invalid } = parseBatchCodes(raw);
+            if (validNew.length === 0) return showToast('⚠️ لا توجد أكواد جديدة صالحة للتسجيل', false, true);
 
+            const status = document.getElementById('batchStatus')?.value || 'Completed';
+            const scoreRaw = (document.getElementById('batchScore')?.value || '').trim();
+            const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
+
+            const newEnrollments = validNew.map(empId => ({
+                id: `${empId}_${activeSessionCode}`,
+                employee_id: empId,
+                session_code: String(activeSessionCode),
+                enrollment_status: String(status),
+                score,
+                completion_date: activeSessObj.session_date || todayISO(),
+                feedback: '',
+                registered_manually: true,
+                registered_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            }));
+
+            isSavingBatch = true;
+            try {
+                await DB.bulkInsert('offjob_enrollments', newEnrollments);
+                enrollments.push(...newEnrollments);
+                let msg = `✅ تم تسجيل ${newEnrollments.length} موظف بنجاح`;
+                if (duplicates.length) msg += ` (تخطي ${duplicates.length} مكرر)`;
+                if (invalid.length) msg += ` (تجاهل ${invalid.length} غير صالح)`;
+                showToast(msg);
+                renderPage();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ فشل تسجيل الدفعة', true);
+            } finally { isSavingBatch = false; }
+        };
+
+        /* ===================== التسجيل المباشر بالقسم (Department Picker) ===================== */
+        window.onDeptPickerChange = (dept) => {
+            selectedDeptForPicker = dept;
+            deptPickerSearch = '';
+            deptPickedIds = new Set();
+            renderPage();
+        };
+        window.onDeptPickerSearch = (val) => {
+            deptPickerSearch = (val || '').trim().toLowerCase();
+            renderDeptPickerGrid();
+        };
+        window.toggleDeptEmp = (empId) => {
+            const idStr = String(empId);
+            if (deptPickedIds.has(idStr)) deptPickedIds.delete(idStr);
+            else deptPickedIds.add(idStr);
+            renderDeptPickerGrid();
+        };
+        window.selectAllDeptEmps = () => {
+            getDeptPickerCandidates().forEach(e => {
+                if (!findExistingEnrollment(activeSessionCode, e.id)) deptPickedIds.add(String(e.id));
+            });
+            renderDeptPickerGrid();
+        };
+        window.clearAllDeptEmps = () => {
+            deptPickedIds.clear();
+            renderDeptPickerGrid();
+        };
+        function getDeptPickerCandidates() {
+            if (!selectedDeptForPicker) return [];
+            return getActiveEmployees()
+                .filter(e => String(e.department || '').trim() === selectedDeptForPicker)
+                .filter(e => {
+                    if (!deptPickerSearch) return true;
+                    const nm = String(e.fullName || e.name || '').toLowerCase();
+                    const id = String(e.id || '').toLowerCase();
+                    return nm.includes(deptPickerSearch) || id.includes(deptPickerSearch);
+                })
+                .sort((a, b) => String(a.fullName || a.name || '').localeCompare(String(b.fullName || b.name || ''), 'en'));
+        }
+        function renderDeptPickerGrid() {
+            const grid = document.getElementById('deptEmpGrid');
+            const btn = document.getElementById('btnSaveDeptPicked');
+            if (btn) {
+                btn.disabled = deptPickedIds.size === 0;
+                btn.textContent = deptPickedIds.size > 0 ? `💾 تسجيل ${deptPickedIds.size} موظف محدد` : '💾 تسجيل المحددين';
+            }
+            if (!grid) return;
+            const list = getDeptPickerCandidates();
+            if (!selectedDeptForPicker) {
+                grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1; padding:1rem;">👆 اختر القسم لعرض موظفيه</div>';
+                return;
+            }
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1; padding:1rem;">لا يوجد موظفين مطابقين</div>';
+                return;
+            }
+            grid.innerHTML = list.map(e => {
+                const idStr = String(e.id).trim();
+                const already = activeSessionCode && Boolean(findExistingEnrollment(activeSessionCode, idStr));
+                const checked = deptPickedIds.has(idStr);
                 return `
-                    <tr data-doc-id="${docId}">
-                        <td>${idx + 1}</td>
-                        <td><strong>${r.empId}</strong></td>
-                        <td style="text-align:left; direction:ltr; font-weight:500;">${r.fullName}</td>
-                        <td>${r.department}</td>
-                        <td>
-                            <select class="grade-status-input" onchange="window.markGradeRowDirty('${docId}')">
-                                <option value="Completed" ${statusVal === 'Completed' ? 'selected' : ''}>✅ Completed</option>
-                                <option value="In Progress" ${statusVal === 'In Progress' ? 'selected' : ''}>🔄 In Progress</option>
-                                <option value="Failed" ${statusVal === 'Failed' ? 'selected' : ''}>❌ Failed</option>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="number" class="grade-score-input" min="0" max="100" step="0.5" placeholder="-" value="${scoreVal}" oninput="window.markGradeRowDirty('${docId}')">
-                        </td>
-                        <td>
-                            <input type="date" class="grade-date-input" value="${dateVal}" onchange="window.markGradeRowDirty('${docId}')">
-                        </td>
-                        <td>
-                            <input type="text" class="grade-feedback-input" placeholder="ملاحظات..." value="${feedbackVal}" oninput="window.markGradeRowDirty('${docId}')">
-                        </td>
-                        <td>
-                            <div class="row-actions">
-                                <button onclick="window.saveSingleEnrollmentEdit('${docId}')" style="background:#2b7a4b;">💾 حفظ</button>
-                                <button onclick="window.deleteEnrollmentRowFromGrades('${docId}', '${r.empId}')" style="background:#e53e3e;">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
+                    <label class="dept-emp-item ${already ? 'already' : (checked ? 'checked' : '')}">
+                        <input type="checkbox" ${already ? 'disabled checked' : (checked ? 'checked' : '')} onchange="window.toggleDeptEmp('${esc(idStr)}')">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(e.fullName || e.name || idStr)}</div>
+                            <div style="font-size:.73rem; color:#64748b;">#${esc(idStr)} ${already ? '• ✅ مسجل' : (e.position ? '• ' + esc(e.position) : '')}</div>
+                        </div>
+                    </label>
                 `;
             }).join('');
         }
 
-        function readRowValues(tr, original) {
+        window.saveDeptPickedEnrollments = async () => {
+            if (isSavingBatch || deptPickedIds.size === 0) return;
+            const activeSessObj = findExistingSession(activeSessionCode);
+            if (!activeSessObj) return showToast('⚠️ اختر جلسة نشطة أولاً', true);
+            if (!isSessionActive(activeSessObj)) {
+                return showToast(`🔒 الجلسة حالتها (${activeSessObj.status || 'غير نشطة'}) — التسجيل متاح للجلسات Active فقط`, true);
+            }
+
+            const status = document.getElementById('deptStatus')?.value || 'Completed';
+            const scoreRaw = (document.getElementById('deptScore')?.value || '').trim();
+            const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
+
+            const toInsert = [...deptPickedIds]
+                .filter(id => !findExistingEnrollment(activeSessionCode, id))
+                .map(id => ({
+                    id: `${parseInt(id, 10)}_${activeSessionCode}`,
+                    employee_id: parseInt(id, 10),
+                    session_code: String(activeSessionCode),
+                    enrollment_status: String(status),
+                    score,
+                    completion_date: activeSessObj.session_date || todayISO(),
+                    feedback: '',
+                    registered_manually: true,
+                    registered_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                }));
+
+            if (!toInsert.length) return showToast('⚠️ الموظفون المحددون مسجلون بالفعل', false, true);
+
+            isSavingBatch = true;
+            try {
+                await DB.bulkInsert('offjob_enrollments', toInsert);
+                enrollments.push(...toInsert);
+                deptPickedIds.clear();
+                showToast(`✅ تم تسجيل ${toInsert.length} موظف من قسم ${selectedDeptForPicker}`);
+                renderPage();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ فشل الحفظ', true);
+            } finally { isSavingBatch = false; }
+        };
+
+        /* ===================== حذف سجل حضور ===================== */
+        window.deleteEnrollmentById = async (docId, empId) => {
+            if (isDeleting) return;
+            if (!confirm(`⚠️ حذف تسجيل الموظف #${empId} من الجلسة؟`)) return;
+            isDeleting = true;
+            try {
+                await DB.delete('offjob_enrollments', String(docId));
+                enrollments = enrollments.filter(e => String(e.id) !== String(docId));
+                renderPage();
+                showToast(`🗑️ تم حذف تسجيل الموظف #${empId}`);
+            } catch (err) {
+                console.error(err);
+                showToast('❌ فشل الحذف', true);
+            } finally { isDeleting = false; }
+        };
+
+        /* ===================== تصدير Excel ===================== */
+        window.exportCurrentSessionExcel = () => {
+            if (!activeSessionCode) return showToast('⚠️ اختر جلسة أولاً', true);
+            const sess = findExistingSession(activeSessionCode);
+            const rows = enrollments
+                .filter(e => String(e.session_code).trim() === activeSessionCode)
+                .map((e, i) => {
+                    const emp = getEmpById(e.employee_id);
+                    return {
+                        '#': i + 1,
+                        'Session Code': e.session_code,
+                        'Course': sess ? getCourseName(sess.course_code) : '',
+                        'Date': sess?.session_date || '',
+                        'Trainer': sess?.trainer_name || '',
+                        'Employee ID': e.employee_id,
+                        'Employee Name': emp?.fullName || emp?.name || '',
+                        'Department': emp?.department || '',
+                        'Status': e.enrollment_status || 'Completed',
+                        'Score': e.score ?? '',
+                        'Feedback': e.feedback || ''
+                    };
+                });
+            if (!rows.length) return showToast('⚠️ لا يوجد حضور مسجل في هذه الجلسة', false, true);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Attendance');
+            XLSX.writeFile(wb, `Session_${activeSessionCode}_Attendance.xlsx`);
+            showToast('📥 تم تصدير كشف حضور الجلسة');
+        };
+
+        window.exportEnrollmentsToExcel = () => {
+            if (!courses.length && !sessions.length && !enrollments.length) {
+                return showToast('⚠️ لا توجد بيانات لتصديرها', true);
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(courses.map(c => ({
+                course_code: c.course_code || '', course_name: c.course_name || '', description: c.description || '',
+                category: c.category || '', target_audience: c.target_audience || '', duration_hours: c.duration_hours || 0,
+                training_type: c.training_type || 'Off Job', status: c.status || 'Active'
+            }))), 'Courses');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessions.map(s => ({
+                session_code: String(s.session_code || ''), course_code: s.course_code || '', trainer_name: s.trainer_name || '',
+                session_date: s.session_date || '', start_time: s.start_time || '', end_time: s.end_time || '',
+                location: s.location || '', max_capacity: s.max_capacity || '', status: s.status || 'Active', notes: s.notes || ''
+            }))), 'Sessions');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(enrollments.map(e => ({
+                employee_id: e.employee_id || '', session_code: String(e.session_code || ''),
+                enrollment_status: e.enrollment_status || 'Completed', completion_date: e.completion_date || '',
+                score: e.score ?? '', feedback: e.feedback || ''
+            }))), 'Enrollments');
+
+            XLSX.writeFile(wb, `OffJob_System_Backup_${todayISO()}.xlsx`);
+            showToast('📥 تم تصدير النسخة الاحتياطية بنجاح');
+        };
+
+        /* ===================== تبويب الدرجات ===================== */
+        window.loadSessionForGrades = (codeOverride = null) => {
+            const inputVal = codeOverride !== null
+                ? String(codeOverride).trim()
+                : (document.getElementById('gradeSessionSelect')?.value.trim() || document.getElementById('gradeSessionSearchInput')?.value.trim() || '');
+            if (!inputVal) return showToast('⚠️ يرجى إدخال أو اختيار كود الجلسة', true);
+            const found = findExistingSession(inputVal);
+            if (!found) return showToast(`❌ لم يتم العثور على جلسة بالكود ${inputVal}`, true);
+            selectedGradeSessionCode = String(found.session_code).trim();
+            gradeEmployeeFilter = '';
+            renderPage();
+        };
+
+        window.onGradeDateFilterChange = (val) => {
+            selectedGradeDateFilter = (val || '').trim();
+            if (selectedGradeDateFilter) {
+                const matching = getSortedSessions(selectedGradeDateFilter);
+                if (matching.length === 1) selectedGradeSessionCode = String(matching[0].session_code).trim();
+                else if (matching.length === 0) { selectedGradeSessionCode = ''; showToast(`📭 لا توجد جلسات بتاريخ ${selectedGradeDateFilter}`, false, true); }
+            }
+            renderPage();
+        };
+
+        window.applyBulkGradesUI = () => {
+            const bulkStatus = document.getElementById('bulkGradeStatus')?.value;
+            const bulkScore = document.getElementById('bulkGradeScore')?.value.trim();
+            const rows = document.querySelectorAll('#gradesTableBody tr[data-doc-id]');
+            if (!rows.length) return;
+            rows.forEach(tr => {
+                if (bulkStatus) tr.querySelector('.grade-status-input').value = bulkStatus;
+                if (bulkScore !== '') tr.querySelector('.grade-score-input').value = bulkScore;
+                tr.classList.add('row-dirty');
+            });
+            showToast('✅ تم التطبيق على الجدول — اضغط "حفظ جميع التعديلات" للتأكيد', false, true);
+        };
+
+        window.markGradeRowDirty = (docId) => {
+            document.querySelector(`tr[data-doc-id="${docId}"]`)?.classList.add('row-dirty');
+        };
+
+        function readGradeRow(tr, original) {
             const status = tr.querySelector('.grade-status-input').value;
             const scoreRaw = tr.querySelector('.grade-score-input').value.trim();
             const completionDate = tr.querySelector('.grade-date-input').value;
             const feedback = tr.querySelector('.grade-feedback-input').value.trim();
-
             let score = null;
             if (scoreRaw !== '') {
                 const parsed = parseFloat(scoreRaw);
-                if (isNaN(parsed) || parsed < 0 || parsed > 100) {
-                    throw new Error(`الدرجة (${scoreRaw}) للموظف ${original.employee_id} يجب أن تكون بين 0 و 100`);
-                }
+                if (isNaN(parsed) || parsed < 0 || parsed > 100) throw new Error(`الدرجة (${scoreRaw}) للموظف ${original.employee_id} يجب أن تكون بين 0 و 100`);
                 score = parsed;
             }
-
-            return {
-                ...original,
-                enrollment_status: String(status),
-                score,
-                completion_date: completionDate || original.completion_date || '',
-                feedback,
-                updated_at: new Date().toISOString()
-            };
+            return { ...original, enrollment_status: String(status), score, completion_date: completionDate || original.completion_date || '', feedback, updated_at: new Date().toISOString() };
         }
 
         window.saveSingleEnrollmentEdit = async (docId) => {
-            if (isSavingGrades) { showToast('⏳ جاري الحفظ...', true); return; }
+            if (isSavingGrades) return;
             const tr = document.querySelector(`tr[data-doc-id="${docId}"]`);
             const original = enrollments.find(e => String(e.id) === String(docId));
             if (!tr || !original) return;
-
             isSavingGrades = true;
             try {
-                const updated = readRowValues(tr, original);
+                const updated = readGradeRow(tr, original);
                 await DB.update('offjob_enrollments', updated);
+                const idx = enrollments.findIndex(e => String(e.id) === String(docId));
+                if (idx >= 0) enrollments[idx] = updated;
                 tr.classList.remove('row-dirty');
-                await loadAllDataFromDB();
-                renderPage();
-                showToast(`✅ تم حفظ بيانات الموظف ${original.employee_id} بنجاح`);
-            } catch (err) {
-                console.error(err);
-                showToast('❌ ' + (err.message || 'فشل الحفظ'), true);
-            } finally {
-                isSavingGrades = false;
-            }
+                showToast(`✅ تم حفظ بيانات الموظف #${original.employee_id}`);
+            } catch (err) { showToast('❌ ' + (err.message || 'فشل الحفظ'), true); }
+            finally { isSavingGrades = false; }
         };
 
         window.saveAllModifiedGrades = async () => {
-            if (isSavingGrades) { showToast('⏳ جاري الحفظ...', true); return; }
+            if (isSavingGrades) return;
             const dirtyRows = Array.from(document.querySelectorAll('#gradesTableBody tr.row-dirty'));
-            if (dirtyRows.length === 0) {
-                showToast('ℹ️ لا توجد تعديلات غير محفوظة', false, true);
-                return;
-            }
-
+            if (!dirtyRows.length) return showToast('ℹ️ لا توجد تعديلات غير محفوظة', false, true);
             isSavingGrades = true;
             try {
                 const updates = [];
                 for (const tr of dirtyRows) {
-                    const docId = tr.dataset.docId;
-                    const original = enrollments.find(e => String(e.id) === String(docId));
-                    if (!original) continue;
-                    updates.push(readRowValues(tr, original));
+                    const original = enrollments.find(e => String(e.id) === String(tr.dataset.docId));
+                    if (original) updates.push(readGradeRow(tr, original));
                 }
-
                 for (const item of updates) {
                     await DB.update('offjob_enrollments', item);
+                    const idx = enrollments.findIndex(e => String(e.id) === String(item.id));
+                    if (idx >= 0) enrollments[idx] = item;
                 }
-
-                await loadAllDataFromDB();
                 renderPage();
                 showToast(`✅ تم حفظ تعديلات ${updates.length} موظف بنجاح`);
-            } catch (err) {
-                console.error(err);
-                showToast('❌ ' + (err.message || 'فشل حفظ التعديلات'), true);
-            } finally {
-                isSavingGrades = false;
-            }
+            } catch (err) { showToast('❌ ' + (err.message || 'فشل حفظ التعديلات'), true); }
+            finally { isSavingGrades = false; }
         };
 
-        window.deleteEnrollmentRowFromGrades = async (docId, empId) => {
-            if (isDeleting) return;
-            if (!confirm(`⚠️ هل أنت متأكد من حذف تسجيل الموظف ${empId} من الجلسة ${selectedGradeSessionCode}؟`)) return;
-            isDeleting = true;
-            try {
-                await DB.delete('offjob_enrollments', String(docId));
-                await loadAllDataFromDB();
-                renderPage();
-                showToast(`🗑️ تم حذف تسجيل الموظف ${empId}`);
-            } catch (err) {
-                console.error(err);
-                showToast('❌ فشل الحذف', true);
-            } finally {
-                isDeleting = false;
+        /* ===================== التنقل بين التبويبات ===================== */
+        window.switchTab = (tab) => {
+            activeTab = tab;
+            if (tab === 'grades' && !selectedGradeSessionCode && activeSessionCode) {
+                selectedGradeSessionCode = activeSessionCode;
             }
+            renderPage();
         };
+        window.setRegMode = (mode) => { regMode = mode; renderPage(); };
+        window.setActiveSession = (code) => {
+            activeSessionCode = String(code || '').trim();
+            deptPickedIds.clear();
+            renderPage();
+        };
+        window.setSessionDateFilter = (dateVal) => {
+            sessionDateFilter = (dateVal || '').trim();
+            const list = getSortedSessions(sessionDateFilter);
+            if (list.length > 0 && !list.some(s => String(s.session_code).trim() === activeSessionCode)) {
+                const firstAct = list.find(isSessionActive) || null;
+                activeSessionCode = firstAct ? String(firstAct.session_code).trim() : '';
+            } else if (list.length === 0) {
+                activeSessionCode = '';
+            }
+            renderPage();
+        };
+        window.jumpToSession = (code, targetTab = 'register') => {
+            activeSessionCode = String(code).trim();
+            if (targetTab === 'grades') selectedGradeSessionCode = activeSessionCode;
+            activeTab = targetTab;
+            renderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
 
-        function renderGradesTab() {
-            const filteredSessions = [...sessions]
-                .filter(s => !selectedGradeDateFilter || String(s.session_date || '').trim() === selectedGradeDateFilter)
-                .sort((a, b) => parseInt(b.session_code) - parseInt(a.session_code));
-            const courseMap = new Map(courses.map(c => [String(c.course_code).trim(), c.course_name]));
+        /* ===================== رسم الواجهة ===================== */
+        function renderRegisterTab() {
+            const filteredSessions = getSortedSessions(sessionDateFilter);
+            const activeSess = activeSessionCode ? findExistingSession(activeSessionCode) : null;
+            const canRegister = activeSess && isSessionActive(activeSess);
+            const sessAttendees = activeSess
+                ? enrollments.filter(e => String(e.session_code).trim() === activeSessionCode).sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a))
+                : [];
 
-            const sessionOptions = filteredSessions.map(s => {
-                const cName = courseMap.get(String(s.course_code).trim()) || '';
-                const label = `${s.session_code}${cName ? ' - ' + cName : ''}${s.session_date ? ' (' + s.session_date + ')' : ''}`;
-                return `<option value="${s.session_code}" ${selectedGradeSessionCode === String(s.session_code).trim() ? 'selected' : ''}>${label}</option>`;
-            }).join('');
+            const cap = Number(activeSess?.max_capacity || 0);
+            const pct = cap > 0 ? Math.min(100, Math.round((sessAttendees.length / cap) * 100)) : 0;
+            const capClass = pct >= 100 ? 'full' : (pct >= 80 ? 'warn' : '');
 
-            const sessionObj = selectedGradeSessionCode ? findExistingSession(selectedGradeSessionCode) : null;
-            const sessionCourseName = sessionObj ? (courseMap.get(String(sessionObj.course_code).trim()) || '-') : '';
-            const sessionRowsCount = sessionObj ? getSessionGradeRows().length : 0;
+            const depts = [...new Set(getActiveEmployees().map(e => String(e.department || '').trim()).filter(Boolean))].sort();
 
             return `
-                <div class="grades-card">
-                    <h3>🎯 البحث عن جلسة وتعديل الدرجات وبيانات الموظفين</h3>
-                    <div class="grades-search-row">
-                        <div class="form-group" style="max-width: 220px;">
-                            <label>📅 تصفية بالتاريخ ${selectedGradeDateFilter ? `(${filteredSessions.length})` : ''}</label>
-                            <div style="display:flex; gap:0.4rem; align-items:center;">
-                                <input type="date" id="gradeSessionDateFilter" value="${selectedGradeDateFilter}" onchange="window.onGradeDateFilterChange(this.value)">
-                                ${selectedGradeDateFilter ? `<button type="button" onclick="window.clearGradeDateFilter()" style="background:#718096; padding:0.45rem 0.65rem;" title="إلغاء فلتر التاريخ">✖️</button>` : ''}
+                <!-- 1. اختيار / إنشاء الجلسة النشطة -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>🎯 الجلسة النشطة للتسجيل</span>
+                        <button class="btn btn-sm" onclick="window.openSessionModal()">⚡ جلسة جديدة بكود تلقائي</button>
+                    </div>
+                    <div class="active-session-bar">
+                        <div class="form-group" style="margin:0;">
+                            <label>📅 تصفية بالتاريخ</label>
+                            <input type="date" value="${esc(sessionDateFilter)}" onchange="window.setSessionDateFilter(this.value)">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>📝 اختر الجلسة (${filteredSessions.length})</label>
+                            <select onchange="window.setActiveSession(this.value)">
+                                <option value="">-- اختر جلسة --</option>
+                                ${filteredSessions.map(s => {
+                                    const code = String(s.session_code).trim();
+                                    const cnt = enrollments.filter(e => String(e.session_code).trim() === code).length;
+                                    const stTag = isSessionActive(s) ? '🟢 Active' : `🔒 ${s.status || 'Closed'}`;
+                                    return `<option value="${esc(code)}" ${code === activeSessionCode ? 'selected' : ''}>${esc(code)} — ${esc(getCourseName(s.course_code))} (${esc(s.session_date || '')}) [${cnt} متدرب] - ${stTag}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:.4rem;">
+                            ${sessionDateFilter ? `<button class="btn btn-gray" onclick="window.setSessionDateFilter('')">كل التواريخ</button>` : ''}
+                            ${activeSess ? `<button class="btn btn-orange" onclick="window.exportCurrentSessionExcel()" title="تصدير حضور هذه الجلسة">📥 كشف الجلسة</button>` : ''}
+                        </div>
+                    </div>
+
+                    ${activeSess ? `
+                        <div class="session-meta-box">
+                            <div><strong>🎯 الكود:</strong> <span class="code-chip">${esc(activeSess.session_code)}</span></div>
+                            <div><strong>📌 الحالة:</strong> <span class="status-badge ${canRegister ? 'st-completed' : 'st-failed'}">${esc(activeSess.status || '—')}</span></div>
+                            <div><strong>📚 الكورس:</strong> ${esc(getCourseName(activeSess.course_code))}</div>
+                            <div><strong>👨‍🏫 المدرب:</strong> ${esc(activeSess.trainer_name || '—')}</div>
+                            <div><strong>📅 التاريخ:</strong> ${esc(activeSess.session_date || '—')} (${esc(activeSess.start_time || '')} - ${esc(activeSess.end_time || '')})</div>
+                            <div><strong>📍 المكان:</strong> ${esc(activeSess.location || '—')}</div>
+                            <div class="capacity-wrap">
+                                <div style="display:flex; justify-content:space-between; font-size:.78rem; font-weight:800;">
+                                    <span>👥 الحضور: ${sessAttendees.length} / ${cap || '∞'}</span>
+                                    <span>${cap ? pct + '%' : ''}</span>
+                                </div>
+                                ${cap ? `<div class="capacity-bar"><div class="capacity-fill ${capClass}" style="width:${pct}%"></div></div>` : ''}
+                            </div>
+                        </div>
+                    ` : `<div class="empty-msg">👆 اختر جلسة من القائمة أو اضغط <strong>"⚡ جلسة جديدة بكود تلقائي"</strong> للبدء فوراً</div>`}
+                </div>
+
+                ${activeSess ? (canRegister ? `
+                <!-- 2. طرق التسجيل السريعة (تظهر فقط لو الجلسة Active) -->
+                <div class="card">
+                    <div class="reg-mode-tabs">
+                        <button class="reg-mode-btn ${regMode === 'quick' ? 'active' : ''}" onclick="window.setRegMode('quick')">⚡ تسجيل فردي فوري</button>
+                        <button class="reg-mode-btn ${regMode === 'dept' ? 'active' : ''}" onclick="window.setRegMode('dept')">🏢 اختيار بالقسم</button>
+                        <button class="reg-mode-btn ${regMode === 'batch' ? 'active' : ''}" onclick="window.setRegMode('batch')">📋 لصق جماعي (Excel)</button>
+                    </div>
+
+                    ${regMode === 'quick' ? `
+                        <div class="form-grid">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>👤 كود أو اسم الموظف (اضغط Enter للتسجيل الفوري)</label>
+                                <input type="text" id="quickEmployeeInput" list="employeesDatalist" placeholder="اكتب كود الموظف أو اسمه..." autocomplete="off"
+                                    oninput="window.previewQuickEmployee()"
+                                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.quickAddEnrollment(); }">
+                                <datalist id="employeesDatalist">
+                                    ${employeesList.map(emp => `<option value="${esc(emp.id)} - ${esc(emp.fullName || emp.name || '')}">`).join('')}
+                                </datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>📌 الحالة</label>
+                                <select id="quickStatus">
+                                    <option value="Completed">✅ مكتمل</option>
+                                    <option value="In Progress">🔄 قيد التقدم</option>
+                                    <option value="Failed">❌ راسب</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>🎯 الدرجة (اختياري)</label>
+                                <input type="number" id="quickScore" placeholder="0 - 100" min="0" max="100" step="0.5"
+                                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.quickAddEnrollment(); }">
+                            </div>
+                            <div class="form-group">
+                                <button class="btn" style="width:100%;" onclick="window.quickAddEnrollment()">➕ تسجيل فوري</button>
+                            </div>
+                        </div>
+                        <div id="quickEmpPreview" class="emp-preview" style="display:none;"></div>
+                    ` : ''}
+
+                    ${regMode === 'dept' ? `
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>🏢 اختر القسم</label>
+                                <select onchange="window.onDeptPickerChange(this.value)">
+                                    <option value="">-- اختر القسم --</option>
+                                    ${depts.map(d => `<option value="${esc(d)}" ${d === selectedDeptForPicker ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>🔍 بحث داخل القسم</label>
+                                <input type="text" placeholder="اسم أو كود..." value="${esc(deptPickerSearch)}" oninput="window.onDeptPickerSearch(this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label>📌 الحالة</label>
+                                <select id="deptStatus">
+                                    <option value="Completed">✅ مكتمل</option>
+                                    <option value="In Progress">🔄 قيد التقدم</option>
+                                    <option value="Failed">❌ راسب</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>🎯 الدرجة (اختياري)</label>
+                                <input type="number" id="deptScore" placeholder="للجميع" min="0" max="100" step="0.5">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.3rem;">
+                            <button class="btn btn-sm btn-blue" onclick="window.selectAllDeptEmps()">☑ تحديد الكل</button>
+                            <button class="btn btn-sm btn-gray" onclick="window.clearAllDeptEmps()">☐ إلغاء التحديد</button>
+                            <button class="btn btn-sm" id="btnSaveDeptPicked" onclick="window.saveDeptPickedEnrollments()" disabled>💾 تسجيل المحددين</button>
+                        </div>
+                        <div id="deptEmpGrid" class="dept-emp-grid"></div>
+                    ` : ''}
+
+                    ${regMode === 'batch' ? `
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>📌 الحالة للجميع</label>
+                                <select id="batchStatus">
+                                    <option value="Completed">✅ مكتمل</option>
+                                    <option value="In Progress">🔄 قيد التقدم</option>
+                                    <option value="Failed">❌ راسب</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>🎯 الدرجة للجميع (اختياري)</label>
+                                <input type="number" id="batchScore" placeholder="مثال: 85" min="0" max="100" step="0.5">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>🔎 اختر الجلسة من القائمة</label>
-                            <select id="gradeSessionSelect" onchange="window.loadSessionForGrades(this.value)">
-                                <option value="">-- اختر الجلسة (${filteredSessions.length}) --</option>
-                                ${sessionOptions}
-                            </select>
+                            <label>📝 الصق أكواد الموظفين (كل كود في سطر أو مفصولين بفاصلة / مسافة)</label>
+                            <textarea id="batchEmployeeIds" rows="4" style="direction:ltr;" placeholder="12336&#10;12337&#10;12338" oninput="window.updateBatchPreview()"></textarea>
+                            <div id="batchPreviewPills" class="batch-preview-pills"></div>
                         </div>
-                        <div class="form-group" style="max-width: 200px;">
-                            <label>أو ابحث بكود الجلسة مباشرة</label>
-                            <input type="number" id="gradeSessionSearchInput" placeholder="مثال: 2100" value="${selectedGradeSessionCode}" onkeyup="window.onGradeSessionSearchEnter(event)">
-                        </div>
-                        <button onclick="window.loadSessionForGrades()" style="background:#4299e1; height:40px;">🔍 عرض الموظفين</button>
+                        <button class="btn" onclick="window.batchAddEnrollments()">📥 تسجيل الدفعة الآن</button>
+                    ` : ''}
+                </div>
+                ` : `
+                <div class="card" style="background:#fef2f2; border-color:#fca5a5; color:#991b1b; font-weight:700; text-align:center;">
+                    🔒 هذه الجلسة حالتها <strong>(${esc(activeSess.status || 'Completed')})</strong> — لا يمكن إضافة موظفين جدد إلا للجلسات التي حالتها <strong>Active</strong> فقط.
+                </div>
+                `) : ''}
+
+                ${activeSess ? `
+                <!-- 3. قائمة الحضور الحية للجلسة النشطة -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>👥 المسجلون في الجلسة (${sessAttendees.length})</span>
+                        <button class="btn btn-sm btn-blue" onclick="window.jumpToSession('${esc(activeSessionCode)}', 'grades')">🎯 تعديل الدرجات والملاحظات</button>
                     </div>
-
-                    ${sessionObj ? `
-                        <div class="session-meta-bar">
-                            <div><strong>🎯 الجلسة:</strong> ${sessionObj.session_code} | <strong>📚 الكورس:</strong> ${sessionCourseName}</div>
-                            <div><strong>👨‍🏫 المدرب:</strong> ${sessionObj.trainer_name || '-'} | <strong>📅 التاريخ:</strong> ${sessionObj.session_date || '-'}</div>
-                            <div><strong>👥 المسجلين:</strong> ${sessionRowsCount}</div>
-                        </div>
-
-                        <div class="grades-toolbar">
-                            <input type="text" id="gradeEmployeeFilterInput" placeholder="🔍 تصفية بكود الموظف أو الاسم أو القسم..." value="${gradeEmployeeFilter}" oninput="window.filterGradeEmployees(this.value)">
-                            <button onclick="window.saveAllModifiedGrades()" style="background:#2b7a4b;">💾 حفظ جميع التعديلات</button>
-                        </div>
-
-                        <div class="grades-table-wrap">
-                            <table class="grades-table">
+                    ${sessAttendees.length === 0 ? `<div class="empty-msg">📭 لا يوجد متدربون مسجلون في هذه الجلسة بعد</div>` : `
+                        <div class="table-wrap">
+                            <table>
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>كود الموظف</th>
+                                        <th>الكود</th>
                                         <th>اسم الموظف</th>
                                         <th>القسم</th>
                                         <th>الحالة</th>
                                         <th>الدرجة</th>
-                                        <th>تاريخ الإتمام</th>
-                                        <th>ملاحظات</th>
                                         <th>إجراء</th>
                                     </tr>
                                 </thead>
-                                <tbody id="gradesTableBody"></tbody>
+                                <tbody>
+                                    ${sessAttendees.map((e, i) => {
+                                        const emp = getEmpById(e.employee_id);
+                                        const st = e.enrollment_status || 'Completed';
+                                        const stCls = st === 'Completed' ? 'st-completed' : (st === 'Failed' ? 'st-failed' : 'st-progress');
+                                        return `
+                                            <tr>
+                                                <td>${i + 1}</td>
+                                                <td><strong>${esc(e.employee_id)}</strong></td>
+                                                <td style="text-align:right; font-weight:700;">${esc(emp?.fullName || emp?.name || 'غير مسجل بالموظفين')}</td>
+                                                <td>${esc(emp?.department || '—')}</td>
+                                                <td><span class="status-badge ${stCls}">${esc(st)}</span></td>
+                                                <td><strong>${e.score !== null && e.score !== undefined ? e.score : '—'}</strong></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${esc(e.id)}', '${esc(e.employee_id)}')">🗑️ حذف</button>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
                             </table>
                         </div>
-                    ` : `
-                        <div class="empty-msg">👆 اختر جلسة من القائمة أو اكتب كود الجلسة لعرض الموظفين وتعديل درجاتهم وبياناتهم</div>
                     `}
+                </div>
+                ` : ''}
+            `;
+        }
+
+        function renderGradesTab() {
+            const filteredSessions = getSortedSessions(selectedGradeDateFilter);
+            const sessionObj = selectedGradeSessionCode ? findExistingSession(selectedGradeSessionCode) : null;
+            const rows = sessionObj
+                ? enrollments
+                    .filter(e => String(e.session_code).trim() === selectedGradeSessionCode)
+                    .map(e => {
+                        const emp = getEmpById(e.employee_id);
+                        return { enrollment: e, empId: String(e.employee_id).trim(), fullName: emp?.fullName || emp?.name || 'غير مسجل بالموظفين', department: emp?.department || '—' };
+                    })
+                    .filter(r => !gradeEmployeeFilter || r.empId.includes(gradeEmployeeFilter) || r.fullName.toLowerCase().includes(gradeEmployeeFilter) || r.department.toLowerCase().includes(gradeEmployeeFilter))
+                    .sort((a, b) => a.empId.localeCompare(b.empId, undefined, { numeric: true }))
+                : [];
+
+            return `
+                <div class="card">
+                    <div class="card-title"><span>🎯 تعديل الدرجات وبيانات الجلسة</span></div>
+                    <div class="form-grid" style="margin-bottom:.8rem;">
+                        <div class="form-group">
+                            <label>📅 تصفية بالتاريخ</label>
+                            <input type="date" value="${esc(selectedGradeDateFilter)}" onchange="window.onGradeDateFilterChange(this.value)">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>🔎 اختر الجلسة (${filteredSessions.length})</label>
+                            <select id="gradeSessionSelect" onchange="window.loadSessionForGrades(this.value)">
+                                <option value="">-- اختر الجلسة --</option>
+                                ${filteredSessions.map(s => {
+                                    const code = String(s.session_code).trim();
+                                    return `<option value="${esc(code)}" ${code === selectedGradeSessionCode ? 'selected' : ''}>${esc(code)} — ${esc(getCourseName(s.course_code))} (${esc(s.session_date || '')})</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>أو اكتب كود الجلسة</label>
+                            <input type="text" id="gradeSessionSearchInput" placeholder="مثال: 26122026001" value="${esc(selectedGradeSessionCode)}" onkeyup="if(event.key==='Enter') window.loadSessionForGrades()">
+                        </div>
+                    </div>
+
+                    ${sessionObj ? `
+                        <div class="session-meta-box" style="margin-bottom:1rem;">
+                            <div><strong>🎯 الجلسة:</strong> <span class="code-chip">${esc(sessionObj.session_code)}</span></div>
+                            <div><strong>📚 الكورس:</strong> ${esc(getCourseName(sessionObj.course_code))}</div>
+                            <div><strong>👨‍🏫 المدرب:</strong> ${esc(sessionObj.trainer_name || '—')}</div>
+                            <div><strong>👥 المسجلين:</strong> ${rows.length}</div>
+                        </div>
+
+                        <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.85rem; background:#f8fafc; padding:.7rem; border-radius:.8rem; border:1px solid #e2e8f0;">
+                            <input type="text" style="max-width:240px;" placeholder="🔍 تصفية بالاسم أو الكود..." value="${esc(gradeEmployeeFilter)}" oninput="window.gradeFilterChanged(this.value)">
+                            <div style="display:flex; gap:.4rem; flex-wrap:wrap; align-items:center;">
+                                <select id="bulkGradeStatus" style="width:auto;">
+                                    <option value="">تطبيق حالة للجميع...</option>
+                                    <option value="Completed">✅ Completed</option>
+                                    <option value="In Progress">🔄 In Progress</option>
+                                    <option value="Failed">❌ Failed</option>
+                                </select>
+                                <input type="number" id="bulkGradeScore" style="width:110px;" placeholder="درجة للجميع" min="0" max="100" step="0.5">
+                                <button class="btn btn-sm btn-blue" onclick="window.applyBulkGradesUI()">⚡ تطبيق للكل</button>
+                                <button class="btn btn-sm" onclick="window.saveAllModifiedGrades()">💾 حفظ جميع التعديلات</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th><th>كود الموظف</th><th>الاسم</th><th>القسم</th><th>الحالة</th><th>الدرجة</th><th>تاريخ الإتمام</th><th>ملاحظات</th><th>إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesTableBody">
+                                    ${rows.length === 0 ? `<tr><td colspan="9" class="empty-msg">📭 لا يوجد موظفين مسجلين في هذه الجلسة</td></tr>` : rows.map((r, idx) => {
+                                        const e = r.enrollment;
+                                        const docId = String(e.id);
+                                        const st = e.enrollment_status || 'Completed';
+                                        const scoreVal = e.score ?? '';
+                                        const dateVal = e.completion_date || '';
+                                        return `
+                                            <tr data-doc-id="${esc(docId)}">
+                                                <td>${idx + 1}</td>
+                                                <td><strong>${esc(r.empId)}</strong></td>
+                                                <td style="text-align:right; font-weight:700;">${esc(r.fullName)}</td>
+                                                <td>${esc(r.department)}</td>
+                                                <td>
+                                                    <select class="grade-status-input" onchange="window.markGradeRowDirty('${esc(docId)}')">
+                                                        <option value="Completed" ${st === 'Completed' ? 'selected' : ''}>✅ Completed</option>
+                                                        <option value="In Progress" ${st === 'In Progress' ? 'selected' : ''}>🔄 In Progress</option>
+                                                        <option value="Failed" ${st === 'Failed' ? 'selected' : ''}>❌ Failed</option>
+                                                    </select>
+                                                </td>
+                                                <td><input type="number" class="grade-score-input" style="width:80px;" min="0" max="100" step="0.5" value="${esc(scoreVal)}" oninput="window.markGradeRowDirty('${esc(docId)}')"></td>
+                                                <td><input type="date" class="grade-date-input" style="width:135px;" value="${esc(dateVal)}" onchange="window.markGradeRowDirty('${esc(docId)}')"></td>
+                                                <td><input type="text" class="grade-feedback-input" style="min-width:130px;" value="${esc(e.feedback || '')}" oninput="window.markGradeRowDirty('${esc(docId)}')"></td>
+                                                <td>
+                                                    <div class="row-actions">
+                                                        <button class="btn btn-sm" onclick="window.saveSingleEnrollmentEdit('${esc(docId)}')">💾</button>
+                                                        <button class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${esc(docId)}', '${esc(r.empId)}')">🗑️</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : `<div class="empty-msg">👆 اختر جلسة لعرض الموظفين وتعديل درجاتهم</div>`}
                 </div>
             `;
         }
 
+        function renderManageTab() {
+            const q = manageSearch.toLowerCase();
+            const filteredSessions = getSortedSessions().filter(s =>
+                !q ||
+                String(s.session_code).toLowerCase().includes(q) ||
+                getCourseName(s.course_code).toLowerCase().includes(q) ||
+                String(s.trainer_name || '').toLowerCase().includes(q) ||
+                String(s.session_date || '').includes(q)
+            );
+            const filteredCourses = [...courses]
+                .filter(c => !q || String(c.course_code).includes(q) || String(c.course_name || '').toLowerCase().includes(q) || String(c.category || '').toLowerCase().includes(q))
+                .sort((a, b) => Number(b.course_code) - Number(a.course_code));
+
+            return `
+                <div class="card">
+                    <div class="card-title">
+                        <span>🔍 البحث في الجلسات والكورسات</span>
+                        <input type="text" style="max-width:320px;" placeholder="ابحث بكود السيشن، الكورس، المدرب، التاريخ..." value="${esc(manageSearch)}" oninput="window.onManageSearch(this.value)">
+                    </div>
+
+                    <h4 style="color:var(--ld-primary,#1e3a5f); margin-bottom:.6rem;">🎯 الجلسات (${filteredSessions.length})</h4>
+                    <div class="table-wrap" style="margin-bottom:1.4rem; max-height:360px; overflow-y:auto;">
+                        <table>
+                            <thead>
+                                <tr><th>كود الجلسة</th><th>الكورس</th><th>التاريخ</th><th>المدرب</th><th>الوقت</th><th>الحالة</th><th>الحضور</th><th>إجراءات</th></tr>
+                            </thead>
+                            <tbody>
+                                ${filteredSessions.slice(0, 100).map(s => {
+                                    const code = String(s.session_code).trim();
+                                    const cnt = enrollments.filter(e => String(e.session_code).trim() === code).length;
+                                    const isAct = isSessionActive(s);
+                                    return `
+                                        <tr>
+                                            <td><span class="code-chip">${esc(code)}</span></td>
+                                            <td style="text-align:right; font-weight:700;">${esc(getCourseName(s.course_code))}</td>
+                                            <td>${esc(s.session_date || '—')}</td>
+                                            <td>${esc(s.trainer_name || '—')}</td>
+                                            <td style="direction:ltr;">${esc(s.start_time || '')} - ${esc(s.end_time || '')}</td>
+                                            <td><span class="status-badge ${isAct ? 'st-completed' : 'st-progress'}">${esc(s.status || '—')}</span></td>
+                                            <td><strong>${cnt}</strong> / ${esc(s.max_capacity || '—')}</td>
+                                            <td>
+                                                <div class="row-actions">
+                                                    ${isAct ? `<button class="btn btn-sm" onclick="window.jumpToSession('${esc(code)}', 'register')">⚡ تسجيل حضور</button>` : ''}
+                                                    <button class="btn btn-sm btn-blue" onclick="window.jumpToSession('${esc(code)}', 'grades')">🎯 الدرجات</button>
+                                                    <button class="btn btn-sm btn-orange" onclick='window.openSessionModal(${JSON.stringify(s).replace(/'/g, "&#39;")})'>✏️</button>
+                                                    <button class="btn btn-sm btn-red" onclick="window.deleteSession('${esc(code)}')">🗑️</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4 style="color:var(--ld-primary,#1e3a5f); margin-bottom:.6rem;">📚 الكورسات (${filteredCourses.length})</h4>
+                    <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
+                        <table>
+                            <thead>
+                                <tr><th>الكود</th><th>اسم الكورس</th><th>التصنيف</th><th>الساعات</th><th>النوع</th><th>إجراءات</th></tr>
+                            </thead>
+                            <tbody>
+                                ${filteredCourses.map(c => `
+                                    <tr>
+                                        <td><span class="code-chip">${esc(c.course_code)}</span></td>
+                                        <td style="text-align:right; font-weight:700;">${esc(c.course_name)}</td>
+                                        <td>${esc(c.category || '—')}</td>
+                                        <td>${esc(c.duration_hours || 0)}</td>
+                                        <td>${esc(c.training_type || 'Off Job')}</td>
+                                        <td>
+                                            <div class="row-actions">
+                                                <button class="btn btn-sm btn-orange" onclick='window.openCourseModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'>✏️ تعديل</button>
+                                                <button class="btn btn-sm btn-red" onclick="window.deleteCourse('${esc(c.course_code)}')">🗑️ حذف</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.gradeFilterChanged = (val) => { gradeEmployeeFilter = (val || '').trim().toLowerCase(); renderPage(); };
+        window.onManageSearch = (val) => { manageSearch = (val || '').trim(); renderPage(); };
+
         function renderPage() {
+            const nextAutoCode = generateSessionCodeForDate(todayISO());
+            const todayCount = sessions.filter(s => String(s.session_date || '').trim() === todayISO()).length;
             const totalDup = lastDuplicatesInfo.courses + lastDuplicatesInfo.sessions + lastDuplicatesInfo.enrollments;
+
             const dupBanner = totalDup > 0 ? `
-                <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:1rem; padding:1rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem;">
-                    <div style="color:#92400e; font-weight:bold; font-size:0.9rem;">
+                <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:1rem; padding:.85rem 1rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem;">
+                    <div style="color:#92400e; font-weight:700; font-size:.88rem;">
                         ⚠️ تم اكتشاف <strong>${totalDup}</strong> سجل مكرر في قاعدة البيانات (كورسات: ${lastDuplicatesInfo.courses} | جلسات: ${lastDuplicatesInfo.sessions} | تسجيلات: ${lastDuplicatesInfo.enrollments})
                     </div>
-                    <button onclick="window.cleanupDuplicates()" style="background:#dc2626; padding:0.5rem 1rem; font-size:0.8rem;">🧹 تنظيف التكرارات من قاعدة البيانات</button>
+                    <button class="btn btn-sm btn-red" onclick="window.cleanupDuplicates()">🧹 تنظيف التكرارات</button>
                 </div>
             ` : '';
 
-            const tabsHtml = `
-                <div class="tabs-bar">
-                    <button class="tab-btn ${activeTab === 'main' ? 'active' : ''}" onclick="window.switchTab('main')">📝 التسجيل والإدارة</button>
-                    <button class="tab-btn ${activeTab === 'grades' ? 'active' : ''}" onclick="window.switchTab('grades')">🎯 تعديل الدرجات وبيانات الجلسة</button>
-                </div>
-            `;
-
-            const mainTabHtml = `
-
-                <div class="enrollment-card">
-                    <h3>⚡ تسجيل سريع لمتدرب</h3>
-                    <div class="enrollment-form">
-                        <div class="form-group">
-                            <label>📝 كود الجلسة</label>
-                            <input type="number" id="quickSessionCode" placeholder="مثال: 2100" list="sessionsList">
-                            <datalist id="sessionsList">${[...sessions].sort((a, b) => a.session_code - b.session_code).map(s => `<option value="${s.session_code}">${s.session_code}</option>`).join('')}</datalist>
-                        </div>
-                        <div class="form-group">
-                            <label>👤 كود الموظف</label>
-                            <input type="number" id="quickEmployeeId" placeholder="مثال: 12230" list="employeesDatalist">
-                            <datalist id="employeesDatalist">${employeesList.map(emp => `<option value="${emp.id}">${emp.id} - ${emp.fullName || ''}</option>`).join('')}</datalist>
-                        </div>
-                        <div class="form-group">
-                            <label>📌 الحالة</label>
-                            <select id="quickStatus"><option value="Completed">✅ مكتمل</option><option value="In Progress">🔄 قيد التقدم</option><option value="Failed">❌ راسب</option></select>
-                        </div>
-                        <div class="form-group"><label>🎯 الدرجة (اختياري)</label><input type="number" id="quickScore" placeholder="مثال: 85" min="0" max="100"></div>
-                        <button onclick="window.quickAddEnrollment()">➕ تسجيل</button>
-                    </div>
-                </div>
-
-                <div class="enrollment-card">
-                    <h3>📋 تسجيل متعدد (دفعة واحدة)</h3>
-                    <div class="enrollment-form">
-                        <div class="form-group">
-                            <label>📝 كود الجلسة</label>
-                            <select id="batchSessionCode"><option value="">اختر الجلسة</option>${[...sessions].sort((a, b) => a.session_code - b.session_code).map(s => `<option value="${s.session_code}">${s.session_code}</option>`).join('')}</select>
-                        </div>
-                        <div class="form-group">
-                            <label>📌 الحالة</label>
-                            <select id="batchStatus"><option value="Completed">✅ مكتمل</option><option value="In Progress">🔄 قيد التقدم</option><option value="Failed">❌ راسب</option></select>
-                        </div>
-                        <div class="form-group"><label>🎯 الدرجة للجميع (اختياري)</label><input type="number" id="batchScore" placeholder="مثال: 85"></div>
-                    </div>
-                    <div class="batch-input-area">
-                        <label>📝 أكواد الموظفين (كل كود في سطر منفصل)</label>
-                        <textarea id="batchEmployeeIds" rows="3" placeholder="12336&#10;12337&#10;12338"></textarea>
-                        <button onclick="window.batchAddEnrollments()">📥 تسجيل الجميع بالسيرفر</button>
-                    </div>
-                </div>
-
-                <div class="delete-enroll-card">
-                    <h3>🗑️ حذف تسجيل موظف من جلسة</h3>
-                    <div class="delete-enroll-form">
-                        <div class="form-group"><label>📝 كود الجلسة</label><input type="number" id="deleteSessionCode" placeholder="مثال: 2100"></div>
-                        <div class="form-group"><label>👤 كود الموظف</label><input type="number" id="deleteEmployeeId" placeholder="مثال: 12306"></div>
-                        <button onclick="window.deleteEnrollmentByCode()">🗑️ حذف التسجيل</button>
-                    </div>
-                </div>
-
-                <div class="action-bar">
-                    <div class="search-box">
-                        <input type="text" id="searchInput" placeholder="🔍 بحث في الكورسات..." value="${searchTerm}" onkeyup="if(event.key==='Enter') window.searchData()">
-                        <button onclick="window.searchData()">بحث</button>
-                        ${searchTerm ? '<button onclick="window.clearSearch()" style="background:#718096;">✖️ إلغاء</button>' : ''}
-                    </div>
-                    <div class="action-buttons">
-                        <button onclick="window.addCourse()" style="background:#2b7a4b;">📚 إضافة كورس</button>
-                        <button onclick="window.addSession()" style="background:#4299e1;">🎯 إضافة جلسة</button>
-                        <button onclick="window.refreshFromLocal()" style="background:#9f7aea;">🔄 تحديث من السيرفر</button>
-                        <button onclick="window.exportEnrollmentsToExcel()" style="background:#ed8936;">📤 تصدير لـ Excel</button>
-                        <button onclick="window.cleanupDuplicates()" style="background:#dc2626;">🧹 تنظيف التكرارات</button>
-                    </div>
-                </div>
-            `;
-
             const html = `
-                ${renderLastCodesCard()}
+                <!-- شريط التبويبات والأدوات المستقل -->
+                <div class="toolbar-bar">
+                    <div class="toolbar-group">
+                        <button class="tb-tab ${activeTab === 'register' ? 'active' : ''}" onclick="window.switchTab('register')">⚡ التسجيل السريع</button>
+                        <button class="tb-tab ${activeTab === 'grades' ? 'active' : ''}" onclick="window.switchTab('grades')">🎯 الدرجات والتقييم</button>
+                        <button class="tb-tab ${activeTab === 'manage' ? 'active' : ''}" onclick="window.switchTab('manage')">📚 الكورسات والجلسات</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="tb-add-session" onclick="window.openSessionModal()">➕ جلسة جديدة</button>
+                        <button class="tb-add-course" onclick="window.openCourseModal()">📚 كورس جديد</button>
+                        <button class="tb-refresh" onclick="window.refreshFromLocal()">🔄 تحديث</button>
+                        <button class="tb-export" onclick="window.exportEnrollmentsToExcel()">📤 نسخة Excel</button>
+                        ${totalDup > 0 ? `<button class="tb-clean" onclick="window.cleanupDuplicates()">🧹 تنظيف</button>` : ''}
+                    </div>
+                </div>
+
+                <!-- شريط الملخص وكود السيشن القادم -->
+                <div class="top-kpi-bar">
+                    <div class="kpi-item">
+                        <div class="kpi-label">✨ كود الجلسة التلقائي القادم لليوم</div>
+                        <div class="kpi-val">${esc(nextAutoCode)}</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">📅 جلسات اليوم</div>
+                        <div class="kpi-val">${todayCount}</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">🎯 إجمالي الجلسات</div>
+                        <div class="kpi-val">${sessions.length}</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">👥 إجمالي التسجيلات</div>
+                        <div class="kpi-val">${enrollments.length}</div>
+                    </div>
+                </div>
+
                 ${dupBanner}
-                ${tabsHtml}
-                ${activeTab === 'grades' ? renderGradesTab() : mainTabHtml}
+                ${activeTab === 'register' ? renderRegisterTab() : (activeTab === 'grades' ? renderGradesTab() : renderManageTab())}
             `;
+
             document.getElementById('content').innerHTML = html;
-            if (activeTab === 'grades' && selectedGradeSessionCode) {
-                renderGradesTableBody();
-            }
+            if (activeTab === 'register' && regMode === 'dept') renderDeptPickerGrid();
         }
 
-        async function logout() {
-            await signOut(auth);
-            window.location.href = 'login.html';
-        }
-        window.logout = logout;
-
+        /* ===================== التشغيل ===================== */
         onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user;
-                try {
-                    const dup = await loadAllDataFromDB();
+            if (!user) { window.location.href = 'login.html'; return; }
+            currentUser = user;
+            try {
+                const dup = await loadAllDataFromDB();
 
-                    document.getElementById('app').innerHTML = `
-                        <div class="navbar">
-                            <div class="logo"><h2>🎓 <span>نظام</span> إدارة التعليم والتطوير - <span style="color:#4299e1;">📘 تسجيل تدريبات -Off Job</span></h2></div>
-                            <div class="nav-links">
-                                <a href="index.html" class="home">🏠 الرئيسية</a>
-                                <button onclick="logout()" class="logout">🚪 تسجيل خروج</button>
+                document.getElementById('app').innerHTML = `
+                    <div class="container"><div id="content"></div></div>
+
+                    <!-- مودال الكورس -->
+                    <div id="courseModal" class="modal" onclick="if(event.target===this) window.closeModal('courseModal')">
+                        <div class="modal-content">
+                            <h3 id="courseModalTitle">إضافة كورس</h3>
+                            <div class="form-grid">
+                                <div class="form-group"><label>كود الكورس *</label><input type="number" id="courseCode" required></div>
+                                <div class="form-group"><label>⏱️ مدة الساعات *</label><input type="number" id="courseDuration" step="0.5" min="0.5" required></div>
+                            </div>
+                            <div class="form-group"><label>اسم الكورس *</label><input type="text" id="courseName" required></div>
+                            <div class="form-grid">
+                                <div class="form-group"><label>التصنيف *</label>
+                                    <select id="courseCategory" required>
+                                        <option value="">-- اختر --</option>
+                                        <option value="Compliance">Compliance</option>
+                                        <option value="Service">Service</option>
+                                        <option value="Soft Skills">Soft Skills</option>
+                                        <option value="Technical">Technical</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label>نوع التدريب *</label>
+                                    <select id="courseTrainingType" required>
+                                        <option value="Off Job">Off Job</option>
+                                        <option value="Outsourced">Outsourced</option>
+                                        <option value="Online">Online</option>
+                                        <option value="Blended">Blended</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group"><label>الجمهور المستهدف *</label><input type="text" id="courseTargetAudience" required></div>
+                                <div class="form-group"><label>الحالة *</label>
+                                    <select id="courseStatus" required>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                        <option value="Archived">Archived</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group"><label>الوصف</label><textarea id="courseDescription" rows="2"></textarea></div>
+                            <div class="modal-buttons">
+                                <button class="btn" onclick="window.saveCourse()">💾 حفظ</button>
+                                <button class="btn btn-gray" onclick="window.closeModal('courseModal')">❌ إلغاء</button>
                             </div>
                         </div>
-                        <div class="container">
-                            <div id="content"></div>
-                        </div>
+                    </div>
 
-                        <div id="courseModal" class="modal">
-                            <div class="modal-content">
-                                <h3 id="courseModalTitle">إضافة كورس</h3>
-                                <div class="form-group"><label>كود الكورس <span style="color:red;">*</span></label><input type="number" id="courseCode" required></div>
-                                <div class="form-group"><label>اسم الكورس <span style="color:red;">*</span></label><input type="text" id="courseName" required></div>
-                                <div class="form-group"><label>الوصف</label><textarea id="courseDescription" rows="2"></textarea></div>
-                                <div class="form-group"><label>التصنيف <span style="color:red;">*</span></label><select id="courseCategory" required><option value="">-- اختر --</option><option value="Compliance">Compliance</option><option value="Service">Service</option><option value="Soft Skills">Soft Skills</option></select></div>
-                                <div class="form-group"><label>الجمهور المستهدف <span style="color:red;">*</span></label><input type="text" id="courseTargetAudience" required></div>
-                                <div class="form-group"><label>⏱️ مدة الساعات <span style="color:red;">*</span></label><input type="number" id="courseDuration" step="0.5" min="0.5" required></div>
-                                <div class="form-group"><label>نوع التدريب <span style="color:red;">*</span></label><select id="courseTrainingType" required><option value="Off Job">Off Job</option><option value="Outsourced">Outsourced</option><option value="Online">Online</option><option value="Blended">Blended</option></select></div>
-                                <div class="form-group"><label>الحالة <span style="color:red;">*</span></label><select id="courseStatus" required><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="Archived">Archived</option></select></div>
-                                <div class="modal-buttons"><button onclick="window.saveCourse()">💾 حفظ</button><button onclick="window.closeModal('courseModal')" style="background:#a0aec0;">❌ إلغاء</button></div>
+                    <!-- مودال الجلسة -->
+                    <div id="sessionModal" class="modal" onclick="if(event.target===this) window.closeModal('sessionModal')">
+                        <div class="modal-content">
+                            <h3 id="sessionModalTitle">إضافة جلسة</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>📅 تاريخ الجلسة *</label>
+                                    <input type="date" id="sessionDate" required onchange="window.onSessionDateInput()">
+                                </div>
+                                <div class="form-group">
+                                    <label>🎯 كود الجلسة (تلقائي)</label>
+                                    <input type="text" id="sessionCode" style="direction:ltr; font-weight:800; font-family:monospace;" required>
+                                </div>
+                            </div>
+                            <div class="form-group"><label>📚 الكورس التابع له *</label><select id="sessionCourseCode" required></select></div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>👨‍🏫 المدرب *</label>
+                                    <input type="text" id="trainerName" list="trainersDatalist" required>
+                                    <datalist id="trainersDatalist"></datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label>📍 الموقع *</label>
+                                    <input type="text" id="sessionLocation" list="locationsDatalist" required>
+                                    <datalist id="locationsDatalist"></datalist>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group"><label>🕐 البداية *</label><input type="time" id="sessionStartTime" required></div>
+                                <div class="form-group"><label>🕐 النهاية *</label><input type="time" id="sessionEndTime" required></div>
+                                <div class="form-group"><label>👥 السعة القصوى *</label><input type="number" id="sessionMaxCapacity" min="1" required></div>
+                                <div class="form-group"><label>الحالة *</label>
+                                    <select id="sessionStatus" required>
+                                        <option value="Active">Active</option>
+                                        <option value="Scheduled">Scheduled</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group"><label>ملاحظات</label><textarea id="sessionNotes" rows="2"></textarea></div>
+                            <div class="modal-buttons">
+                                <button class="btn" onclick="window.saveSession()">💾 حفظ وتفعيل الجلسة</button>
+                                <button class="btn btn-gray" onclick="window.closeModal('sessionModal')">❌ إلغاء</button>
                             </div>
                         </div>
+                    </div>
+                `;
 
-                        <div id="sessionModal" class="modal">
-                            <div class="modal-content">
-                                <h3 id="sessionModalTitle">إضافة جلسة</h3>
-                                <div class="form-group"><label>كود الجلسة <span style="color:red;">*</span></label><input type="number" id="sessionCode" required></div>
-                                <div class="form-group"><label>الكورس التابع له <span style="color:red;">*</span></label><select id="sessionCourseCode" required></select></div>
-                                <div class="form-group"><label>👨‍🏫 المدرب <span style="color:red;">*</span></label><input type="text" id="trainerName" required></div>
-                                <div class="form-group"><label>📅 التاريخ <span style="color:red;">*</span></label><input type="date" id="sessionDate" required></div>
-                                <div class="form-group"><label>🕐 وقت البداية <span style="color:red;">*</span></label><input type="time" id="sessionStartTime" required></div>
-                                <div class="form-group"><label>🕐 وقت النهاية <span style="color:red;">*</span></label><input type="time" id="sessionEndTime" required></div>
-                                <div class="form-group"><label>📍 الموقع <span style="color:red;">*</span></label><input type="text" id="sessionLocation" required></div>
-                                <div class="form-group"><label>👥 السعة القصوى <span style="color:red;">*</span></label><input type="number" id="sessionMaxCapacity" min="1" required></div>
-                                <div class="form-group"><label>الحالة <span style="color:red;">*</span></label><select id="sessionStatus" required><option value="Active">Active</option><option value="Cancelled">Cancelled</option><option value="Completed">Completed</option><option value="Scheduled">Scheduled</option></select></div>
-                                <div class="form-group"><label>ملاحظات</label><textarea id="sessionNotes" rows="2"></textarea></div>
-                                <div class="modal-buttons"><button onclick="window.saveSession()">💾 حفظ</button><button onclick="window.closeModal('sessionModal')" style="background:#a0aec0;">❌ إلغاء</button></div>
-                            </div>
-                        </div>
-
-                        <div id="sessionsModal" class="modal">
-                            <div class="modal-content">
-                                <h3 id="sessionsModalTitle" style="color:#1e3a5f;">جلسات الكورس</h3>
-                                <div id="sessionsModalContent"></div>
-                                <div class="modal-buttons"><button onclick="window.closeModal('sessionsModal')" style="background:#a0aec0;">❌ إغلاق</button></div>
-                            </div>
-                        </div>
-
-                        <div class="footer"><p>© 2026 نظام إدارة التعليم والتطوير - Off Job</p></div>
-                    `;
-                    renderPage();
-
-                    if (dup > 0) {
-                        setTimeout(() => showToast(`⚠️ يوجد ${dup} سجلات مكررة في القاعدة - اضغط زر "تنظيف التكرارات"`, false, true), 800);
-                    }
-                } catch(error) {
-                    console.error(error);
-                    document.getElementById('app').innerHTML = `<div style="text-align:center; padding:50px; color:#e53e3e;">❌ خطأ في الاتصال بقاعدة البيانات</div>`;
-                }
-            } else {
-                window.location.href = 'login.html';
+                renderPage();
+                if (dup > 0) setTimeout(() => showToast(`⚠️ يوجد ${dup} سجل مكرر في القاعدة`, false, true), 700);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('app').innerHTML = `<div style="text-align:center; padding:50px; color:#dc2626; font-weight:700;">❌ خطأ في الاتصال بقاعدة البيانات</div>`;
             }
         });
     </script>
 
-<div id="offQrModal" style="display:none; position:fixed; inset:0; background:rgba(10,22,48,0.62); z-index:2500; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#fff; border-radius:16px; max-width:440px; width:100%; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.3); direction:rtl;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #dce4f0; padding-bottom:8px;">
-      <strong style="color:#0B2A6B;">📷 مسح QR / باركود كارنيه الموظف (Off-Job)</strong>
-      <button type="button" id="btnCloseOffQr" style="border:1px solid #dce4f0; background:#fff; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">✖ إغلاق</button>
-    </div>
-    <div id="offQrReader" style="width:100%; min-height:220px; background:#0f172a; border-radius:10px; overflow:hidden;"></div>
-    <div id="offQrStatus" style="margin-top:8px; font-size:0.84rem; font-weight:700; color:#0B2A6B; text-align:center;">وجّه الكاميرا إلى باركود / QR الموظف...</div>
-  </div>
-</div>
-<script>
-  (function() {
-    let scanner = null, lastScan = { t: '', ts: 0 };
-    async function closeModal() {
-      const m = document.getElementById('offQrModal');
-      if (m) m.style.display = 'none';
-      if (scanner) { try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
-    }
-    async function openOffQr() {
-      if (typeof Html5Qrcode === 'undefined') return alert('مكتبة مسح QR تحتاج اتصال إنترنت.');
-      const m = document.getElementById('offQrModal');
-      const st = document.getElementById('offQrStatus');
-      m.style.display = 'flex';
-      st.textContent = '📷 جاري تشغيل الكاميرا...';
-      try {
-        scanner = new Html5Qrcode('offQrReader');
-        await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 180 } }, (decoded) => {
-          const now = Date.now();
-          if (lastScan.t === decoded && now - lastScan.ts < 2000) return;
-          lastScan = { t: decoded, ts: now };
-          const mId = String(decoded).match(/\d{3,8}/);
-          const empId = mId ? mId[0] : String(decoded).trim();
-          const inp = document.getElementById('quickEmployeeId');
-          const batch = document.getElementById('batchEmployeeIds');
-          if (inp) {
-            inp.value = empId;
-            inp.dispatchEvent(new Event('input', { bubbles: true }));
-            inp.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-          if (batch) {
-            const lines = batch.value.split(/\s+/).filter(Boolean);
-            if (!lines.includes(empId)) batch.value = (lines.concat(empId)).join('\n');
-          }
-          st.textContent = `✅ تم التقاط الكود: ${empId} (أُضيف للإدخال السريع والجماعي)`;
-        });
-      } catch (e) { st.textContent = '❌ تعذر فتح الكاميرا: ' + (e?.message || e); }
-    }
-    document.getElementById('btnCloseOffQr')?.addEventListener('click', closeModal);
-    // زر عائم أنيق لمسح QR في صفحة تسجيل Off-Job
-    const fab = document.createElement('button');
-    fab.type = 'button';
-    fab.innerHTML = '📷 مسح QR للحضور';
-    fab.style.cssText = 'position:fixed; bottom:24px; left:24px; z-index:1200; background:linear-gradient(135deg,#0B2A6B,#163d8f); color:#fff; border:2px solid #D89A2B; padding:11px 18px; border-radius:999px; font-weight:800; font-family:inherit; cursor:pointer; box-shadow:0 10px 26px rgba(11,42,107,0.32);';
-    fab.addEventListener('click', openOffQr);
-    document.body.appendChild(fab);
-  })();
-</script>
+    <!-- QR Scanner مع دعم التسجيل الفوري التلقائي -->
+    <script>
+      (function() {
+        let scanner = null, lastScan = { t: '', ts: 0 };
+        async function closeModal() {
+          const m = document.getElementById('offQrModal');
+          if (m) m.style.display = 'none';
+          if (scanner) { try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
+        }
+        async function openOffQr() {
+          if (typeof Html5Qrcode === 'undefined') return alert('مكتبة مسح QR تحتاج اتصال إنترنت.');
+          const m = document.getElementById('offQrModal');
+          const st = document.getElementById('offQrStatus');
+          m.style.display = 'flex';
+          st.textContent = '📷 جاري تشغيل الكاميرا...';
+          try {
+            scanner = new Html5Qrcode('offQrReader');
+            await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 180 } }, async (decoded) => {
+              const now = Date.now();
+              if (lastScan.t === decoded && now - lastScan.ts < 2200) return;
+              lastScan = { t: decoded, ts: now };
+              const mId = String(decoded).match(/\d{3,8}/);
+              const empId = mId ? mId[0] : String(decoded).trim();
 
+              const autoReg = document.getElementById('qrAutoRegisterToggle')?.checked;
+              if (autoReg && typeof window.quickAddEnrollment === 'function') {
+                const ok = await window.quickAddEnrollment(empId);
+                st.textContent = ok ? `✅ تم تسجيل الموظف #${empId} فوراً في الجلسة!` : `⚠️ تعذر تسجيل #${empId} (مسجل مسبقاً أو الجلسة غير Active)`;
+                return;
+              }
+
+              const inp = document.getElementById('quickEmployeeInput');
+              if (inp) { inp.value = empId; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+              const batch = document.getElementById('batchEmployeeIds');
+              if (batch) {
+                const lines = batch.value.split(/\s+/).filter(Boolean);
+                if (!lines.includes(empId)) {
+                  batch.value = lines.concat(empId).join('\n');
+                  batch.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+              }
+              st.textContent = `✅ تم التقاط الكود: ${empId}`;
+            });
+          } catch (e) { st.textContent = '❌ تعذر فتح الكاميرا: ' + (e?.message || e); }
+        }
+        document.getElementById('btnCloseOffQr')?.addEventListener('click', closeModal);
+        const fab = document.createElement('button');
+        fab.type = 'button';
+        fab.innerHTML = '📷 مسح QR للحضور';
+        fab.style.cssText = 'position:fixed; bottom:24px; left:24px; z-index:1200; background:linear-gradient(135deg,#0B2A6B,#163d8f); color:#fff; border:2px solid #D89A2B; padding:11px 18px; border-radius:999px; font-weight:800; font-family:inherit; cursor:pointer; box-shadow:0 10px 26px rgba(11,42,107,0.32);';
+        fab.addEventListener('click', openOffQr);
+        document.body.appendChild(fab);
+      })();
+    </script>
 </body>
 </html>
