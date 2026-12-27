@@ -3,306 +3,906 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مفكرتي الخاصة - غير مصرح بالدخول</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-    
-    <!-- السكريبتات بنظام Modules للاتصال بالفيربيز -->
-    <script type="module" src="auth-guard.js"></script>
-    <script type="module" src="database.js"></script>
+    <title>مفكرتي الخاصة - L&D System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme-unified.css">
+
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0B3B82">
+    <meta name="theme-color" content="#0B2A6B">
+
+    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="database.js"></script>
+    <script type="module" src="layout-unified.js"></script>
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-        body { background: #f0f4f8; overflow-x: hidden; }
+        body { background: #f0f4f8; overflow-x: hidden; padding-bottom: 70px; color: #1e293b; font-size: var(--ld-font-size, 15px); }
 
-        .navbar {
-            background: white; padding: 1rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-            position: sticky; top: 0; z-index: 100;
+        .container { max-width: 1280px; margin: 1.4rem auto; padding: 0 1.2rem; display: none; }
+
+        /* الهيدر الفرعي + الإحصائيات */
+        .page-top {
+            background: linear-gradient(135deg, var(--ld-primary, #1e3a5f), #0f294a);
+            color: #fff;
+            border-radius: 1.2rem;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 8px 24px rgba(15, 41, 74, 0.18);
         }
-        .logo h2 { color: #1e3a5f; font-size: clamp(1.2rem, 3vw, 1.8rem); }
-        .logo span { color: #e53e3e; } /* لون أحمر لتمييز الخصوصية */
-        .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .nav-links a, .nav-links button {
-            text-decoration: none; padding: 0.5rem 1rem; border-radius: 2rem; font-weight: 500;
-            cursor: pointer; border: none; font-size: 0.9rem; transition: 0.3s;
+        .page-top h1 { font-size: 1.55rem; font-weight: 900; display: flex; align-items: center; gap: .5rem; }
+        .page-top p { font-size: .88rem; opacity: .88; margin-top: .25rem; }
+        .kpi-pills { display: flex; gap: .55rem; flex-wrap: wrap; }
+        .kpi-pill {
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.2);
+            padding: .45rem .9rem;
+            border-radius: .9rem;
+            text-align: center;
+            min-width: 78px;
         }
-        .nav-links a:hover, .nav-links button:hover { transform: translateY(-2px); opacity: 0.9; }
-        .nav-links .home { background: #1e3a5f; color: white; }
-        .nav-links .logout { background: #e53e3e; color: white; }
+        .kpi-pill .v { font-size: 1.2rem; font-weight: 900; line-height: 1.1; }
+        .kpi-pill .l { font-size: .72rem; opacity: .88; }
 
-        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; display: none; }
-        .page-header { margin-bottom: 2rem; border-right: 5px solid #e53e3e; padding-right: 15px; }
-        .page-header h1 { color: #1e3a5f; font-size: 2rem; }
-        .page-header p { color: #718096; font-size: 1rem; margin-top: 0.5rem; }
+        /* شريط الأدوات والبحث */
+        .toolbar-bar {
+            background: #fff;
+            border-radius: 1rem;
+            padding: .85rem 1rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .65rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .search-wrap { flex: 1; min-width: 220px; position: relative; }
+        .search-wrap input {
+            width: 100%;
+            padding: .6rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 2rem;
+            font-size: .88rem;
+            outline: none;
+            transition: .2s;
+        }
+        .search-wrap input:focus { border-color: var(--ld-primary, #1e3a5f); }
+        .toolbar-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
 
-        /* نموذج إضافة الملاحظات */
+        .filter-chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+        .chip-btn {
+            background: #fff;
+            color: #475569;
+            border: 1.5px solid #cbd5e1;
+            padding: .42rem .9rem;
+            border-radius: 2rem;
+            font-size: .82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .chip-btn:hover { background: #f1f5f9; }
+        .chip-btn.active {
+            background: var(--ld-primary, #1e3a5f);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* الأزرار */
+        .btn {
+            padding: .55rem 1rem;
+            border-radius: 2rem;
+            border: none;
+            font-weight: 700;
+            font-size: .83rem;
+            cursor: pointer;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            color: #fff;
+        }
+        .btn:hover { transform: translateY(-1px); filter: brightness(.95); }
+        .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--ld-primary, #1e3a5f); }
+        .btn-green { background: #16a34a; }
+        .btn-red { background: #dc2626; }
+        .btn-amber { background: #d97706; }
+        .btn-gray { background: #64748b; }
+        .btn-sm { padding: .35rem .7rem; font-size: .76rem; border-radius: 1rem; }
+
+        /* نموذج الإضافة السريعة */
         .add-note-card {
-            background: white; border-radius: 1.5rem; padding: 2rem; margin-bottom: 3rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+            background: #fff;
+            border-radius: 1.2rem;
+            padding: 1.35rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 18px rgba(0,0,0,.05);
+            border: 1px solid #e2e8f0;
         }
-        .add-note-card h3 { color: #1e3a5f; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
-        
-        .form-group { margin-bottom: 1.5rem; }
-        .form-group label { display: block; font-weight: bold; color: #4a5568; margin-bottom: 0.5rem; }
+        .add-note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+        .add-note-header h3 { color: var(--ld-primary, #1e3a5f); font-size: 1.05rem; font-weight: 800; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; margin-bottom: .85rem; }
+        .form-group { margin-bottom: .85rem; }
+        .form-group label { display: block; font-weight: 700; color: #334155; margin-bottom: .35rem; font-size: .82rem; }
         .form-control {
-            width: 100%; padding: 0.8rem 1rem; border: 2px solid #e2e8f0; border-radius: 1rem;
-            font-size: 1rem; outline: none; transition: 0.3s; font-family: 'Tajawal', sans-serif;
+            width: 100%;
+            padding: .65rem .9rem;
+            border: 2px solid #e2e8f0;
+            border-radius: .85rem;
+            font-size: .92rem;
+            outline: none;
+            transition: .2s;
+            background: #fff;
+            color: #0f172a;
         }
-        .form-control:focus { border-color: #e53e3e; box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1); }
-        textarea.form-control { resize: vertical; min-height: 120px; }
-        
-        .btn-submit {
-            background: linear-gradient(135deg, #e53e3e, #c53030); color: white; border: none;
-            padding: 0.8rem 2rem; border-radius: 2rem; font-size: 1.1rem; font-weight: bold;
-            cursor: pointer; transition: 0.3s; width: 100%; max-width: 250px;
-        }
-        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3); }
+        .form-control:focus { border-color: var(--ld-primary, #1e3a5f); }
+        textarea.form-control { resize: vertical; min-height: 105px; line-height: 1.65; }
 
-        /* شبكة عرض الملاحظات */
+        .options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: .4rem;
+        }
+        .toggles-group { display: flex; flex-wrap: wrap; gap: .9rem; align-items: center; }
+        .toggle-check {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            font-size: .83rem;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+            user-select: none;
+        }
+        .toggle-check input { width: 17px; height: 17px; accent-color: var(--ld-primary, #1e3a5f); cursor: pointer; }
+
+        .color-dots { display: flex; gap: .4rem; align-items: center; }
+        .color-dot {
+            width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+            border: 2.5px solid transparent; transition: .15s;
+        }
+        .color-dot.selected { border-color: #0f172a; transform: scale(1.15); }
+
+        /* شبكة الملاحظات */
+        .section-heading {
+            color: var(--ld-primary, #1e3a5f);
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: .45rem;
+        }
         .notes-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.15rem;
         }
         .note-card {
-            background: #fffdf0; /* لون أصفر خفيف يميل لورق الملاحظات */
-            border-radius: 1rem; padding: 1.5rem; position: relative;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-right: 5px solid #f6ad55;
-            transition: 0.3s; display: flex; flex-direction: column;
+            background: #fff;
+            border-radius: 1.1rem;
+            padding: 1.2rem;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,.05);
+            border: 1px solid #e2e8f0;
+            border-right: 5px solid #f59e0b;
+            transition: .25s;
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
         }
-        .note-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        .note-date { font-size: 0.75rem; color: #a0aec0; margin-bottom: 0.5rem; }
-        .note-title { font-size: 1.2rem; font-weight: bold; color: #2d3748; margin-bottom: 0.8rem; }
-        .note-content { font-size: 0.95rem; color: #4a5568; line-height: 1.6; white-space: pre-wrap; flex-grow: 1; word-wrap: break-word; }
-        .note-content a { color: #3182ce; text-decoration: none; font-weight: bold; }
+        .note-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,.09); }
+        .note-card.pinned { box-shadow: 0 6px 18px rgba(30, 58, 95, .14); }
+        .note-card.c-yellow { background: #fffdf0; border-right-color: #f59e0b; }
+        .note-card.c-blue   { background: #f0f9ff; border-right-color: #0284c7; }
+        .note-card.c-green  { background: #f0fdf4; border-right-color: #16a34a; }
+        .note-card.c-red    { background: #fef2f2; border-right-color: #dc2626; }
+        .note-card.c-purple { background: #faf5ff; border-right-color: #7c3aed; }
+
+        .note-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .4rem;
+            flex-wrap: wrap;
+        }
+        .note-badges { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
+        .badge-cat {
+            font-size: .72rem; font-weight: 800; padding: .18rem .6rem;
+            border-radius: 999px; background: rgba(30,58,95,.1); color: #1e3a5f;
+        }
+        .badge-pin { font-size: .72rem; font-weight: 800; padding: .18rem .55rem; border-radius: 999px; background: #fef3c7; color: #92400e; }
+        .badge-secret { font-size: .72rem; font-weight: 800; padding: .18rem .55rem; border-radius: 999px; background: #fee2e2; color: #991b1b; }
+        .badge-due { font-size: .72rem; font-weight: 800; padding: .18rem .55rem; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+        .badge-due.overdue { background: #fee2e2; color: #b91c1c; }
+        .badge-due.today { background: #fef3c7; color: #b45309; }
+
+        .note-date { font-size: .73rem; color: #64748b; }
+        .note-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; line-height: 1.35; }
+        .note-content {
+            font-size: .92rem; color: #334155; line-height: 1.65;
+            white-space: pre-wrap; flex-grow: 1; word-break: break-word;
+            transition: filter .25s;
+        }
+        .note-content a { color: #0284c7; text-decoration: none; font-weight: 700; }
         .note-content a:hover { text-decoration: underline; }
-        
-        .btn-delete {
-            background: #fed7d7; color: #c53030; border: none; padding: 0.4rem 1rem;
-            border-radius: 1rem; cursor: pointer; font-size: 0.8rem; font-weight: bold;
-            margin-top: 1.5rem; transition: 0.3s; align-self: flex-start;
+
+        /* وضع السرية (Blur) */
+        .note-content.blurred { filter: blur(7px); user-select: none; pointer-events: none; }
+
+        /* قائمة المهام داخل الكارت */
+        .checklist-progress {
+            height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: .45rem;
         }
-        .btn-delete:hover { background: #e53e3e; color: white; }
+        .checklist-progress-bar { height: 100%; background: #16a34a; transition: width .25s; }
+        .checklist-item {
+            display: flex; align-items: flex-start; gap: .45rem;
+            padding: .25rem 0; font-size: .88rem; cursor: pointer;
+        }
+        .checklist-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer; flex-shrink: 0; }
+        .checklist-item.done span { text-decoration: line-through; color: #94a3b8; }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .35rem;
+            padding-top: .65rem;
+            border-top: 1px dashed #cbd5e1;
+            margin-top: .3rem;
+        }
+        .note-actions { display: flex; gap: .3rem; flex-wrap: wrap; }
+        .icon-btn {
+            border: none; background: rgba(15,23,42,.06); color: #334155;
+            padding: .32rem .6rem; border-radius: .6rem; font-size: .76rem;
+            font-weight: 700; cursor: pointer; transition: .15s;
+        }
+        .icon-btn:hover { background: rgba(15,23,42,.14); }
+        .icon-btn.del { background: #fee2e2; color: #b91c1c; }
+        .icon-btn.del:hover { background: #dc2626; color: #fff; }
+        .icon-btn.pin-active { background: #fef3c7; color: #92400e; }
+
+        /* مودال التعديل */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,.6);
+            z-index: 3000; justify-content: center; align-items: center; padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 1.2rem; padding: 1.4rem;
+            width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,.3);
+        }
+        .modal-box h3 {
+            color: var(--ld-primary, #1e3a5f); margin-bottom: 1rem;
+            padding-bottom: .6rem; border-bottom: 2px solid #e2e8f0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
 
         /* رسائل الخطأ والتحميل */
-        #accessDenied { text-align: center; padding: 150px 20px; font-size: 1.5rem; color: #e53e3e; font-weight: bold; display: none; }
-        #loadingScreen { text-align: center; padding: 150px 20px; font-size: 1.5rem; color: #1e3a5f; font-weight: bold; }
-        .toast-msg { position: fixed; bottom: 2rem; right: 2rem; background: #2b7a4b; color: white; padding: 0.8rem 1.5rem; border-radius: 2rem; z-index: 1000; animation: slideIn 0.3s ease; }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        #accessDenied { text-align: center; padding: 140px 20px; font-size: 1.4rem; color: #dc2626; font-weight: 800; display: none; }
+        #loadingScreen { text-align: center; padding: 140px 20px; font-size: 1.35rem; color: #1e3a5f; font-weight: 800; }
+
+        .toast-msg {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            background: #16a34a; color: #fff; padding: .75rem 1.3rem;
+            border-radius: 2rem; z-index: 5000; font-weight: 700; font-size: .86rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,.22);
+        }
+        .toast-msg.error { background: #dc2626; }
+
+        /* Dark Mode */
+        body.ld-dark-mode { background: #0f172a; color: #e2e8f0; }
+        body.ld-dark-mode .toolbar-bar,
+        body.ld-dark-mode .add-note-card,
+        body.ld-dark-mode .modal-box { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        body.ld-dark-mode .form-control,
+        body.ld-dark-mode .search-wrap input { background: #0f172a; border-color: #334155; color: #f8fafc; }
+        body.ld-dark-mode .form-group label,
+        body.ld-dark-mode .toggle-check,
+        body.ld-dark-mode .section-heading,
+        body.ld-dark-mode .add-note-header h3 { color: #f1f5f9; }
+        body.ld-dark-mode .chip-btn { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+        body.ld-dark-mode .note-card { background: #1e293b; border-color: #334155; }
+        body.ld-dark-mode .note-card.c-yellow { background: #262216; }
+        body.ld-dark-mode .note-card.c-blue   { background: #132235; }
+        body.ld-dark-mode .note-card.c-green  { background: #13261d; }
+        body.ld-dark-mode .note-card.c-red    { background: #2b1619; }
+        body.ld-dark-mode .note-card.c-purple { background: #221830; }
+        body.ld-dark-mode .note-title { color: #f8fafc; }
+        body.ld-dark-mode .note-content { color: #cbd5e1; }
+        body.ld-dark-mode .icon-btn { background: rgba(255,255,255,.08); color: #e2e8f0; }
 
         @media (max-width: 768px) {
-            .btn-submit { width: 100%; max-width: 100%; }
             .notes-grid { grid-template-columns: 1fr; }
+            .page-top { padding: 1rem; }
         }
     </style>
-
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="layout-unified.js"></script>
 </head>
 <body>
-    
+
     <div id="loadingScreen">⏳ جاري التحقق من الصلاحيات...</div>
-    
+
     <div id="accessDenied">
         ⛔ غير مصرح لك بالدخول إلى هذه الصفحة.<br>
-        <span style="font-size: 1rem; color: #718096; display: block; margin-top: 10px;">سيتم تحويلك للصفحة الرئيسية...</span>
+        <span style="font-size: 1rem; color: #64748b; display: block; margin-top: 10px;">سيتم تحويلك للصفحة الرئيسية...</span>
     </div>
 
     <div id="app" class="container">
-        <div class="navbar">
-            <div class="logo"><h2>🔒 مساحة <span>إدارية خاصة</span></h2></div>
-            <div class="nav-links">
-                <a href="index.html" class="home">🏠 العودة للنظام</a>
-                <button onclick="logout()" class="logout">🚪 تسجيل خروج</button>
+
+        <!-- الهيدر والإحصائيات -->
+        <div class="page-top">
+            <div>
+                <h1>🔒 مفكرتي الخاصة</h1>
+                <p>مساحة آمنة لحفظ الروابط، الملاحظات السريعة، قوائم المهام، والبيانات السرية (خاصة بك فقط).</p>
+            </div>
+            <div class="kpi-pills">
+                <div class="kpi-pill"><div class="v" id="kpiTotal">0</div><div class="l">الإجمالي</div></div>
+                <div class="kpi-pill"><div class="v" id="kpiPinned">0</div><div class="l">مثبتة</div></div>
+                <div class="kpi-pill"><div class="v" id="kpiReminders">0</div><div class="l">تذكيرات</div></div>
+                <div class="kpi-pill"><div class="v" id="kpiArchived">0</div><div class="l">الأرشيف</div></div>
             </div>
         </div>
 
-        <div class="page-header">
-            <h1>📝 مفكرتي الخاصة</h1>
-            <p>مساحة آمنة لحفظ الروابط، الملاحظات السريعة، والبيانات الهامة (لا يمكن لأحد رؤيتها غيرك).</p>
+        <!-- شريط البحث والأدوات -->
+        <div class="toolbar-bar">
+            <div class="search-wrap">
+                <input type="search" id="searchNotes" placeholder="🔍 ابحث في العنوان أو التفاصيل أو الروابط..." oninput="renderNotes()">
+            </div>
+            <div class="toolbar-actions">
+                <button class="btn btn-primary" onclick="toggleAddCard()">➕ ملاحظة جديدة</button>
+                <button class="btn btn-amber" onclick="exportNotesBackup('txt')">📄 تصدير TXT</button>
+                <button class="btn btn-green" onclick="exportNotesBackup('json')">💾 نسخة JSON</button>
+                <button class="btn btn-gray" onclick="fetchNotes(true)">🔄 تحديث</button>
+            </div>
+        </div>
+
+        <!-- فلاتر التصنيف -->
+        <div class="filter-chips" id="filterChips">
+            <button class="chip-btn active" onclick="setFilter('all', this)">📂 الكل</button>
+            <button class="chip-btn" onclick="setFilter('pinned', this)">📌 المثبتة</button>
+            <button class="chip-btn" onclick="setFilter('عام', this)">📝 عام</button>
+            <button class="chip-btn" onclick="setFilter('روابط', this)">🔗 روابط هامة</button>
+            <button class="chip-btn" onclick="setFilter('مهام', this)">☑️ مهام</button>
+            <button class="chip-btn" onclick="setFilter('سري', this)">🔐 سري / بيانات</button>
+            <button class="chip-btn" onclick="setFilter('أفكار', this)">💡 أفكار</button>
+            <button class="chip-btn" onclick="setFilter('archived', this)">🗄️ الأرشيف</button>
         </div>
 
         <!-- فورم إضافة ملاحظة جديدة -->
-        <div class="add-note-card">
-            <h3>➕ إضافة ملاحظة / رابط جديد</h3>
-            <div class="form-group">
-                <label>عنوان الملاحظة:</label>
-                <input type="text" id="noteTitle" class="form-control" placeholder="مثال: روابط هامة للكورسات، أو بيانات الدخول...">
+        <div class="add-note-card" id="addNoteCard">
+            <div class="add-note-header">
+                <h3>➕ إضافة ملاحظة / رابط / قائمة مهام</h3>
+                <div class="color-dots" id="addColorDots">
+                    <span class="color-dot selected" data-color="yellow" style="background:#f59e0b" title="أصفر"></span>
+                    <span class="color-dot" data-color="blue" style="background:#0284c7" title="أزرق"></span>
+                    <span class="color-dot" data-color="green" style="background:#16a34a" title="أخضر"></span>
+                    <span class="color-dot" data-color="red" style="background:#dc2626" title="أحمر"></span>
+                    <span class="color-dot" data-color="purple" style="background:#7c3aed" title="بنفسجي"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label>التفاصيل أو الروابط:</label>
-                <textarea id="noteContent" class="form-control" placeholder="اكتب ملاحظاتك هنا... يمكنك لصق أي روابط وسيتم تفعيلها تلقائياً"></textarea>
+
+            <div class="form-row">
+                <div class="form-group" style="margin:0;">
+                    <label>عنوان الملاحظة *</label>
+                    <input type="text" id="noteTitle" class="form-control" placeholder="مثال: روابط الكورسات، أو مهام الأسبوع...">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>التصنيف</label>
+                    <select id="noteCategory" class="form-control">
+                        <option value="عام">📝 عام</option>
+                        <option value="روابط">🔗 روابط</option>
+                        <option value="مهام">☑️ مهام</option>
+                        <option value="سري">🔐 سري</option>
+                        <option value="أفكار">💡 أفكار</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>📅 تاريخ تذكير (اختياري)</label>
+                    <input type="date" id="noteDueDate" class="form-control">
+                </div>
             </div>
-            <button class="btn-submit" onclick="saveNote()" id="saveBtn">💾 حفظ الملاحظة</button>
+
+            <div class="form-group">
+                <label>التفاصيل أو الروابط (في وضع قائمة المهام: اكتب كل مهمة في سطر منفصل) *</label>
+                <textarea id="noteContent" class="form-control" placeholder="اكتب ملاحظاتك هنا... الروابط تُفعَّل تلقائياً"></textarea>
+            </div>
+
+            <div class="options-row">
+                <div class="toggles-group">
+                    <label class="toggle-check"><input type="checkbox" id="notePinned"> 📌 تثبيت في الأعلى</label>
+                    <label class="toggle-check"><input type="checkbox" id="noteSecret"> 🔒 إخفاء المحتوى (سري)</label>
+                    <label class="toggle-check"><input type="checkbox" id="noteIsChecklist"> ☑️ قائمة مهام (Checklist)</label>
+                </div>
+                <button class="btn btn-primary" style="padding:.65rem 1.8rem;" onclick="saveNote()" id="saveBtn">💾 حفظ الملاحظة</button>
+            </div>
         </div>
 
-        <!-- مكان عرض الملاحظات -->
-        <h3 style="color:#1e3a5f; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">📂 السجلات المحفوظة</h3>
-        <div id="notesContainer" class="notes-grid">
-            <!-- سيتم إضافة الملاحظات هنا بواسطة الجافاسكريبت -->
+        <!-- عرض الملاحظات -->
+        <div class="section-heading">
+            <span id="listHeading">📂 السجلات المحفوظة</span>
+            <span id="visibleCount" style="font-size:.82rem; color:#64748b;">0 ملاحظة</span>
         </div>
-        
+        <div id="notesContainer" class="notes-grid"></div>
     </div>
 
-    <!-- استدعاء أدوات الفيربيز المطلوبة مباشرة -->
+    <!-- مودال تعديل ملاحظة -->
+    <div class="modal-overlay" id="editModal" onclick="if(event.target===this) closeEditModal()">
+        <div class="modal-box">
+            <h3>
+                <span>✏️ تعديل الملاحظة</span>
+                <button class="icon-btn" onclick="closeEditModal()">✕</button>
+            </h3>
+            <input type="hidden" id="editNoteId">
+            <div class="form-row">
+                <div class="form-group" style="margin:0;">
+                    <label>العنوان *</label>
+                    <input type="text" id="editTitle" class="form-control">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>التصنيف</label>
+                    <select id="editCategory" class="form-control">
+                        <option value="عام">📝 عام</option>
+                        <option value="روابط">🔗 روابط</option>
+                        <option value="مهام">☑️ مهام</option>
+                        <option value="سري">🔐 سري</option>
+                        <option value="أفكار">💡 أفكار</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="margin:0;">
+                    <label>📅 تاريخ تذكير</label>
+                    <input type="date" id="editDueDate" class="form-control">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>اللون</label>
+                    <select id="editColor" class="form-control">
+                        <option value="yellow">🟡 أصفر</option>
+                        <option value="blue">🔵 أزرق</option>
+                        <option value="green">🟢 أخضر</option>
+                        <option value="red">🔴 أحمر</option>
+                        <option value="purple">🟣 بنفسجي</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>المحتوى *</label>
+                <textarea id="editContent" class="form-control" style="min-height:150px;"></textarea>
+            </div>
+            <div class="toggles-group" style="margin-bottom:1rem;">
+                <label class="toggle-check"><input type="checkbox" id="editPinned"> 📌 مثبتة</label>
+                <label class="toggle-check"><input type="checkbox" id="editSecret"> 🔒 سري (Blur)</label>
+                <label class="toggle-check"><input type="checkbox" id="editIsChecklist"> ☑️ قائمة مهام</label>
+            </div>
+            <div style="display:flex; gap:.6rem; justify-content:flex-end;">
+                <button class="btn btn-gray" onclick="closeEditModal()">إلغاء</button>
+                <button class="btn btn-green" id="updateBtn" onclick="updateNote()">💾 حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { auth } from './database.js';
-        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import {
+            getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc,
+            doc, serverTimestamp, query, orderBy
+        } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-        // ========================================================
-        // 🔴 هام جداً: ضع الإيميل الخاص بك أنت فقط هنا 🔴
-        // ========================================================
-const MY_PRIVATE_UID = "Td73OQ65hPXSQXF00p7E8d94Kca2";
-
-        const db = getFirestore();
+        const MY_PRIVATE_UID = "Td73OQ65hPXSQXF00p7E8d94Kca2";
+        const db = getFirestore(auth.app);
         const notesCollectionRef = collection(db, 'private_admin_notes');
-        let currentNotes = [];
 
-        function showToast(message) {
+        let currentNotes = [];
+        let activeFilter = 'all';
+        let selectedAddColor = 'yellow';
+        const revealedSecrets = new Set();
+
+        function showToast(message, isError = false) {
             const toast = document.createElement('div');
-            toast.className = 'toast-msg';
+            toast.className = 'toast-msg' + (isError ? ' error' : '');
             toast.textContent = message;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // تحويل النص العادي الذي يحتوي على روابط (http/https) إلى روابط قابلة للضغط
-        function linkify(text) {
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            return text.replace(urlRegex, function(url) {
-                return '<a href="' + url + '" target="_blank">' + url + '</a>';
-            });
-        }
-
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
+            return String(str ?? '').replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
         }
 
-        // جلب الملاحظات من قاعدة البيانات
-        async function fetchNotes() {
-            try {
-                const q = query(notesCollectionRef, orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(q);
-                currentNotes = [];
-                querySnapshot.forEach((doc) => {
-                    currentNotes.push({ id: doc.id, ...doc.data() });
-                });
-                renderNotes();
-            } catch (error) {
-                console.error("Error fetching notes: ", error);
-            }
+        function linkify(escapedText) {
+            const urlRegex = /(https?:\/\/[^\s<]+)/g;
+            return escapedText.replace(urlRegex, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
         }
 
-        // رسم الملاحظات على الشاشة
-        function renderNotes() {
+        function todayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // اختيار لون الكارت الجديد
+        document.querySelectorAll('#addColorDots .color-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                document.querySelectorAll('#addColorDots .color-dot').forEach(d => d.classList.remove('selected'));
+                dot.classList.add('selected');
+                selectedAddColor = dot.dataset.color;
+            });
+        });
+
+        window.toggleAddCard = () => {
+            const card = document.getElementById('addNoteCard');
+            card.style.display = card.style.display === 'none' ? 'block' : 'none';
+            if (card.style.display !== 'none') document.getElementById('noteTitle').focus();
+        };
+
+        window.setFilter = (filter, btn) => {
+            activeFilter = filter;
+            document.querySelectorAll('#filterChips .chip-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderNotes();
+        };
+
+        // جلب الملاحظات
+        window.fetchNotes = async (notify = false) => {
+            try {
+                const q = query(notesCollectionRef, orderBy('createdAt', 'desc'));
+                const snap = await getDocs(q);
+                currentNotes = [];
+                snap.forEach(d => currentNotes.push({ id: d.id, ...d.data() }));
+                renderNotes();
+                if (notify) showToast('🔄 تم تحديث الملاحظات');
+            } catch (err) {
+                console.error(err);
+                showToast('❌ تعذر جلب الملاحظات', true);
+            }
+        };
+
+        function updateKPIs() {
+            const active = currentNotes.filter(n => !n.archived);
+            const archived = currentNotes.filter(n => n.archived);
+            const pinned = active.filter(n => n.pinned);
+            const reminders = active.filter(n => n.dueDate);
+            document.getElementById('kpiTotal').textContent = active.length;
+            document.getElementById('kpiPinned').textContent = pinned.length;
+            document.getElementById('kpiReminders').textContent = reminders.length;
+            document.getElementById('kpiArchived').textContent = archived.length;
+        }
+
+        function buildChecklistHTML(note) {
+            const items = Array.isArray(note.checklist) && note.checklist.length
+                ? note.checklist
+                : String(note.content || '').split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: false }));
+
+            const doneCount = items.filter(i => i.done).length;
+            const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+            return `
+                <div style="font-size:.75rem; color:#64748b; margin-bottom:3px; font-weight:700;">التقدم: ${doneCount} / ${items.length} (${pct}%)</div>
+                <div class="checklist-progress"><div class="checklist-progress-bar" style="width:${pct}%"></div></div>
+                ${items.map((item, idx) => `
+                    <label class="checklist-item ${item.done ? 'done' : ''}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${note.id}', ${idx})">
+                        <span>${linkify(escapeHTML(item.text))}</span>
+                    </label>
+                `).join('')}
+            `;
+        }
+
+        window.renderNotes = () => {
+            updateKPIs();
+            const q = (document.getElementById('searchNotes')?.value || '').trim().toLowerCase();
             const container = document.getElementById('notesContainer');
-            if (currentNotes.length === 0) {
-                container.innerHTML = '<p style="color:#a0aec0; grid-column: 1 / -1; text-align:center; padding: 2rem;">📭 لا توجد ملاحظات محفوظة حالياً.</p>';
+            const today = todayISO();
+
+            let list = currentNotes.filter(n => {
+                const isArch = Boolean(n.archived);
+                if (activeFilter === 'archived') { if (!isArch) return false; }
+                else {
+                    if (isArch) return false;
+                    if (activeFilter === 'pinned' && !n.pinned) return false;
+                    if (!['all', 'pinned'].includes(activeFilter) && (n.category || 'عام') !== activeFilter) return false;
+                }
+                if (q) {
+                    const hay = `${n.title || ''} ${n.content || ''} ${n.category || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // المثبتة أولاً ثم الأحدث
+            list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            document.getElementById('visibleCount').textContent = `${list.length} ملاحظة`;
+            document.getElementById('listHeading').textContent = activeFilter === 'archived' ? '🗄️ الملاحظات المؤرشفة' : '📂 السجلات المحفوظة';
+
+            if (!list.length) {
+                container.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:2.5rem; font-weight:700;">📭 لا توجد ملاحظات مطابقة حالياً.</p>';
                 return;
             }
 
-            container.innerHTML = currentNotes.map(note => {
+            container.innerHTML = list.map(note => {
                 let dateStr = '';
-                if (note.createdAt && note.createdAt.toDate) {
+                if (note.createdAt?.toDate) {
                     const d = note.createdAt.toDate();
-                    dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} - ${d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}`;
+                    dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} - ${d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' })}`;
                 }
 
-                // حماية النص من أكواد الـ HTML الضارة ثم تفعيل الروابط
-                const safeTitle = escapeHTML(note.title || 'بدون عنوان');
-                const safeContent = linkify(escapeHTML(note.content || ''));
+                const colorCls = 'c-' + (note.color || 'yellow');
+                const isBlurred = Boolean(note.isSecret) && !revealedSecrets.has(note.id);
+                let dueHtml = '';
+                if (note.dueDate) {
+                    const dueCls = note.dueDate < today ? 'overdue' : (note.dueDate === today ? 'today' : '');
+                    const dueLbl = note.dueDate < today ? 'متأخر' : (note.dueDate === today ? 'اليوم' : note.dueDate);
+                    dueHtml = `<span class="badge-due ${dueCls}">📅 ${escapeHTML(dueLbl)}</span>`;
+                }
+
+                const bodyHtml = note.isChecklist
+                    ? buildChecklistHTML(note)
+                    : linkify(escapeHTML(note.content || ''));
 
                 return `
-                    <div class="note-card" id="note-${note.id}">
-                        <div class="note-date">🕒 ${dateStr}</div>
-                        <div class="note-title">${safeTitle}</div>
-                        <div class="note-content">${safeContent}</div>
-                        <button class="btn-delete" onclick="deleteNote('${note.id}')">🗑️ حذف</button>
+                    <div class="note-card ${colorCls} ${note.pinned ? 'pinned' : ''}" id="note-${note.id}">
+                        <div class="note-top-meta">
+                            <div class="note-badges">
+                                <span class="badge-cat">${escapeHTML(note.category || 'عام')}</span>
+                                ${note.pinned ? '<span class="badge-pin">📌 مثبتة</span>' : ''}
+                                ${note.isSecret ? '<span class="badge-secret">🔒 سري</span>' : ''}
+                                ${dueHtml}
+                            </div>
+                            <div class="note-date">🕒 ${dateStr}</div>
+                        </div>
+
+                        <div class="note-title">${escapeHTML(note.title || 'بدون عنوان')}</div>
+                        <div class="note-content ${isBlurred ? 'blurred' : ''}">${bodyHtml}</div>
+
+                        <div class="note-footer">
+                            <div class="note-actions">
+                                ${note.isSecret ? `<button class="icon-btn" onclick="toggleReveal('${note.id}')">${isBlurred ? '👁️ إظهار' : '🙈 إخفاء'}</button>` : ''}
+                                <button class="icon-btn" onclick="copyNote('${note.id}')" title="نسخ">📋 نسخ</button>
+                                <button class="icon-btn ${note.pinned ? 'pin-active' : ''}" onclick="togglePin('${note.id}')" title="تثبيت">📌</button>
+                                <button class="icon-btn" onclick="openEditModal('${note.id}')" title="تعديل">✏️</button>
+                                <button class="icon-btn" onclick="toggleArchive('${note.id}')" title="${note.archived ? 'استعادة' : 'أرشفة'}">${note.archived ? '♻️' : '🗄️'}</button>
+                            </div>
+                            <button class="icon-btn del" onclick="deleteNote('${note.id}')" title="حذف نهائي">🗑️</button>
+                        </div>
                     </div>
                 `;
             }).join('');
-        }
+        };
 
         // حفظ ملاحظة جديدة
         window.saveNote = async () => {
-            const titleInput = document.getElementById('noteTitle');
-            const contentInput = document.getElementById('noteContent');
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const category = document.getElementById('noteCategory').value;
+            const dueDate = document.getElementById('noteDueDate').value;
+            const pinned = document.getElementById('notePinned').checked;
+            const isSecret = document.getElementById('noteSecret').checked;
+            const isChecklist = document.getElementById('noteIsChecklist').checked;
             const btn = document.getElementById('saveBtn');
 
-            const title = titleInput.value.trim();
-            const content = contentInput.value.trim();
+            if (!title || !content) return showToast('⚠️ يرجى كتابة العنوان والتفاصيل', true);
 
-            if (!title || !content) {
-                alert('⚠️ يرجى كتابة عنوان وتفاصيل الملاحظة');
-                return;
-            }
+            const checklist = isChecklist
+                ? content.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: false }))
+                : [];
 
             btn.disabled = true;
-            btn.innerHTML = '⏳ جاري الحفظ...';
-
+            btn.textContent = '⏳ جاري الحفظ...';
             try {
                 await addDoc(notesCollectionRef, {
-                    title: title,
-                    content: content,
-                    createdAt: serverTimestamp()
+                    title, content, category,
+                    color: selectedAddColor,
+                    dueDate: dueDate || '',
+                    pinned, isSecret, isChecklist, checklist,
+                    archived: false,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
                 });
-                
-                titleInput.value = '';
-                contentInput.value = '';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                document.getElementById('noteDueDate').value = '';
+                document.getElementById('notePinned').checked = false;
+                document.getElementById('noteSecret').checked = false;
+                document.getElementById('noteIsChecklist').checked = false;
                 showToast('✅ تم حفظ الملاحظة بنجاح');
-                await fetchNotes(); // تحديث العرض
-            } catch (error) {
-                console.error("Error adding document: ", error);
-                alert('حدث خطأ أثناء الحفظ');
+                await fetchNotes();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ حدث خطأ أثناء الحفظ', true);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '💾 حفظ الملاحظة';
+                btn.textContent = '💾 حفظ الملاحظة';
             }
         };
 
-        // حذف ملاحظة
+        // تعديل ملاحظة
+        window.openEditModal = (id) => {
+            const note = currentNotes.find(n => n.id === id);
+            if (!note) return;
+            document.getElementById('editNoteId').value = note.id;
+            document.getElementById('editTitle').value = note.title || '';
+            document.getElementById('editCategory').value = note.category || 'عام';
+            document.getElementById('editDueDate').value = note.dueDate || '';
+            document.getElementById('editColor').value = note.color || 'yellow';
+            document.getElementById('editContent').value = note.isChecklist && Array.isArray(note.checklist) && note.checklist.length
+                ? note.checklist.map(i => i.text).join('\n')
+                : (note.content || '');
+            document.getElementById('editPinned').checked = Boolean(note.pinned);
+            document.getElementById('editSecret').checked = Boolean(note.isSecret);
+            document.getElementById('editIsChecklist').checked = Boolean(note.isChecklist);
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        window.closeEditModal = () => document.getElementById('editModal').classList.remove('active');
+
+        window.updateNote = async () => {
+            const id = document.getElementById('editNoteId').value;
+            const note = currentNotes.find(n => n.id === id);
+            if (!note) return;
+
+            const title = document.getElementById('editTitle').value.trim();
+            const content = document.getElementById('editContent').value.trim();
+            const category = document.getElementById('editCategory').value;
+            const dueDate = document.getElementById('editDueDate').value;
+            const color = document.getElementById('editColor').value;
+            const pinned = document.getElementById('editPinned').checked;
+            const isSecret = document.getElementById('editSecret').checked;
+            const isChecklist = document.getElementById('editIsChecklist').checked;
+
+            if (!title || !content) return showToast('⚠️ العنوان والمحتوى مطلوبان', true);
+
+            const oldDoneMap = new Map((note.checklist || []).map(i => [i.text, Boolean(i.done)]));
+            const checklist = isChecklist
+                ? content.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: oldDoneMap.get(text) || false }))
+                : [];
+
+            const btn = document.getElementById('updateBtn');
+            btn.disabled = true;
+            try {
+                await updateDoc(doc(db, 'private_admin_notes', id), {
+                    title, content, category, dueDate, color, pinned, isSecret, isChecklist, checklist,
+                    updatedAt: serverTimestamp()
+                });
+                closeEditModal();
+                showToast('✅ تم تحديث الملاحظة');
+                await fetchNotes();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ فشل التحديث', true);
+            } finally { btn.disabled = false; }
+        };
+
+        // تفاعل قائمة المهام مباشرة
+        window.toggleChecklistItem = async (noteId, idx) => {
+            const note = currentNotes.find(n => n.id === noteId);
+            if (!note) return;
+            const items = Array.isArray(note.checklist) && note.checklist.length
+                ? note.checklist.map(x => ({ ...x }))
+                : String(note.content || '').split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: false }));
+            if (!items[idx]) return;
+            items[idx].done = !items[idx].done;
+            note.checklist = items;
+            renderNotes();
+            try {
+                await updateDoc(doc(db, 'private_admin_notes', noteId), { checklist: items, updatedAt: serverTimestamp() });
+            } catch (err) {
+                console.error(err);
+                showToast('❌ تعذر حفظ حالة المهمة', true);
+            }
+        };
+
+        window.togglePin = async (noteId) => {
+            const note = currentNotes.find(n => n.id === noteId);
+            if (!note) return;
+            const next = !note.pinned;
+            note.pinned = next;
+            renderNotes();
+            try {
+                await updateDoc(doc(db, 'private_admin_notes', noteId), { pinned: next, updatedAt: serverTimestamp() });
+                showToast(next ? '📌 تم التثبيت' : 'تم إلغاء التثبيت');
+            } catch { showToast('❌ فشل التحديث', true); }
+        };
+
+        window.toggleArchive = async (noteId) => {
+            const note = currentNotes.find(n => n.id === noteId);
+            if (!note) return;
+            const next = !note.archived;
+            note.archived = next;
+            renderNotes();
+            try {
+                await updateDoc(doc(db, 'private_admin_notes', noteId), { archived: next, updatedAt: serverTimestamp() });
+                showToast(next ? '🗄️ تم النقل للأرشيف' : '♻️ تم الاستعادة من الأرشيف');
+            } catch { showToast('❌ فشل التحديث', true); }
+        };
+
+        window.toggleReveal = (noteId) => {
+            if (revealedSecrets.has(noteId)) revealedSecrets.delete(noteId);
+            else revealedSecrets.add(noteId);
+            renderNotes();
+        };
+
+        window.copyNote = (noteId) => {
+            const note = currentNotes.find(n => n.id === noteId);
+            if (!note) return;
+            const text = `${note.title || ''}\n\n${note.content || ''}`.trim();
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('📋 تم نسخ الملاحظة'))
+                .catch(() => showToast('❌ تعذر النسخ', true));
+        };
+
         window.deleteNote = async (noteId) => {
             if (!confirm('⚠️ هل أنت متأكد من حذف هذه الملاحظة نهائياً؟')) return;
-            
             try {
                 await deleteDoc(doc(db, 'private_admin_notes', noteId));
-                document.getElementById(`note-${noteId}`).style.opacity = '0.5';
-                showToast('🗑️ تم الحذف');
-                await fetchNotes(); // تحديث العرض
-            } catch (error) {
-                console.error("Error deleting document: ", error);
-                alert('حدث خطأ أثناء الحذف');
+                currentNotes = currentNotes.filter(n => n.id !== noteId);
+                renderNotes();
+                showToast('🗑️ تم الحذف نهائياً');
+            } catch (err) {
+                console.error(err);
+                showToast('❌ فشل الحذف', true);
             }
         };
 
-        window.logout = async () => {
-            await signOut(auth);
-            window.location.href = 'login.html';
+        // تصدير نسخة احتياطية
+        window.exportNotesBackup = (format) => {
+            if (!currentNotes.length) return showToast('⚠️ لا توجد ملاحظات للتصدير', true);
+            let blob, filename;
+            if (format === 'json') {
+                blob = new Blob([JSON.stringify(currentNotes, null, 2)], { type: 'application/json' });
+                filename = `Private_Notes_Backup_${todayISO()}.json`;
+            } else {
+                const txt = currentNotes.map((n, i) =>
+                    `#${i + 1} [${n.category || 'عام'}] ${n.title || ''}${n.dueDate ? ` (تذكير: ${n.dueDate})` : ''}\n${n.content || ''}\n${'─'.repeat(40)}`
+                ).join('\n\n');
+                blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                filename = `Private_Notes_${todayISO()}.txt`;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('📥 تم تنزيل النسخة الاحتياطية');
         };
 
-// ================= حارس الحماية (Auth Guard) =================
-        onAuthStateChanged(auth, async (user) => {
+        // حارس الحماية بالـ UID
+        onAuthStateChanged(auth, (user) => {
             document.getElementById('loadingScreen').style.display = 'none';
-            
             if (user) {
-                // التحقق من أن الـ UID المسجل يطابق الـ UID الخاص بك
                 if (user.uid === MY_PRIVATE_UID) {
-                    // مصرح له بالدخول
                     document.getElementById('app').style.display = 'block';
                     fetchNotes();
                 } else {
-                    // غير مصرح له، يتم طرده
                     document.getElementById('accessDenied').style.display = 'block';
-                    setTimeout(() => {
-                        window.location.href = 'index.html'; // تحويله للرئيسية بعد 3 ثواني
-                    }, 3000);
+                    setTimeout(() => { window.location.href = 'index.html'; }, 3000);
                 }
             } else {
                 window.location.href = 'login.html';
