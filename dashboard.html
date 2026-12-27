@@ -577,7 +577,7 @@ table.data .num { font-weight: 800; color: #1e3a5f; }
 <script type="module">
 import { auth, db } from './database.js';
 import { db as onjobDb, ensureOnJobStorageSession } from './onjob-config.js';
-import { collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, doc, getDoc, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 /* =====================================================================
@@ -818,7 +818,6 @@ function parseClock(v) {
 }
 function sessionHours(s) {
     if (!s) return 0;
-    // ✅ دعم duration_hours المباشر في جلسات On-Job
     const dur = Number(s.duration_hours);
     if (isFinite(dur) && dur > 0) return Math.round(dur * 100) / 100;
     const a = parseClock(s.start_time), b = parseClock(s.end_time);
@@ -1034,6 +1033,21 @@ async function guard(name, label, fn) {
     }
 }
 
+/* ✅ قراءة كتالوج دورات On-Job من config/courses_catalog (قراءة واحدة فقط) */
+async function loadOnJobCoursesCatalog() {
+    const k = 'ref::ojt_courses_catalog';
+    const hit = cacheGet(k, TTL.ref);
+    if (hit) {
+        STATE.cacheHits++;
+        return { rows: hit.data.rows, mode: 'doc', from: 'cache', at: hit.at };
+    }
+    const snap = await getDoc(doc(onjobDb, 'config', 'courses_catalog'));
+    countReads(1);
+    const rows = snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : [];
+    cacheSet(k, { rows }, { mode: 'doc' });
+    return { rows, mode: 'doc', from: 'server', at: Date.now() };
+}
+
 /* ✅ استخراج تسجيلات On-Job من مصفوفة attendees داخل كل جلسة في onjobStorage */
 function extractOnJobEnrollmentsFromSessions(sessionsList) {
     const out = [];
@@ -1062,39 +1076,26 @@ async function loadOnJobFromStorage(startISO, endISO) {
     const [coursesRows, sessionsRows] = await Promise.all([
         STATE.on.courses.length
             ? Promise.resolve(STATE.on.courses)
-            : guard('onjob_courses', 'On Job Courses (onjobStorage)', () => loadRef('courses', ONJOB_SRC)),
+            : guard('onjob_courses', 'On Job Courses (config/courses_catalog)', () => loadOnJobCoursesCatalog()),
         guard('onjob_sessions', 'On Job Sessions (onjobStorage)', () => loadByPeriod('sessions', startISO, endISO, TTL.period, ONJOB_SRC))
     ]);
 
     STATE.on.courses = dedupe(coursesRows);
-    STATE.on.sessions = dedupe(sessionsRows).map(s => ({
-        ...s,
-        session_code: s.session_code || s.id
-    }));
+    STATE.on.sessions = dedupe(sessionsRows)
+        .filter(s => String(s.status || '').toLowerCase() !== 'cancelled')
+        .map(s => ({
+            ...s,
+            session_code: s.session_code || s.id
+        }));
 
-    // استخراج الحضور مباشرة من sessions.attendees بدون قراءات إضافية
-    const embeddedEnr = extractOnJobEnrollmentsFromSessions(STATE.on.sessions);
-    if (embeddedEnr.length > 0 || STATE.on.sessions.some(s => Array.isArray(s.attendees))) {
-        STATE.on.enrollments = dedupe(embeddedEnr);
-        STATE.meta['onjob_enrollments'] = {
-            label: 'On Job Attendees (embedded)',
-            from: STATE.meta['onjob_sessions']?.from || 'server',
-            at: STATE.meta['onjob_sessions']?.at || Date.now(),
-            count: STATE.on.enrollments.length,
-            mode: 'embedded'
-        };
-    } else {
-        const periodCodes = [...new Set(
-            STATE.on.sessions
-                .filter(s => inPeriod(s.session_date || s.date))
-                .map(s => s.session_code)
-                .filter(Boolean)
-        )];
-        const enrRows = await guard('onjob_enrollments', 'On Job Enrollments (onjobStorage)', () =>
-            loadEnrollments('enrollments', periodCodes, startISO, endISO, ONJOB_SRC)
-        );
-        STATE.on.enrollments = dedupe(enrRows);
-    }
+    STATE.on.enrollments = dedupe(extractOnJobEnrollmentsFromSessions(STATE.on.sessions));
+    STATE.meta['onjob_enrollments'] = {
+        label: 'On Job Attendees (embedded)',
+        from: STATE.meta['onjob_sessions']?.from || 'server',
+        at: STATE.meta['onjob_sessions']?.at || Date.now(),
+        count: STATE.on.enrollments.length,
+        mode: 'embedded'
+    };
 }
 
 async function loadDailyData() {
