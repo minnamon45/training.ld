@@ -1213,7 +1213,7 @@
             if (!isSplit) {
                 const data = deptStats.data;
                 const sorted = (key) => [...data].sort((a, b) => b[key] - a[key]);
-                [['deptEmployeesChart', 'uniqueEmployees', '#078fff', '👥 Number of Trainees'], ['deptSessionsChart', 'sessions', '#ff7707', '🎯 Number of Sessions'], ['deptHoursChart', 'hours', '#158040', '⏰ Number of Hours']].forEach(([id, key, color, label]) => {
+                [['deptEmployeesChart', 'uniqueEmployees', '#078fff', '👥 Number of Employees'], ['deptSessionsChart', 'sessions', '#ff7707', '🎯 Number of Sessions'], ['deptHoursChart', 'hours', '#158040', '⏰ Number of Hours']].forEach(([id, key, color, label]) => {
                     const ctx = document.getElementById(id)?.getContext('2d');
                     if (ctx) {
                         createChart(ctx, { 
@@ -1452,7 +1452,7 @@
             // ⭐ تغيير: عرض رسالة "لا توجد بيانات" إذا لم توجد بيانات
             const chartsHTML = hasData ? `
                 <div class="charts-container">
-                    <div class="chart-card"><h3>👥 Trainees by Department ${currentType === 'all' ? '(Split)' : ''}</h3><div class="chart-wrapper"><canvas id="deptEmployeesChart"></canvas></div></div>
+                    <div class="chart-card"><h3>👥 Employees by Department ${currentType === 'all' ? '(Split)' : ''}</h3><div class="chart-wrapper"><canvas id="deptEmployeesChart"></canvas></div></div>
                     <div class="chart-card"><h3>🎯 Sessions by Department ${currentType === 'all' ? '(Split)' : ''}</h3><div class="chart-wrapper"><canvas id="deptSessionsChart"></canvas></div></div>
                     <div class="chart-card"><h3>⏰ Hours by Department ${currentType === 'all' ? '(Split)' : ''}</h3><div class="chart-wrapper"><canvas id="deptHoursChart"></canvas></div></div>
                 </div>
