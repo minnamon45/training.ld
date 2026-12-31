@@ -318,7 +318,7 @@
             background: var(--primary-gradient);
             border-radius: 20px;
             width: 0%;
-            transition: width 0.5s ease;
+            transition: width 0.2s ease;
         }
 
         .progress-info {
@@ -406,7 +406,7 @@
 
         .videos-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 15px;
             margin-top: 15px;
         }
@@ -425,10 +425,12 @@
             box-shadow: var(--shadow);
         }
 
-        .video-item .video-icon {
-            font-size: 3rem;
-            color: var(--primary);
-            margin-bottom: 8px;
+        .video-item video {
+            width: 100%;
+            border-radius: 10px;
+            background: #000;
+            margin-bottom: 10px;
+            max-height: 140px;
         }
 
         .video-item .video-name {
@@ -498,7 +500,7 @@
             .upload-area { padding: 30px 20px; }
             .upload-area .upload-icon { font-size: 2.5rem; }
             .btn-group .btn { flex: 1 1 100%; }
-            .videos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+            .videos-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
         }
 
         @media (max-width: 480px) {
@@ -529,7 +531,7 @@
             <div class="card-title">
                 <i class="fas fa-cog"></i>
                 إعدادات المعالجة
-                <span class="badge">v2.1</span>
+                <span class="badge">v3.0 Native</span>
             </div>
 
             <div class="settings-grid">
@@ -562,7 +564,7 @@
                         <span>.jpg</span>
                         <span>.jpeg</span>
                     </div>
-                    <input type="file" id="imageInput" accept=".png,.jpg,.jpeg" multiple>
+                    <input type="file" id="imageInput" accept=".png,.jpg,.jpeg,image/*" multiple>
                 </div>
                 <div class="file-list" id="imageList"></div>
             </div>
@@ -580,13 +582,13 @@
                         <span>.wav</span>
                         <span>.m4a</span>
                     </div>
-                    <input type="file" id="audioInput" accept=".mp3,.wav,.m4a">
+                    <input type="file" id="audioInput" accept=".mp3,.wav,.m4a,audio/*">
                 </div>
                 <div class="file-list" id="audioList"></div>
             </div>
 
             <div class="progress-container" id="progressContainer">
-                <div class="progress-status" id="progressStatus">⏳ جاري تهيئة FFmpeg...</div>
+                <div class="progress-status" id="progressStatus">⏳ جاري تجهيز المعالجة...</div>
                 <div class="progress-bar-bg">
                     <div class="progress-bar-fill" id="progressFill"></div>
                 </div>
@@ -622,9 +624,7 @@
 
     <div id="toast" style="display:none;"></div>
 
-    <script type="module">
-        import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
-
+    <script>
         // ============================================================
         // GLOBALS
         // ============================================================
@@ -632,8 +632,6 @@
         let audioFile = null;
         let processedVideos = [];
         let isProcessing = false;
-        let ffmpeg = null;
-        let isFFmpegLoaded = false;
 
         // ============================================================
         // DOM REFS
@@ -690,21 +688,54 @@
             return div.innerHTML;
         }
 
-        function getFileExtension(filename) {
-            return filename.split('.').pop().toLowerCase();
+        function loadImageElement(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error(`تعذر قراءة الصورة: ${file.name}`));
+                };
+                img.src = url;
+            });
         }
 
-        async function toBlobURL(url, mimeType) {
-            const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error(`فشل تحميل الملف (${response.status}): ${url}`);
+        function pickBestMimeType(hasAudio) {
+            const candidates = hasAudio
+                ? [
+                    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                    'video/mp4;codecs=avc1,mp4a.40.2',
+                    'video/mp4',
+                    'video/webm;codecs=vp9,opus',
+                    'video/webm;codecs=vp8,opus',
+                    'video/webm'
+                ]
+                : [
+                    'video/mp4;codecs=avc1.42E01E',
+                    'video/mp4;codecs=avc1',
+                    'video/mp4',
+                    'video/webm;codecs=vp9',
+                    'video/webm;codecs=vp8',
+                    'video/webm'
+                ];
+
+            for (const type of candidates) {
+                if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)) {
+                    return {
+                        mimeType: type,
+                        ext: type.startsWith('video/mp4') ? 'mp4' : 'webm'
+                    };
+                }
             }
-            const buffer = await response.arrayBuffer();
-            return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+            return { mimeType: '', ext: 'webm' };
         }
 
         // ============================================================
-        // IMAGE HANDLING
+        // IMAGE & AUDIO UI
         // ============================================================
         function renderImages() {
             if (images.length === 0) {
@@ -731,18 +762,11 @@
         window.removeImage = function(index) {
             images.splice(index, 1);
             renderImages();
-            updateImageInput();
-        };
-
-        function updateImageInput() {
             const dt = new DataTransfer();
             images.forEach(file => dt.items.add(file));
             imageInput.files = dt.files;
-        }
+        };
 
-        // ============================================================
-        // AUDIO HANDLING
-        // ============================================================
         function renderAudio() {
             if (!audioFile) {
                 audioList.innerHTML = `
@@ -772,47 +796,110 @@
         };
 
         // ============================================================
-        // FFMPEG INITIALIZATION (v0.12 Single-Thread - 100% Vercel Safe)
+        // NATIVE VIDEO GENERATOR (100% Browser - Zero External CDN)
         // ============================================================
-        async function initFFmpeg() {
-            if (isFFmpegLoaded && ffmpeg) return true;
+        function createVideoFromImage(imgElement, width, height, durationSec, audioCtx, audioBuffer, onSubProgress) {
+            return new Promise((resolve, reject) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
 
-            try {
-                progressStatus.textContent = '⏳ جاري تحميل محرك FFmpeg (قد يستغرق بضع ثوانٍ في المرة الأولى)...';
-                progressContainer.classList.add('show');
+                // حساب أبعاد الصورة مع الحفاظ على النسبة (Fit + Black Bars)
+                const scale = Math.min(width / imgElement.width, height / imgElement.height);
+                const drawW = imgElement.width * scale;
+                const drawH = imgElement.height * scale;
+                const offsetX = (width - drawW) / 2;
+                const offsetY = (height - drawH) / 2;
 
-                const ffmpegEsmBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
-                const coreEsmBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+                const drawFrame = () => {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(imgElement, offsetX, offsetY, drawW, drawH);
+                };
 
-                // تحميل Worker وتحويل الروابط النسبية إلى مطلقة لتفادي CORS على Vercel
-                const workerRes = await fetch(`${ffmpegEsmBase}/worker.js`);
-                if (!workerRes.ok) throw new Error('فشل تحميل ملف Worker الخاص بـ FFmpeg');
-                let workerCode = await workerRes.text();
-                workerCode = workerCode.replace(/(from\s+["'])\.\//g, `$1${ffmpegEsmBase}/`);
-                const classWorkerURL = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+                drawFrame();
 
-                const [coreURL, wasmURL] = await Promise.all([
-                    toBlobURL(`${coreEsmBase}/ffmpeg-core.js`, 'text/javascript'),
-                    toBlobURL(`${coreEsmBase}/ffmpeg-core.wasm`, 'application/wasm')
-                ]);
+                const canvasStream = canvas.captureStream(24);
+                const tracks = [...canvasStream.getVideoTracks()];
 
-                ffmpeg = new FFmpeg();
-                await ffmpeg.load({
-                    classWorkerURL,
-                    coreURL,
-                    wasmURL
-                });
+                let audioSource = null;
+                let audioDest = null;
 
-                isFFmpegLoaded = true;
-                console.log('✅ FFmpeg v0.12 loaded successfully');
-                progressStatus.textContent = '✅ FFmpeg جاهز للعمل';
-                return true;
-            } catch (error) {
-                console.error('❌ Failed to load FFmpeg:', error);
-                showToast('❌ فشل تحميل FFmpeg. تأكد من اتصال الإنترنت ثم أعد المحاولة', 'error');
-                progressContainer.classList.remove('show');
-                return false;
-            }
+                if (audioCtx && audioBuffer) {
+                    audioDest = audioCtx.createMediaStreamDestination();
+                    audioSource = audioCtx.createBufferSource();
+                    audioSource.buffer = audioBuffer;
+                    audioSource.loop = audioBuffer.duration < durationSec;
+                    audioSource.connect(audioDest);
+                    tracks.push(...audioDest.stream.getAudioTracks());
+                }
+
+                const combinedStream = new MediaStream(tracks);
+                const { mimeType, ext } = pickBestMimeType(Boolean(audioBuffer));
+
+                const options = { videoBitsPerSecond: 3500000 };
+                if (mimeType) options.mimeType = mimeType;
+
+                let recorder;
+                try {
+                    recorder = new MediaRecorder(combinedStream, options);
+                } catch (err) {
+                    recorder = new MediaRecorder(combinedStream);
+                }
+
+                const chunks = [];
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                let timerId = null;
+                const cleanup = () => {
+                    if (timerId) clearInterval(timerId);
+                    if (audioSource) {
+                        try { audioSource.stop(); } catch (e) {}
+                        try { audioSource.disconnect(); } catch (e) {}
+                    }
+                    combinedStream.getTracks().forEach(t => t.stop());
+                };
+
+                recorder.onerror = (e) => {
+                    cleanup();
+                    reject(e.error || new Error('فشل تسجيل الفيديو في المتصفح'));
+                };
+
+                recorder.onstop = () => {
+                    cleanup();
+                    const finalMime = recorder.mimeType || mimeType || 'video/mp4';
+                    const blob = new Blob(chunks, { type: finalMime });
+                    const finalExt = finalMime.includes('mp4') ? 'mp4' : ext;
+                    resolve({ blob, ext: finalExt });
+                };
+
+                const totalMs = durationSec * 1000;
+                const startTime = performance.now();
+
+                recorder.start(250);
+                if (audioSource) {
+                    audioSource.start(0);
+                }
+
+                // إعادة رسم الإطار بانتظام لضمان ثبات الفيديو وسلاسة شريط التقدم
+                timerId = setInterval(() => {
+                    drawFrame();
+                    const elapsed = performance.now() - startTime;
+                    const ratio = Math.min(elapsed / totalMs, 1);
+                    if (onSubProgress) onSubProgress(ratio);
+
+                    if (elapsed >= totalMs) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        if (recorder.state !== 'inactive') {
+                            recorder.stop();
+                        }
+                    }
+                }, 80);
+            });
         }
 
         // ============================================================
@@ -825,9 +912,14 @@
                 return;
             }
 
+            if (typeof MediaRecorder === 'undefined') {
+                showToast('❌ المتصفح الحالي لا يدعم إنشاء الفيديو. استخدم Chrome أو Edge', 'error');
+                return;
+            }
+
             isProcessing = true;
             processBtn.disabled = true;
-            processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+            processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
 
             progressContainer.classList.add('show');
             progressFill.style.width = '0%';
@@ -838,112 +930,56 @@
             processedVideos.forEach(v => URL.revokeObjectURL(v.url));
             processedVideos = [];
 
-            const ffmpegReady = await initFFmpeg();
-            if (!ffmpegReady) {
-                isProcessing = false;
-                processBtn.disabled = false;
-                processBtn.innerHTML = '<i class="fas fa-play"></i> بدء المعالجة';
-                return;
-            }
-
-            const duration = parseInt(videoDuration.value, 10) || 5;
+            const duration = Math.max(2, Math.min(60, parseInt(videoDuration.value, 10) || 5));
             const resolution = videoResolution.value || '854x480';
             const [width, height] = resolution.split('x').map(Number);
 
-            processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
-
-            const imageNames = [];
-            let audioName = null;
+            let audioCtx = null;
+            let audioBuffer = null;
 
             try {
-                // كتابة ملف الصوت مرة واحدة إن وجد
                 if (audioFile) {
-                    const audioExt = getFileExtension(audioFile.name);
-                    audioName = `audio.${audioExt}`;
-                    const audioData = await audioFile.arrayBuffer();
-                    await ffmpeg.writeFile(audioName, new Uint8Array(audioData));
+                    progressStatus.textContent = '🎵 جاري تجهيز ملف الصوت...';
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioCtx();
+                    if (audioCtx.state === 'suspended') {
+                        await audioCtx.resume();
+                    }
+                    const arrayBuffer = await audioFile.arrayBuffer();
+                    audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
                 }
 
-                // كتابة الصور ومعالجة كل صورة
                 for (let i = 0; i < images.length; i++) {
-                    const img = images[i];
-                    const ext = getFileExtension(img.name);
-                    const imgName = `img_${String(i + 1).padStart(3, '0')}.${ext}`;
-                    const outputName = `video_${String(i + 1).padStart(3, '0')}.mp4`;
+                    const imgFile = images[i];
+                    progressStatus.textContent = `⏳ جاري إنشاء الفيديو: ${imgFile.name} (${i + 1}/${images.length})`;
+                    progressCount.textContent = `${i + 1} / ${images.length}`;
 
-                    progressStatus.textContent = `⏳ معالجة: ${img.name} (${i + 1}/${images.length})`;
+                    const imgEl = await loadImageElement(imgFile);
 
-                    const imgData = await img.arrayBuffer();
-                    await ffmpeg.writeFile(imgName, new Uint8Array(imgData));
-                    imageNames.push(imgName);
+                    const { blob, ext } = await createVideoFromImage(
+                        imgEl,
+                        width,
+                        height,
+                        duration,
+                        audioCtx,
+                        audioBuffer,
+                        (subRatio) => {
+                            const overall = Math.round(((i + subRatio) / images.length) * 100);
+                            progressFill.style.width = `${overall}%`;
+                            progressText.textContent = `${overall}%`;
+                        }
+                    );
 
-                    const vfFilter = `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1`;
-
-                    let cmd;
-                    if (audioName) {
-                        cmd = [
-                            '-loop', '1',
-                            '-i', imgName,
-                            '-i', audioName,
-                            '-c:v', 'libx264',
-                            '-tune', 'stillimage',
-                            '-preset', 'ultrafast',
-                            '-c:a', 'aac',
-                            '-b:a', '128k',
-                            '-t', String(duration),
-                            '-pix_fmt', 'yuv420p',
-                            '-vf', vfFilter,
-                            '-r', '24',
-                            '-shortest',
-                            '-movflags', '+faststart',
-                            outputName
-                        ];
-                    } else {
-                        cmd = [
-                            '-loop', '1',
-                            '-i', imgName,
-                            '-c:v', 'libx264',
-                            '-tune', 'stillimage',
-                            '-preset', 'ultrafast',
-                            '-t', String(duration),
-                            '-pix_fmt', 'yuv420p',
-                            '-vf', vfFilter,
-                            '-r', '24',
-                            '-movflags', '+faststart',
-                            outputName
-                        ];
-                    }
-
-                    const exitCode = await ffmpeg.exec(cmd);
-                    if (exitCode !== 0) {
-                        throw new Error(`فشل تحويل الصورة: ${img.name} (كود ${exitCode})`);
-                    }
-
-                    const data = await ffmpeg.readFile(outputName);
-                    const blob = new Blob([data.buffer], { type: 'video/mp4' });
                     const url = URL.createObjectURL(blob);
+                    const nameWithoutExt = imgFile.name.replace(/\.[^.]+$/, '');
 
-                    const nameWithoutExt = img.name.replace(/\.[^.]+$/, '');
                     processedVideos.push({
-                        name: `${nameWithoutExt}.mp4`,
+                        name: `${nameWithoutExt}.${ext}`,
                         blob,
                         url,
                         size: blob.size,
                         index: i
                     });
-
-                    // تنظيف الملفات المؤقتة أولاً بأول لتوفير الذاكرة
-                    await ffmpeg.deleteFile(outputName).catch(() => {});
-                    await ffmpeg.deleteFile(imgName).catch(() => {});
-
-                    const progress = Math.round(((i + 1) / images.length) * 100);
-                    progressFill.style.width = `${progress}%`;
-                    progressText.textContent = `${progress}%`;
-                    progressCount.textContent = `${i + 1} / ${images.length}`;
-                }
-
-                if (audioName) {
-                    await ffmpeg.deleteFile(audioName).catch(() => {});
                 }
 
                 progressStatus.textContent = '✅ تمت المعالجة بنجاح!';
@@ -954,17 +990,12 @@
                 renderVideos();
 
             } catch (error) {
-                console.error('❌ خطأ:', error);
-                showToast(`❌ حدث خطأ أثناء المعالجة: ${error.message}`, 'error');
+                console.error('❌ خطأ أثناء المعالجة:', error);
+                showToast(`❌ حدث خطأ: ${error.message}`, 'error');
             } finally {
-                // تنظيف أي ملفات متبقية في حالة الخطأ
-                for (const name of imageNames) {
-                    await ffmpeg.deleteFile(name).catch(() => {});
+                if (audioCtx) {
+                    try { await audioCtx.close(); } catch (e) {}
                 }
-                if (audioName) {
-                    await ffmpeg.deleteFile(audioName).catch(() => {});
-                }
-
                 isProcessing = false;
                 processBtn.disabled = false;
                 processBtn.innerHTML = '<i class="fas fa-play"></i> بدء المعالجة';
@@ -985,9 +1016,7 @@
 
             videosGrid.innerHTML = processedVideos.map((video, index) => `
                 <div class="video-item">
-                    <div class="video-icon">
-                        <i class="fas fa-file-video"></i>
-                    </div>
+                    <video src="${video.url}" controls playsinline></video>
                     <div class="video-name">${escapeHtml(video.name)}</div>
                     <div class="video-size">${formatFileSize(video.size)}</div>
                     <button class="btn-download" onclick="downloadVideo(${index})">
@@ -1123,7 +1152,7 @@
         renderImages();
         renderAudio();
 
-        console.log('🎬 Video Processor ready (FFmpeg.wasm v0.12)!');
+        console.log('🎬 Video Processor v3.0 (Native Browser Engine) ready!');
     </script>
 
 </body>
