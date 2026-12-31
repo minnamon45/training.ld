@@ -11,10 +11,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0B3B82">
-    
-    <!-- FFmpeg Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/ffmpeg.min.js"></script>
-    
+
     <style>
         * {
             margin: 0;
@@ -36,6 +33,7 @@
             --warning-light: #FEF3C7;
             --gray: #64748B;
             --gray-light: #F1F5F9;
+            --light-gray: #E2E8F0;
             --dark: #1E293B;
             --white: #FFFFFF;
             --shadow: 0 10px 40px rgba(11, 59, 130, 0.12);
@@ -481,94 +479,40 @@
             animation: toastIn .3s ease;
         }
 
-        .toast.success {
-            background: var(--success);
-            color: white;
-        }
-        .toast.error {
-            background: var(--danger);
-            color: white;
-        }
-        .toast.info {
-            background: var(--primary);
-            color: white;
-        }
-        .toast.warning {
-            background: var(--warning);
-            color: var(--dark);
-        }
+        .toast.success { background: var(--success); color: white; }
+        .toast.error { background: var(--danger); color: white; }
+        .toast.info { background: var(--primary); color: white; }
+        .toast.warning { background: var(--warning); color: var(--dark); }
 
         @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translate(-50%, 20px);
-            }
-            to {
-                opacity: 1;
-                transform: translate(-50%, 0);
-            }
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
         }
 
         @media (max-width: 768px) {
-            body {
-                padding: 15px;
-            }
-
-            .card {
-                padding: 20px;
-            }
-
-            .settings-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .header h1 {
-                font-size: 1.5rem;
-            }
-
-            .header .icon {
-                width: 60px;
-                height: 60px;
-                font-size: 2rem;
-            }
-
-            .upload-area {
-                padding: 30px 20px;
-            }
-
-            .upload-area .upload-icon {
-                font-size: 2.5rem;
-            }
-
-            .btn-group .btn {
-                flex: 1 1 100%;
-            }
-
-            .videos-grid {
-                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            }
+            body { padding: 15px; }
+            .card { padding: 20px; }
+            .settings-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.5rem; }
+            .header .icon { width: 60px; height: 60px; font-size: 2rem; }
+            .upload-area { padding: 30px 20px; }
+            .upload-area .upload-icon { font-size: 2.5rem; }
+            .btn-group .btn { flex: 1 1 100%; }
+            .videos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
         }
 
         @media (max-width: 480px) {
-            .header h1 {
-                font-size: 1.2rem;
-            }
-
-            .upload-area h3 {
-                font-size: 1rem;
-            }
-
-            .videos-grid {
-                grid-template-columns: 1fr;
-            }
+            .header h1 { font-size: 1.2rem; }
+            .upload-area h3 { font-size: 1rem; }
+            .videos-grid { grid-template-columns: 1fr; }
         }
     </style>
 
-  <!-- Unified L&D Theme, Permissions Guard & Layout -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme-unified.css">
-  <script type="module" src="auth-guard.js"></script>
-  <script type="module" src="layout-unified.js"></script>
+    <!-- Unified L&D Theme, Permissions Guard & Layout -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme-unified.css">
+    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="layout-unified.js"></script>
 </head>
 <body>
 
@@ -585,7 +529,7 @@
             <div class="card-title">
                 <i class="fas fa-cog"></i>
                 إعدادات المعالجة
-                <span class="badge">v2.0</span>
+                <span class="badge">v2.1</span>
             </div>
 
             <div class="settings-grid">
@@ -678,7 +622,9 @@
 
     <div id="toast" style="display:none;"></div>
 
-    <script>
+    <script type="module">
+        import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+
         // ============================================================
         // GLOBALS
         // ============================================================
@@ -746,6 +692,15 @@
 
         function getFileExtension(filename) {
             return filename.split('.').pop().toLowerCase();
+        }
+
+        async function toBlobURL(url, mimeType) {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`فشل تحميل الملف (${response.status}): ${url}`);
+            }
+            const buffer = await response.arrayBuffer();
+            return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
         }
 
         // ============================================================
@@ -817,34 +772,45 @@
         };
 
         // ============================================================
-        // FFMPEG INITIALIZATION
+        // FFMPEG INITIALIZATION (v0.12 Single-Thread - 100% Vercel Safe)
         // ============================================================
         async function initFFmpeg() {
-            if (isFFmpegLoaded) return;
+            if (isFFmpegLoaded && ffmpeg) return true;
 
             try {
-                progressStatus.textContent = '⏳ جاري تحميل FFmpeg...';
+                progressStatus.textContent = '⏳ جاري تحميل محرك FFmpeg (قد يستغرق بضع ثوانٍ في المرة الأولى)...';
                 progressContainer.classList.add('show');
 
-                const { createFFmpeg, fetchFile } = FFmpeg;
-                ffmpeg = createFFmpeg({
-                    log: false,
-                    corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+                const ffmpegEsmBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
+                const coreEsmBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+
+                // تحميل Worker وتحويل الروابط النسبية إلى مطلقة لتفادي CORS على Vercel
+                const workerRes = await fetch(`${ffmpegEsmBase}/worker.js`);
+                if (!workerRes.ok) throw new Error('فشل تحميل ملف Worker الخاص بـ FFmpeg');
+                let workerCode = await workerRes.text();
+                workerCode = workerCode.replace(/(from\s+["'])\.\//g, `$1${ffmpegEsmBase}/`);
+                const classWorkerURL = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+
+                const [coreURL, wasmURL] = await Promise.all([
+                    toBlobURL(`${coreEsmBase}/ffmpeg-core.js`, 'text/javascript'),
+                    toBlobURL(`${coreEsmBase}/ffmpeg-core.wasm`, 'application/wasm')
+                ]);
+
+                ffmpeg = new FFmpeg();
+                await ffmpeg.load({
+                    classWorkerURL,
+                    coreURL,
+                    wasmURL
                 });
 
-                await ffmpeg.load();
                 isFFmpegLoaded = true;
-                console.log('✅ FFmpeg loaded successfully');
-                progressStatus.textContent = '✅ FFmpeg جاهز';
-                
-                setTimeout(() => {
-                    progressContainer.classList.remove('show');
-                }, 1500);
-
+                console.log('✅ FFmpeg v0.12 loaded successfully');
+                progressStatus.textContent = '✅ FFmpeg جاهز للعمل';
                 return true;
             } catch (error) {
                 console.error('❌ Failed to load FFmpeg:', error);
-                showToast('❌ فشل تحميل FFmpeg. تأكد من اتصال الإنترنت', 'error');
+                showToast('❌ فشل تحميل FFmpeg. تأكد من اتصال الإنترنت ثم أعد المحاولة', 'error');
+                progressContainer.classList.remove('show');
                 return false;
             }
         }
@@ -864,10 +830,14 @@
             processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
 
             progressContainer.classList.add('show');
+            progressFill.style.width = '0%';
+            progressText.textContent = '0%';
+            progressCount.textContent = `0 / ${images.length}`;
             outputCard.style.display = 'none';
+
+            processedVideos.forEach(v => URL.revokeObjectURL(v.url));
             processedVideos = [];
 
-            // تهيئة FFmpeg
             const ffmpegReady = await initFFmpeg();
             if (!ffmpegReady) {
                 isProcessing = false;
@@ -876,104 +846,105 @@
                 return;
             }
 
-            const duration = parseInt(videoDuration.value) || 5;
+            const duration = parseInt(videoDuration.value, 10) || 5;
             const resolution = videoResolution.value || '854x480';
             const [width, height] = resolution.split('x').map(Number);
 
             processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
 
+            const imageNames = [];
+            let audioName = null;
+
             try {
-                // قراءة الملفات إلى ذاكرة FFmpeg
-                const imageNames = [];
+                // كتابة ملف الصوت مرة واحدة إن وجد
+                if (audioFile) {
+                    const audioExt = getFileExtension(audioFile.name);
+                    audioName = `audio.${audioExt}`;
+                    const audioData = await audioFile.arrayBuffer();
+                    await ffmpeg.writeFile(audioName, new Uint8Array(audioData));
+                }
+
+                // كتابة الصور ومعالجة كل صورة
                 for (let i = 0; i < images.length; i++) {
                     const img = images[i];
                     const ext = getFileExtension(img.name);
-                    const name = `img_${String(i + 1).padStart(3, '0')}.${ext}`;
-                    
-                    const data = await img.arrayBuffer();
-                    ffmpeg.FS('writeFile', name, new Uint8Array(data));
-                    imageNames.push(name);
-                }
-
-                // معالجة كل صورة على حدة
-                for (let i = 0; i < imageNames.length; i++) {
-                    const imgName = imageNames[i];
+                    const imgName = `img_${String(i + 1).padStart(3, '0')}.${ext}`;
                     const outputName = `video_${String(i + 1).padStart(3, '0')}.mp4`;
-                    
-                    const progress = Math.round(((i + 1) / imageNames.length) * 100);
-                    progressFill.style.width = progress + '%';
-                    progressText.textContent = progress + '%';
-                    progressCount.textContent = `${i + 1} / ${imageNames.length}`;
-                    progressStatus.textContent = `⏳ معالجة: ${images[i].name} (${i + 1}/${imageNames.length})`;
 
-                    // بناء أمر FFmpeg
-                    let cmd = [
-                        '-loop', '1',
-                        '-i', imgName,
-                        '-c:v', 'libx264',
-                        '-t', String(duration),
-                        '-s', resolution,
-                        '-pix_fmt', 'yuv420p',
-                        '-vf', `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2`,
-                        '-r', '24',
-                        '-preset', 'fast'
-                    ];
+                    progressStatus.textContent = `⏳ معالجة: ${img.name} (${i + 1}/${images.length})`;
 
-                    // إضافة الصوت إذا وجد
-                    if (audioFile) {
-                        const audioExt = getFileExtension(audioFile.name);
-                        const audioName = `audio.${audioExt}`;
-                        const audioData = await audioFile.arrayBuffer();
-                        ffmpeg.FS('writeFile', audioName, new Uint8Array(audioData));
-                        
-                        // حساب طول الصوت المناسب
+                    const imgData = await img.arrayBuffer();
+                    await ffmpeg.writeFile(imgName, new Uint8Array(imgData));
+                    imageNames.push(imgName);
+
+                    const vfFilter = `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1`;
+
+                    let cmd;
+                    if (audioName) {
                         cmd = [
                             '-loop', '1',
                             '-i', imgName,
                             '-i', audioName,
                             '-c:v', 'libx264',
+                            '-tune', 'stillimage',
+                            '-preset', 'ultrafast',
                             '-c:a', 'aac',
+                            '-b:a', '128k',
                             '-t', String(duration),
-                            '-s', resolution,
                             '-pix_fmt', 'yuv420p',
-                            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2`,
+                            '-vf', vfFilter,
                             '-r', '24',
-                            '-preset', 'fast',
-                            '-shortest'
+                            '-shortest',
+                            '-movflags', '+faststart',
+                            outputName
+                        ];
+                    } else {
+                        cmd = [
+                            '-loop', '1',
+                            '-i', imgName,
+                            '-c:v', 'libx264',
+                            '-tune', 'stillimage',
+                            '-preset', 'ultrafast',
+                            '-t', String(duration),
+                            '-pix_fmt', 'yuv420p',
+                            '-vf', vfFilter,
+                            '-r', '24',
+                            '-movflags', '+faststart',
+                            outputName
                         ];
                     }
 
-                    cmd.push(outputName);
+                    const exitCode = await ffmpeg.exec(cmd);
+                    if (exitCode !== 0) {
+                        throw new Error(`فشل تحويل الصورة: ${img.name} (كود ${exitCode})`);
+                    }
 
-                    // تنفيذ الأمر
-                    await ffmpeg.run(...cmd);
-
-                    // قراءة الملف الناتج
-                    const data = ffmpeg.FS('readFile', outputName);
+                    const data = await ffmpeg.readFile(outputName);
                     const blob = new Blob([data.buffer], { type: 'video/mp4' });
                     const url = URL.createObjectURL(blob);
 
-                    const nameWithoutExt = images[i].name.replace(/\.[^.]+$/, '');
-                    
+                    const nameWithoutExt = img.name.replace(/\.[^.]+$/, '');
                     processedVideos.push({
                         name: `${nameWithoutExt}.mp4`,
-                        blob: blob,
-                        url: url,
+                        blob,
+                        url,
                         size: blob.size,
                         index: i
                     });
 
-                    // تنظيف الملفات المؤقتة
-                    ffmpeg.FS('unlink', outputName);
-                    if (audioFile) {
-                        ffmpeg.FS('unlink', audioName);
-                    }
+                    // تنظيف الملفات المؤقتة أولاً بأول لتوفير الذاكرة
+                    await ffmpeg.deleteFile(outputName).catch(() => {});
+                    await ffmpeg.deleteFile(imgName).catch(() => {});
+
+                    const progress = Math.round(((i + 1) / images.length) * 100);
+                    progressFill.style.width = `${progress}%`;
+                    progressText.textContent = `${progress}%`;
+                    progressCount.textContent = `${i + 1} / ${images.length}`;
                 }
 
-                // تنظيف ملفات الصور المؤقتة
-                imageNames.forEach(name => {
-                    try { ffmpeg.FS('unlink', name); } catch(e) {}
-                });
+                if (audioName) {
+                    await ffmpeg.deleteFile(audioName).catch(() => {});
+                }
 
                 progressStatus.textContent = '✅ تمت المعالجة بنجاح!';
                 progressFill.style.width = '100%';
@@ -986,6 +957,14 @@
                 console.error('❌ خطأ:', error);
                 showToast(`❌ حدث خطأ أثناء المعالجة: ${error.message}`, 'error');
             } finally {
+                // تنظيف أي ملفات متبقية في حالة الخطأ
+                for (const name of imageNames) {
+                    await ffmpeg.deleteFile(name).catch(() => {});
+                }
+                if (audioName) {
+                    await ffmpeg.deleteFile(audioName).catch(() => {});
+                }
+
                 isProcessing = false;
                 processBtn.disabled = false;
                 processBtn.innerHTML = '<i class="fas fa-play"></i> بدء المعالجة';
@@ -1028,7 +1007,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            
+
             showToast(`✅ جاري تحميل ${video.name}`, 'success');
         };
 
@@ -1036,37 +1015,36 @@
         // CLEAR ALL
         // ============================================================
         function clearAll() {
+            processedVideos.forEach(v => URL.revokeObjectURL(v.url));
+
             images = [];
             audioFile = null;
             processedVideos = [];
-            
+
             imageInput.value = '';
             audioInput.value = '';
-            
+
             renderImages();
             renderAudio();
-            
+
             progressContainer.classList.remove('show');
             progressFill.style.width = '0%';
             progressText.textContent = '0%';
             progressCount.textContent = '0 / 0';
-            
+
             outputCard.style.display = 'none';
             videosGrid.innerHTML = '';
             videoCount.textContent = '0';
-            
-            processedVideos.forEach(v => URL.revokeObjectURL(v.url));
-            
+
             showToast('🗑️ تم مسح جميع البيانات', 'info');
         }
 
         // ============================================================
         // EVENT LISTENERS
         // ============================================================
-        imageInput.addEventListener('change', function(e) {
+        imageInput.addEventListener('change', function() {
             if (this.files) {
-                const newFiles = Array.from(this.files);
-                images = images.concat(newFiles);
+                images = images.concat(Array.from(this.files));
                 renderImages();
             }
         });
@@ -1084,9 +1062,9 @@
         imageUploadArea.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('dragover');
-            
+
             if (e.dataTransfer.files) {
-                const newFiles = Array.from(e.dataTransfer.files).filter(f => 
+                const newFiles = Array.from(e.dataTransfer.files).filter(f =>
                     f.type.startsWith('image/')
                 );
                 images = images.concat(newFiles);
@@ -1100,7 +1078,7 @@
             }
         });
 
-        audioInput.addEventListener('change', function(e) {
+        audioInput.addEventListener('change', function() {
             if (this.files && this.files.length > 0) {
                 audioFile = this.files[0];
                 renderAudio();
@@ -1120,7 +1098,7 @@
         audioUploadArea.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('dragover');
-            
+
             if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
                 const file = e.dataTransfer.files[0];
                 if (file.type.startsWith('audio/')) {
@@ -1144,11 +1122,8 @@
         // ============================================================
         renderImages();
         renderAudio();
-        
-        console.log('🎬 Video Processor ready!');
-        console.log(`📸 تم رفع ${images.length} صور`);
-        console.log(`🎵 ملف صوتي: ${audioFile ? audioFile.name : 'غير مرفوع'}`);
-        console.log('📦 سيتم استخدام FFmpeg.wasm لإنشاء الفيديوهات');
+
+        console.log('🎬 Video Processor ready (FFmpeg.wasm v0.12)!');
     </script>
 
 </body>
