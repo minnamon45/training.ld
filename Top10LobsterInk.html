@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top 10 Performers - Long Beach Resort</title>
+    <title>Top 10 Performers</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#1B3A6B">
@@ -513,6 +513,8 @@
                             <option value="month">Monthly</option>
                             <option value="week">Weekly</option>
                             <option value="quarter">Quarterly</option>
+                            <option value="semi-annual">Semi-Annual</option>
+                            <option value="annual">Annual</option>
                         </select>
                     </div>
                     
@@ -526,10 +528,24 @@
                         </select>
                     </div>
 
+                    <div class="filter-group" id="semiAnnualFilterGroup" style="display:none;">
+                        <label><i class="fas fa-calendar-day"></i> Half:</label>
+                        <select id="semiAnnualFilter">
+                            <option value="1">H1 (Jan - Jun)</option>
+                            <option value="2">H2 (Jul - Dec)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group" id="yearFilterGroup" style="display:none;">
+                        <label><i class="fas fa-calendar"></i> Year:</label>
+                        <select id="yearFilter"></select>
+                    </div>
+
                     <div class="filter-group" id="monthFilterGroup">
                         <label><i class="fas fa-calendar"></i> Month:</label>
                         <select id="monthFilter"></select>
                     </div>
+
                     <div class="filter-group" id="weekFilterGroup" style="display:none;">
                         <label><i class="fas fa-calendar-week"></i> Week:</label>
                         <select id="weekFilter">
@@ -539,10 +555,14 @@
                             <option value="4">Week 4</option>
                         </select>
                     </div>
+
                     <div class="filter-info" id="filterInfo">
-                        Showing: <span id="periodDisplay">Monthly</span> - <span id="monthDisplay"></span>
+                        Showing: <span id="periodDisplay">Monthly</span>
+                        <span id="monthDisplay"></span>
                         <span id="quarterDisplay"></span>
+                        <span id="semiAnnualDisplay"></span>
                         <span id="weekDisplay"></span>
+                        <span id="yearDisplay"></span>
                     </div>
                 </div>
 
@@ -626,7 +646,6 @@
         const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const weekNames = ['1st', '2nd', '3rd', '4th'];
 
-        // ✅ جديد - أسماء الأرباع
         const quarterNames = {
             1: 'Q1 (Jan - Mar)',
             2: 'Q2 (Apr - Jun)',
@@ -634,12 +653,16 @@
             4: 'Q4 (Oct - Dec)'
         };
 
-        // ✅ جديد - نطاق الأشهر لكل ربع
         const quarterMonths = {
-            1: [0, 1, 2],    // Jan, Feb, Mar
-            2: [3, 4, 5],    // Apr, May, Jun
-            3: [6, 7, 8],    // Jul, Aug, Sep
-            4: [9, 10, 11]   // Oct, Nov, Dec
+            1: [0, 1, 2],
+            2: [3, 4, 5],
+            3: [6, 7, 8],
+            4: [9, 10, 11]
+        };
+
+        const semiAnnualNames = {
+            1: 'H1 (Jan - Jun)',
+            2: 'H2 (Jul - Dec)'
         };
 
         let currentPeriod = 'month';
@@ -647,6 +670,7 @@
         let currentYear = new Date().getFullYear();
         let currentWeek = 1;
         let currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
+        let currentSemiAnnual = new Date().getMonth() < 6 ? 1 : 2;
 
         const CLOUDINARY_CLOUD_NAME = 'so9u5deh';
         const CLOUDINARY_EXTENSION = 'webp';
@@ -672,10 +696,17 @@
         const weekFilterGroup = document.getElementById('weekFilterGroup');
         const quarterFilter = document.getElementById('quarterFilter');
         const quarterFilterGroup = document.getElementById('quarterFilterGroup');
+        const semiAnnualFilter = document.getElementById('semiAnnualFilter');
+        const semiAnnualFilterGroup = document.getElementById('semiAnnualFilterGroup');
+        const yearFilter = document.getElementById('yearFilter');
+        const yearFilterGroup = document.getElementById('yearFilterGroup');
+
         const periodDisplay = document.getElementById('periodDisplay');
         const monthDisplay = document.getElementById('monthDisplay');
         const weekDisplay = document.getElementById('weekDisplay');
         const quarterDisplay = document.getElementById('quarterDisplay');
+        const semiAnnualDisplay = document.getElementById('semiAnnualDisplay');
+        const yearDisplay = document.getElementById('yearDisplay');
 
         // ============================================================
         // HELPERS
@@ -705,7 +736,6 @@
             return name.substring(0, 2).toUpperCase();
         }
 
-        // ✅ أول اسمين فقط
         function getFirstTwoNames(fullName) {
             if (!fullName) return '-';
             const parts = fullName.trim().split(/\s+/);
@@ -756,48 +786,66 @@
             }
         }
 
+        function populateYearFilter() {
+            yearFilter.innerHTML = '';
+            for (let y = currentYear - 2; y <= currentYear + 2; y++) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.textContent = y;
+                if (y === currentYear) option.selected = true;
+                yearFilter.appendChild(option);
+            }
+        }
+
         function updateFilterDisplay() {
             const period = periodFilter.value;
             const month = parseInt(monthFilter.value);
             const week = parseInt(weekFilter.value);
             const quarter = parseInt(quarterFilter.value);
+            const semiAnnual = parseInt(semiAnnualFilter.value);
+            const selectedYear = parseInt(yearFilter.value) || currentYear;
             
             currentPeriod = period;
             currentMonth = month;
             currentWeek = week;
             currentQuarter = quarter;
-            
-            // ✅ تحديث نص الفترة
+            currentSemiAnnual = semiAnnual;
+
+            monthFilterGroup.style.display = 'none';
+            weekFilterGroup.style.display = 'none';
+            quarterFilterGroup.style.display = 'none';
+            semiAnnualFilterGroup.style.display = 'none';
+            yearFilterGroup.style.display = 'none';
+
+            monthDisplay.textContent = '';
+            weekDisplay.textContent = '';
+            quarterDisplay.textContent = '';
+            semiAnnualDisplay.textContent = '';
+            yearDisplay.textContent = '';
+
             if (period === 'month') {
                 periodDisplay.textContent = 'Monthly';
+                monthFilterGroup.style.display = 'flex';
+                monthDisplay.textContent = ` - ${monthNames[month]} ${currentYear}`;
             } else if (period === 'week') {
                 periodDisplay.textContent = 'Weekly';
-            } else {
-                periodDisplay.textContent = 'Quarterly';
-            }
-            
-            monthDisplay.textContent = `${monthNames[month]} ${currentYear}`;
-            
-            // ✅ إظهار/إخفاء الفلاتر حسب الفترة
-            if (period === 'week') {
+                monthFilterGroup.style.display = 'flex';
                 weekFilterGroup.style.display = 'flex';
+                monthDisplay.textContent = ` - ${monthNames[month]} ${currentYear}`;
                 weekDisplay.textContent = ` - Week ${weekNames[week - 1]}`;
-                quarterFilterGroup.style.display = 'none';
-                quarterDisplay.textContent = '';
-                monthFilterGroup.style.display = 'flex';
             } else if (period === 'quarter') {
+                periodDisplay.textContent = 'Quarterly';
                 quarterFilterGroup.style.display = 'flex';
-                quarterDisplay.textContent = ` - ${quarterNames[quarter]}`;
-                weekFilterGroup.style.display = 'none';
-                weekDisplay.textContent = '';
-                monthFilterGroup.style.display = 'none';
-            } else {
-                // Monthly
-                weekFilterGroup.style.display = 'none';
-                weekDisplay.textContent = '';
-                quarterFilterGroup.style.display = 'none';
-                quarterDisplay.textContent = '';
-                monthFilterGroup.style.display = 'flex';
+                quarterDisplay.textContent = ` - ${quarterNames[quarter]} ${currentYear}`;
+            } else if (period === 'semi-annual') {
+                periodDisplay.textContent = 'Semi-Annual';
+                semiAnnualFilterGroup.style.display = 'flex';
+                yearFilterGroup.style.display = 'flex';
+                semiAnnualDisplay.textContent = ` - ${semiAnnualNames[semiAnnual]} ${selectedYear}`;
+            } else if (period === 'annual') {
+                periodDisplay.textContent = 'Annual';
+                yearFilterGroup.style.display = 'flex';
+                yearDisplay.textContent = ` - ${selectedYear}`;
             }
         }
 
@@ -1010,11 +1058,13 @@
                 }
             }
 
-            // ✅ حساب التاريخ مع دعم الربع السنوي
+            // ✅ حساب التاريخ مع دعم الشهري، الأسبوعي، الربع سنوي، النصف سنوي، والسنوي
             const month = parseInt(monthFilter.value);
             const week = parseInt(weekFilter.value);
             const period = periodFilter.value;
             const quarter = parseInt(quarterFilter.value);
+            const semiAnnual = parseInt(semiAnnualFilter.value);
+            const selectedYear = parseInt(yearFilter.value) || currentYear;
             const monthName = monthNames[month];
             const year = currentYear;
             
@@ -1023,12 +1073,16 @@
                 dateText = `(${monthName} ${year})`;
             } else if (period === 'week') {
                 dateText = `(${monthName} ${year} - Week ${weekNames[week - 1]})`;
-            } else {
-                // ✅ الربع السنوي
+            } else if (period === 'quarter') {
                 const qMonths = quarterMonths[quarter];
                 const startMonth = monthNames[qMonths[0]];
                 const endMonth = monthNames[qMonths[2]];
                 dateText = `(Q${quarter} ${year} - ${startMonth} to ${endMonth})`;
+            } else if (period === 'semi-annual') {
+                const halfRange = semiAnnual === 1 ? 'Jan to Jun' : 'Jul to Dec';
+                dateText = `(H${semiAnnual} ${selectedYear} - ${halfRange})`;
+            } else if (period === 'annual') {
+                dateText = `(Annual ${selectedYear})`;
             }
 
             leaderboardContainer.innerHTML = `
@@ -1254,6 +1308,7 @@
             renderNavbar();
             renderInputTable();
             populateMonthFilter();
+            populateYearFilter();
             updateFilterDisplay();
 
             setLoading(true);
@@ -1264,6 +1319,8 @@
             monthFilter.addEventListener('change', updateFilterDisplay);
             weekFilter.addEventListener('change', updateFilterDisplay);
             quarterFilter.addEventListener('change', updateFilterDisplay);
+            semiAnnualFilter.addEventListener('change', updateFilterDisplay);
+            yearFilter.addEventListener('change', updateFilterDisplay);
             
             generateBtn.addEventListener('click', generateLeaderboard);
             clearBtn.addEventListener('click', clearAll);
