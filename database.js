@@ -87,7 +87,12 @@ const pendingRequests = new Map();
 
 onCacheBroadcast((msg) => {
     if (msg.type === 'clear') memoryCache.clear();
-    else if (msg.type === 'dirty' && msg.key) memoryCache.delete(msg.key);
+    else if (msg.type === 'dirty' && msg.key) {
+        memoryCache.delete(msg.key);
+        for (const key of Array.from(memoryCache.keys())) {
+            if (key.startsWith(`${msg.key}__`)) memoryCache.delete(key);
+        }
+    }
 });
 
 function loadFromMemory(collectionName) { return memoryCache.has(collectionName) ? memoryCache.get(collectionName) : null; }
@@ -215,6 +220,9 @@ export const DB = {
             data.id = id;
         }
         await addToCache(storeName, data);
+        // ✅ مسح كاش التاريخ تلقائياً حتى تظهر البيانات الجديدة فوراً
+        const recDate = data.date || data.task_date;
+        if (recDate) await this.invalidateDate(storeName, recDate);
         cacheMarkDirty(storeName);
         recordAudit('CREATE', storeName, id, data.title || data.fullName || data.name || data.course_name || data.session_code || '');
         autoBumpMonthlyStats(storeName, data);
@@ -228,6 +236,9 @@ export const DB = {
         const singleKey = `${storeName}__doc__${data.id}`;
         memoryCache.set(singleKey, data);
         await cacheSet(singleKey, data);
+        // ✅ مسح كاش التاريخ تلقائياً
+        const recDate = data.date || data.task_date;
+        if (recDate) await this.invalidateDate(storeName, recDate);
         cacheMarkDirty(storeName);
         recordAudit('UPDATE', storeName, data.id, data.title || data.fullName || data.name || data.email || '');
         return data.id;
@@ -275,7 +286,8 @@ export const DB = {
     async getRecordsByDate(storeName, date, dateField = 'task_date') {
         try {
             if (!date) return [];
-            const cacheKey = `${storeName}__date__${date}`;
+            // ✅ تضمين dateField في مفتاح الكاش لمنع تداخل البيانات
+            const cacheKey = `${storeName}__date__${dateField}__${date}`;
             if (memoryCache.has(cacheKey)) return memoryCache.get(cacheKey);
             const idbCached = await cacheGetFresh(cacheKey, 2 * 3600 * 1000);
             if (Array.isArray(idbCached)) { memoryCache.set(cacheKey, idbCached); return idbCached; }
@@ -302,10 +314,17 @@ export const DB = {
     },
 
     async delete(storeName, id) {
+        // ✅ معرفة تاريخ السجل قبل حذفه لمسح كاش اليوم
+        let recDate = null;
+        try {
+            const existing = await this.get(storeName, id);
+            recDate = existing?.date || existing?.task_date || null;
+        } catch {}
         await deleteDoc(doc(db, storeName, String(id)));
         await removeCacheItem(storeName, id);
         await cacheRemove(`${storeName}__doc__${id}`);
         memoryCache.delete(`${storeName}__doc__${id}`);
+        if (recDate) await this.invalidateDate(storeName, recDate);
         cacheMarkDirty(storeName);
         recordAudit('DELETE', storeName, id, 'تم حذف السجل');
     },
@@ -322,7 +341,8 @@ export const DB = {
             deleted += chunk.length;
         }
         await removeCacheItems(storeName, idsArray);
-        cacheMarkDirty(storeName);
+        // ✅ مسح كاش التواريخ في الذاكرة و IndexedDB
+        await this.invalidate(storeName);
         recordAudit('BULK_DELETE', storeName, `${deleted} سجل`, `حذف جماعي لـ ${deleted} سجل`);
         return deleted;
     },
@@ -355,6 +375,11 @@ export const DB = {
                 await saveCache(storeName, Array.from(map.values()));
             }
         } catch {}
+        // ✅ مسح كاش التواريخ المتأثرة
+        const dates = new Set(results.map(it => it.date || it.task_date).filter(Boolean));
+        for (const dt of dates) {
+            await this.invalidateDate(storeName, dt);
+        }
         cacheMarkDirty(storeName);
         recordAudit('BULK_IMPORT', storeName, `${results.length} سجل`, `استيراد/تحديث ${results.length} سجل`);
         return results;
@@ -362,7 +387,12 @@ export const DB = {
 
     async refresh(collectionName) {
         memoryCache.delete(collectionName);
-        for (const key of Array.from(memoryCache.keys())) if (key.startsWith(`${collectionName}__`)) memoryCache.delete(key);
+        for (const key of Array.from(memoryCache.keys())) {
+            if (key.startsWith(`${collectionName}__`)) {
+                memoryCache.delete(key);
+                try { await cacheRemove(key); } catch {}
+            }
+        }
         await cacheRemove(collectionName);
         cacheMarkDirty(collectionName);
         return await fetchFromFirestore(collectionName);
@@ -398,16 +428,34 @@ export const DB = {
 
     async invalidate(collectionName) {
         memoryCache.delete(collectionName);
-        for (const key of Array.from(memoryCache.keys())) if (key.startsWith(`${collectionName}__`)) memoryCache.delete(key);
+        for (const key of Array.from(memoryCache.keys())) {
+            if (key.startsWith(`${collectionName}__`)) {
+                memoryCache.delete(key);
+                try { await cacheRemove(key); } catch {}
+            }
+        }
         await cacheRemove(collectionName);
         cacheMarkDirty(collectionName);
         return true;
     },
 
-    invalidateDate(storeName, date) {
-        const cacheKey = `${storeName}__date__${date}`;
-        memoryCache.delete(cacheKey);
-        cacheRemove(cacheKey);
+    async invalidateDate(storeName, date) {
+        if (!date) return true;
+        const legacyKey = `${storeName}__date__${date}`;
+        memoryCache.delete(legacyKey);
+        try { await cacheRemove(legacyKey); } catch {}
+
+        // مسح جميع مفاتيح التواريخ لهذا اليوم بغض النظر عن اسم dateField
+        const suffix = `__${date}`;
+        const prefix = `${storeName}__date__`;
+        for (const key of Array.from(memoryCache.keys())) {
+            if (key.startsWith(prefix) && key.endsWith(suffix)) {
+                memoryCache.delete(key);
+                try { await cacheRemove(key); } catch {}
+            }
+        }
+        try { await cacheRemove(`${prefix}date__${date}`); } catch {}
+        try { await cacheRemove(`${prefix}task_date__${date}`); } catch {}
         return true;
     },
 
@@ -581,8 +629,8 @@ export const CHECKLIST = {
 
 /* ------------------------------------------------------------
    تحميل سجلات يوم محدد فقط (لتوفير القراءات)
-   - يستخدم getRecordsByDate الموجود (استعلام Firestore مباشر)
-   - يخزّن النتيجة في memory cache بمفتاح date
+- يستخدم getRecordsByDate الموجود (استعلام Firestore مباشر)
+- يخزّن النتيجة في memory cache بمفتاح date
    ------------------------------------------------------------ */
 DB.getChecklistRecordsByDate = async function (date) {
     return this.getRecordsByDate(CHECKLIST.RECORDS, date, 'date');
@@ -590,8 +638,8 @@ DB.getChecklistRecordsByDate = async function (date) {
 
 /* ------------------------------------------------------------
    تحميل الكتالوج (الإدارات + الأقسام)
-   - يُقرأ مرة واحدة فقط
-   - يخزَّن في memory + IndexedDB cache
+- يُقرأ مرة واحدة فقط
+- يخزَّن في memory + IndexedDB cache
    ------------------------------------------------------------ */
 DB.getChecklistCatalog = async function () {
     return this.getAll(CHECKLIST.CATALOG);
@@ -770,5 +818,3 @@ DB.seedCatalog = async function (seedData, createdBy) {
 };
 
 console.log('✅ Checklist module ready:', Object.keys(CHECKLIST).join(', '));
-
-
