@@ -97,7 +97,11 @@ body{background:#f0f4f8;padding-bottom:96px;font-size:var(--ld-font-size,15px);c
 .btn-photo-sm:hover{background:#6b46c1;transform:scale(1.08)}
 .match-highlight{background:#fef08a;color:#744210;font-weight:900;padding:0 2px;border-radius:3px}
 
+/* ✅ حد أقصى للطول لقائمة Checked Employees مع Scroll */
+#resultList{max-height:360px;overflow-y:auto;padding-right:4px;border:1px solid #e2e8f0;border-radius:.85rem;padding:.4rem}
+
 .result-row{display:flex;align-items:center;gap:.6rem;padding:.65rem .8rem;border-radius:.7rem;background:#f9fafb;margin-bottom:.4rem;flex-wrap:wrap;border:1px solid #e2e8f0}
+.result-row:last-child{margin-bottom:0}
 .result-row .rname{flex:1;min-width:120px;font-weight:700;color:#2d3748;font-size:.88rem}
 .result-row .rmeta{font-size:.72rem;color:#718096}
 .toggle-group{display:flex;gap:.3rem;flex-shrink:0}
@@ -136,11 +140,8 @@ body{background:#f0f4f8;padding-bottom:96px;font-size:var(--ld-font-size,15px);c
 
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:700px;direction:ltr}
-th,td{    padding: 4px 4px;
-    text-align: center;
-    border-bottom: 1px solid #e2e8f0;
-    font-size: 17px;}
-th{background:var(--ld-primary,#1e3a5f);color:#fff;font-weight:700;font: size 18px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
+th,td{padding:4px 4px;text-align:center;border-bottom:1px solid #e2e8f0;font-size:17px;}
+th{background:var(--ld-primary,#1e3a5f);color:#fff;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
 th:hover{background:#2c5282}
 tr:hover{background:#f7fafc}
 tr.total-row{background:#edf2f7;font-weight:900}
@@ -203,7 +204,7 @@ body.ld-dark-mode .toolbar-bar,body.ld-dark-mode .header-card,body.ld-dark-mode 
 body.ld-dark-mode .header-card h1,body.ld-dark-mode .section-title,body.ld-dark-mode .setup-item label,body.ld-dark-mode .emp-name,body.ld-dark-mode .result-row .rname,body.ld-dark-mode td.dept-cell{color:#f1f5f9}
 body.ld-dark-mode .setup-item input,body.ld-dark-mode .setup-item select,body.ld-dark-mode .date-filters select,body.ld-dark-mode .search-box{background:#0f172a;border-color:#334155;color:#f1f5f9}
 body.ld-dark-mode .search-box input{color:#f1f5f9}
-body.ld-dark-mode .emp-list,body.ld-dark-mode .result-row,body.ld-dark-mode .summary-box{background:#0f172a;border-color:#334155}
+body.ld-dark-mode .emp-list,body.ld-dark-mode #resultList,body.ld-dark-mode .result-row,body.ld-dark-mode .summary-box{background:#0f172a;border-color:#334155}
 body.ld-dark-mode table td{border-color:#334155;color:#e2e8f0}
 body.ld-dark-mode #dkDeptFilter{background:#0f172a;border-color:#334155;color:#f1f5f9}
 body.ld-dark-mode .dk-dept-header td{background:rgba(229,62,62,.16);color:#fecaca}
@@ -752,7 +753,13 @@ function renderEmployeeList() {
     return true;
   });
 
-  filtered.sort((a, b) => {
+filtered.sort((a, b) => {
+    // 1. الموظف غير المختار يظهر أولاً، والمختار ينزل لأسفل القائمة
+    const aSel = selectedEmployeeIds.has(String(a.id)) ? 1 : 0;
+    const bSel = selectedEmployeeIds.has(String(b.id)) ? 1 : 0;
+    if (aSel !== bSel) return aSel - bSel;
+
+    // 2. بعدها يتم الترتيب حسب دقة البحث أو الاسم
     if (queryParts.length > 0) {
       const aScore = getMatchScore(a.name, a.id, queryParts);
       const bScore = getMatchScore(b.name, b.id, queryParts);
@@ -815,15 +822,20 @@ function getMatchScore(fullName, empId, queryParts) {
   return score;
 }
 
+// ✅ تم الإصلاح: استبدال مرة واحدة فقط لتجنب تداخل الوسوم HTML
 function highlightMatches(text, queryParts) {
   const safe = escapeHtml(text || '');
   if (!queryParts?.length || !safe) return safe;
-  let out = safe;
-  queryParts.forEach(p => {
-    const escP = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    try { out = out.replace(new RegExp(`(${escP})`, 'gi'), '<span class="match-highlight">$1</span>'); } catch {}
-  });
-  return out;
+  const terms = [...new Set(queryParts.filter(Boolean))]
+    .sort((a, b) => b.length - a.length)
+    .map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!terms.length) return safe;
+  try {
+    const regex = new RegExp(`(${terms.join('|')})`, 'gi');
+    return safe.replace(regex, '<span class="match-highlight">$1</span>');
+  } catch {
+    return safe;
+  }
 }
 
 /* ✅ تسجيل وتحديد النتيجة في نقرة واحدة */
