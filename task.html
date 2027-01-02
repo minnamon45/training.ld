@@ -968,14 +968,26 @@ function updateVisibility() {
 }
 
 /* ===================== Save Results ===================== */
+let isSaving = false; // ✅ متغير لمنع الضغط المتكرر أو الحفظ المزدوج
+
 window.saveDeptResults = async function() {
+  if (isSaving) return; // إذا كان الحفظ جارياً بالفعل، تجاهل الضغطة الجديدة
   if (!spotDate || !currentTask || !currentDept) return toast('Select date, task and department', 'error');
   if (!selectedEmployees.length) return toast('No employees to save', 'warn');
 
   const deptAtSave = currentDept, taskAtSave = currentTask, dateAtSave = spotDate;
   const employeesAtSave = selectedEmployees.map(s => ({ ...s }));
-  const saveBtn = document.querySelector('#saveBar .btn-save');
-  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '💾 Saving...'; }
+
+  // ✅ تحديد الزرين (الأساسي والعائم) معاً
+  const saveBtns = document.querySelectorAll('#saveBar .btn-save, #stickySaveBar .btn-save');
+  const stickyText = document.getElementById('stickySaveText');
+
+  isSaving = true;
+  saveBtns.forEach(btn => {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري الحفظ...';
+  });
+  if (stickyText) stickyText.textContent = `⏳ جاري حفظ ${employeesAtSave.length} موظف...`;
 
   try {
     await DB.refresh('spot_checks').catch(() => {});
@@ -1017,12 +1029,17 @@ window.saveDeptResults = async function() {
     loadedScopes.add(scopeKey);
     applyViewScope();
     await loadSavedForDept();
-    renderEmployeeList(); renderResults(); renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable(); updateVisibility();
+    renderEmployeeList(); renderResults(); renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable();
     toast(`✅ Saved — Added: ${added}, Updated: ${updated}`);
   } catch (err) {
     console.error(err); toast('Save failed: ' + (err.message || ''), 'error');
   } finally {
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Save Department Results'; }
+    // ✅ إعادة تفعيل الزرين وإرجاع النص الأصلي بعد انتهاء الحفظ (سواء نجح أو فشل)
+    isSaving = false;
+    const mainBtn = document.querySelector('#saveBar .btn-save');
+    const stickyBtn = document.querySelector('#stickySaveBar .btn-save');
+    if (mainBtn) { mainBtn.disabled = false; mainBtn.textContent = '💾 Save Department Results'; }
+    if (stickyBtn) { stickyBtn.disabled = false; stickyBtn.textContent = '💾 Save Now'; }
     updateVisibility();
   }
 };
