@@ -3,62 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Spot Check - L&D System</title>
+<title>Task of the Day Spot Check</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<!-- Unified L&D Theme, Permissions Guard & Layout -->
 <link rel="stylesheet" href="theme-unified.css">
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0B2A6B" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module" src="auth-guard.js"></script>
 <script type="module" src="database.js"></script>
 <script type="module" src="layout-unified.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
-body{background:#f0f4f8;padding-bottom:80px;font-size:var(--ld-font-size,15px)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal','Cairo',sans-serif}
+body{background:#f0f4f8;padding-bottom:96px;font-size:var(--ld-font-size,15px);color:#1e293b}
 
-/* ✅ شريط الأزرار المستقل (متوافق مع ألوان النظام) */
 .toolbar-bar{
-  background:#fff;
-  border-radius:1rem;
-  padding:.75rem 1rem;
-  margin-bottom:1rem;
-  box-shadow:0 3px 12px rgba(0,0,0,.05);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:.5rem;
-  border:1px solid #e2e8f0;
+  background:#fff;border-radius:1rem;padding:.75rem 1rem;margin-bottom:1rem;
+  box-shadow:0 3px 12px rgba(0,0,0,.05);display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:.5rem;border:1px solid #e2e8f0
 }
 .toolbar-group{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
-.toolbar-bar a,
-.toolbar-bar button{
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  gap:.35rem;
-  padding:.5rem .95rem;
-  border-radius:2rem;
-  font-weight:700;
-  cursor:pointer;
-  border:none;
-  font-size:.82rem;
-  transition:.2s;
-  font-family:'Tajawal',sans-serif;
-  color:#fff;
+.toolbar-bar a,.toolbar-bar button{
+  text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;
+  padding:.5rem .95rem;border-radius:2rem;font-weight:700;cursor:pointer;
+  border:none;font-size:.82rem;transition:.2s;color:#fff
 }
-.toolbar-bar a:hover,
-.toolbar-bar button:hover{transform:translateY(-1px);filter:brightness(.95)}
+.toolbar-bar a:hover,.toolbar-bar button:hover{transform:translateY(-1px);filter:brightness(.95)}
 .toolbar-bar .tasks-btn{background:var(--ld-primary,#1e3a5f)}
 .toolbar-bar .refresh{background:#4299e1}
 .toolbar-bar .export{background:#217346}
 
 .container{max-width:1400px;margin:1.2rem auto;padding:0 1rem}
-.header-card{background:#fff;border-radius:1.2rem;padding:1.2rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05)}
-.header-card h1{color:var(--ld-primary,#1e3a5f);font-size:1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.header-card{background:#fff;border-radius:1.2rem;padding:1.2rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05);border:1px solid #e2e8f0}
+.header-card h1{color:var(--ld-primary,#1e3a5f);font-size:1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;justify-content:space-between;flex-wrap:wrap}
+.kbd-hint{font-size:.75rem;color:#64748b;background:#f8fafc;padding:.25rem .65rem;border-radius:999px;border:1px solid #cbd5e1;font-weight:600}
+.kbd-hint kbd{background:#e2e8f0;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:.72rem}
+
 .setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
 .setup-item label{display:block;font-weight:700;color:var(--ld-primary,#1e3a5f);font-size:.85rem;margin-bottom:.35rem}
 .setup-item input,.setup-item select{width:100%;padding:.7rem .9rem;border:2px solid #e2e8f0;border-radius:.8rem;font-size:.9rem;background:#fff;transition:.2s}
@@ -66,55 +50,82 @@ body{background:#f0f4f8;padding-bottom:80px;font-size:var(--ld-font-size,15px)}
 .setup-item select:disabled{background:#edf2f7;color:#a0aec0;cursor:not-allowed;opacity:.75}
 .date-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .date-filters select{width:100%;padding:.7rem .9rem;border:2px solid #e2e8f0;border-radius:.8rem;font-size:.9rem;background:#fff;cursor:pointer}
-.date-filters select:focus{outline:none;border-color:var(--ld-accent,#2b7a4b)}
 .selected-date-preview{margin-top:.6rem;padding:.55rem .9rem;background:#ebf8ff;border:2px solid #bee3f8;border-radius:.8rem;font-size:.85rem;color:#2c5282;font-weight:700;display:flex;align-items:center;gap:.5rem}
-.selected-date-preview .icon{font-size:1.1rem}
 .exclude-levels{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 .exclude-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;background:#edf2f7;border-radius:1rem;font-size:.78rem;cursor:pointer;user-select:none;transition:.15s;border:2px solid transparent}
 .exclude-chip:hover{background:#e2e8f0}
 .exclude-chip.active{background:#fed7d7;color:#c53030;border-color:#fc8181;font-weight:700}
 .exclude-chip input{display:none}
-.section{background:#fff;border-radius:1.2rem;padding:1.2rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05)}
-.section-title{color:var(--ld-primary,#1e3a5f);font-size:1.05rem;font-weight:700;margin-bottom:1rem;padding-left:.7rem;border-left:4px solid var(--ld-accent,#2b7a4b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+
+.section{background:#fff;border-radius:1.2rem;padding:1.2rem;margin-bottom:1rem;box-shadow:0 3px 12px rgba(0,0,0,.05);border:1px solid #e2e8f0}
+.section-title{color:var(--ld-primary,#1e3a5f);font-size:1.05rem;font-weight:700;margin-bottom:.9rem;padding-left:.7rem;border-left:4px solid var(--ld-accent,#2b7a4b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
 .section-title .badge{background:#ebf8ff;color:#2b6cb0;padding:.25rem .7rem;border-radius:1rem;font-size:.78rem;font-weight:700}
-.search-box{display:flex;gap:.5rem;margin-bottom:1rem;position:relative}
-.search-box input{flex:1;padding:.75rem 1rem;border:2px solid #e2e8f0;border-radius:2rem;font-size:.9rem}
-.search-box input:focus{outline:none;border-color:var(--ld-accent,#2b7a4b);box-shadow:0 0 0 3px rgba(43,122,75,.1)}
-.search-count{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:.75rem;color:#718096;font-weight:700;background:#f7fafc;padding:.2rem .6rem;border-radius:1rem;pointer-events:none}
-.emp-list{max-height:340px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:.8rem;padding:.4rem}
-.emp-item{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border-radius:.6rem;cursor:pointer;transition:.15s;border-bottom:1px solid #f0f4f8}
+
+/* ✅ شريط البحث الذكي */
+.search-box{display:flex;align-items:center;gap:.45rem;margin-bottom:.7rem;background:#f8fafc;border:2px solid #cbd5e1;border-radius:2rem;padding:0 .85rem;transition:.2s}
+.search-box:focus-within{border-color:var(--ld-accent,#2b7a4b);background:#fff;box-shadow:0 0 0 4px rgba(43,122,75,.12)}
+.search-box input{flex:1;padding:.75rem .3rem;border:none;background:transparent;font-size:.93rem;font-weight:600;color:#1e293b;outline:none}
+.search-count{font-size:.75rem;color:#2b7a4b;font-weight:800;background:#e6f4ea;padding:.2rem .65rem;border-radius:1rem;white-space:nowrap}
+.search-clear-btn{display:none;background:#e2e8f0;color:#475569;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:.82rem;font-weight:900;align-items:center;justify-content:center}
+.search-clear-btn:hover{background:#cbd5e1;color:#0f172a}
+
+.list-filter-pills{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.pill-group{display:flex;gap:.35rem;flex-wrap:wrap}
+.list-pill{background:#f1f5f9;color:#475569;border:1.5px solid #cbd5e1;padding:.3rem .8rem;border-radius:999px;font-size:.78rem;font-weight:700;cursor:pointer;transition:.15s}
+.list-pill.active{background:var(--ld-primary,#1e3a5f);color:#fff;border-color:transparent}
+
+.emp-list{max-height:380px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:.85rem;padding:.35rem}
+.emp-item{display:flex;align-items:center;gap:.65rem;padding:.62rem .75rem;border-radius:.65rem;cursor:pointer;transition:.15s;border-bottom:1px solid #f0f4f8;user-select:none}
 .emp-item:last-child{border-bottom:none}
 .emp-item:hover{background:#f7fafc}
-.emp-item.selected{background:#e6fffa;border-left:3px solid var(--ld-accent,#2b7a4b)}
-.emp-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--ld-accent,#2b7a4b);cursor:pointer;flex-shrink:0}
+.emp-item.selected-know{background:#f0fdf4;border-left:3.5px solid #22c55e}
+.emp-item.selected-dont{background:#fef2f2;border-left:3.5px solid #ef4444}
+.emp-item input[type=checkbox]{width:19px;height:19px;accent-color:var(--ld-accent,#2b7a4b);cursor:pointer;flex-shrink:0}
 .emp-info{flex:1;min-width:0}
-.emp-name{font-weight:700;color:#2d3748;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.emp-meta{font-size:.75rem;color:#718096;margin-top:2px}
-.emp-id{background:#edf2f7;color:#4a5568;padding:.15rem .5rem;border-radius:.4rem;font-size:.72rem;font-weight:700;flex-shrink:0}
-.btn-photo-sm{background:#805ad5;color:#fff;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;margin-left:.3rem}
-.btn-photo-sm:hover{background:#6b46c1;transform:scale(1.1)}
-.match-highlight{background:#fefcbf;color:#744210;font-weight:900;padding:0 2px;border-radius:3px;letter-spacing:.5px;border-bottom:2px solid #d69e2e}
-.result-row{display:flex;align-items:center;gap:.6rem;padding:.65rem .8rem;border-radius:.7rem;background:#f9fafb;margin-bottom:.4rem;flex-wrap:wrap}
+.emp-name{font-weight:700;color:#1e293b;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-meta{font-size:.74rem;color:#64748b;margin-top:2px}
+.emp-id{background:#edf2f7;color:#334155;padding:.15rem .5rem;border-radius:.45rem;font-size:.72rem;font-weight:800;flex-shrink:0}
+
+/* ✅ أزرار التسجيل المباشر داخل الصف */
+.quick-grade-btns{display:flex;gap:.28rem;flex-shrink:0}
+.qg-btn{border:1.5px solid #e2e8f0;background:#fff;border-radius:999px;padding:.26rem .58rem;font-size:.73rem;font-weight:800;cursor:pointer;transition:.15s;color:#64748b}
+.qg-btn:hover{transform:scale(1.04)}
+.qg-btn.k.active{background:#dcfce7;border-color:#22c55e;color:#166534}
+.qg-btn.d.active{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+
+.btn-photo-sm{background:#805ad5;color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+.btn-photo-sm:hover{background:#6b46c1;transform:scale(1.08)}
+.match-highlight{background:#fef08a;color:#744210;font-weight:900;padding:0 2px;border-radius:3px}
+
+.result-row{display:flex;align-items:center;gap:.6rem;padding:.65rem .8rem;border-radius:.7rem;background:#f9fafb;margin-bottom:.4rem;flex-wrap:wrap;border:1px solid #e2e8f0}
 .result-row .rname{flex:1;min-width:120px;font-weight:700;color:#2d3748;font-size:.88rem}
 .result-row .rmeta{font-size:.72rem;color:#718096}
-.result-row .rmeta-sub{font-size:.7rem;color:#a0aec0}
 .toggle-group{display:flex;gap:.3rem;flex-shrink:0}
 .toggle-btn{padding:.4rem .8rem;border-radius:2rem;border:2px solid #e2e8f0;background:#fff;cursor:pointer;font-size:.78rem;font-weight:700;transition:.15s;white-space:nowrap}
 .toggle-btn.know.active{background:#c6f6d5;border-color:#38a169;color:#22543d}
 .toggle-btn.dont.active{background:#fed7d7;border-color:#e53e3e;color:#822727}
 .toggle-btn:not(.active){color:#a0aec0}
 .btn-remove{background:#fed7d7;color:#c53030;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:900;flex-shrink:0}
+
 .action-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
 .btn{padding:.6rem 1rem;border:none;border-radius:2rem;font-weight:700;cursor:pointer;font-size:.82rem;transition:.2s;display:inline-flex;align-items:center;gap:.35rem}
 .btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn-know-all{background:#c6f6d5;color:#22543d}
-.btn-know-all:hover{background:#9ae6b4}
 .btn-save{background:var(--ld-accent,#2b7a4b);color:#fff}
-.btn-save:hover{background:#1e5a38}
 .btn-next{background:#3182ce;color:#fff}
-.btn-next:hover{background:#2b6cb0}
 .btn-clear{background:#e2e8f0;color:#4a5568}
+
+/* ✅ شريط الحفظ العائم */
+.sticky-save-bar{
+  display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  background:#0f172a;color:#fff;padding:.65rem 1rem;border-radius:999px;
+  box-shadow:0 12px 32px rgba(0,0,0,.3);z-index:2200;align-items:center;gap:.8rem;
+  max-width:94%;flex-wrap:wrap;justify-content:center
+}
+.sticky-save-bar.show{display:flex;animation:popIn .2s ease}
+.sticky-save-bar span{font-size:.84rem;font-weight:700}
+
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-top:1rem}
 .summary-box{background:linear-gradient(135deg,#f7fafc,#edf2f7);border-radius:.8rem;padding:.8rem;text-align:center}
 .summary-box .lbl{font-size:.75rem;color:#718096;margin-bottom:.25rem}
@@ -122,13 +133,15 @@ body{background:#f0f4f8;padding-bottom:80px;font-size:var(--ld-font-size,15px)}
 .summary-box.know .val{color:#38a169}
 .summary-box.dont .val{color:#e53e3e}
 .summary-box.pct .val{color:var(--ld-accent,#2b7a4b)}
+
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:700px;direction:ltr}
-th,td{padding:.7rem .6rem;text-align:center;border-bottom:1px solid #e2e8f0;font-size:.87rem}
-th{background:var(--ld-primary,#1e3a5f);color:#fff;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none;position:relative}
+th,td{    padding: 4px 4px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 17px;}
+th{background:var(--ld-primary,#1e3a5f);color:#fff;font-weight:700;font: size 18px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
 th:hover{background:#2c5282}
-th .sort-icon{font-size:.7rem;margin-left:.3rem;opacity:.6}
-th.sorted .sort-icon{opacity:1}
 tr:hover{background:#f7fafc}
 tr.total-row{background:#edf2f7;font-weight:900}
 tr.total-row td{border-top:2px solid var(--ld-primary,#1e3a5f)}
@@ -140,125 +153,74 @@ td.dept-cell{text-align:left;font-weight:700;color:#2d3748}
 .rank-badge.gold{background:#fefcbf;color:#744210}
 .rank-badge.silver{background:#e2e8f0;color:#4a5568}
 .rank-badge.bronze{background:#feebc8;color:#7b341e}
-.dept-summary-header{background:linear-gradient(135deg,var(--ld-primary,#1e3a5f));color:#fff;border-radius:.9rem;padding:.9rem 1.1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem}
-.dept-summary-header .info{display:flex;flex-direction:column;gap:.15rem}
-.dept-summary-header .label{font-size:.72rem;opacity:.85;text-transform:uppercase;letter-spacing:.5px}
-.dept-summary-header .value{font-size:1rem;font-weight:900}
-.dept-summary-header .date-badge{background:rgba(255,255,255,.15);padding:.4rem .9rem;border-radius:1rem;font-size:.82rem;font-weight:700}
-.dept-summary-header .badge{padding:.3rem .8rem;border-radius:1rem;font-size:.78rem;font-weight:700}
+
+.dept-summary-header{background:linear-gradient(135deg,var(--ld-primary,#1e3a5f),#2b7a4b);color:#fff;border-radius:.9rem;padding:.9rem 1.1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem}
+.dept-summary-header .value{font-size:18px;font-weight:900}
+.dept-summary-header .date-badge{background:rgba(255,255,255,.18);padding:.4rem .9rem;border-radius:1rem;font-size:.82rem;font-weight:700}
 .chart-container{position:relative;height:300px;margin-top:.5rem}
-@media(max-width:768px){.chart-container{height:260px}}
 .chart-dept-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;align-items:start}
 .chart-dept-wrapper .section{margin-bottom:0}
-@media (max-width: 992px){.chart-dept-wrapper{grid-template-columns:1fr}}
-.chart-dept-wrapper #deptTable th,
-.chart-dept-wrapper #deptTable td{padding:.45rem .4rem;font-size:16px}
-.chart-dept-wrapper #deptTable th{font-size:18px}
-.chart-dept-wrapper .dept-summary-header{padding:.65rem .85rem;margin-bottom:.7rem}
-.chart-dept-wrapper .dept-summary-header .value{font-size:20px}
-.chart-dept-wrapper .dept-summary-header .label{font-size:.65rem}
-.chart-dept-wrapper .dept-summary-header .date-badge{font-size:20px}
-.chart-dept-wrapper .section-title{font-size:.95rem;margin-bottom:.7rem}
-.chart-dept-wrapper .section-title .badge{font-size:.7rem;padding:.2rem .55rem}
-.chart-dept-wrapper .rank-badge{width:20px;height:20px;line-height:20px;font-size:.65rem}
-#allEmpSection .section-title{border-left-color:var(--ld-accent,#2b7a4b)}
+@media (max-width:992px){.chart-dept-wrapper{grid-template-columns:1fr}}
+
 .emp-status-badge{display:inline-block;padding:.25rem .75rem;border-radius:1rem;font-weight:700;font-size:.75rem;white-space:nowrap}
 .emp-status-badge.know{background:#c6f6d5;color:#22543d}
 .emp-status-badge.dont{background:#fed7d7;color:#822727}
 .row-actions{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap}
-.btn-action{padding:.35rem .7rem;border:none;border-radius:1rem;font-size:.75rem;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.25rem}
+.btn-action{padding:.35rem .7rem;border:none;border-radius:1rem;font-size:.75rem;font-weight:700;cursor:pointer}
 .btn-action.edit{background:#4299e1;color:#fff}
-.btn-action.edit:hover{background:#3182ce}
 .btn-action.toggle-k{background:#38a169;color:#fff}
-.btn-action.toggle-k:hover{background:#2f855a}
 .btn-action.toggle-d{background:#e53e3e;color:#fff}
-.btn-action.toggle-d:hover{background:#c53030}
 .btn-action.delete{background:#a0aec0;color:#fff}
-.btn-action.delete:hover{background:#718096}
 tr.row-know{background:#f0fff4}
-tr.row-know:hover{background:#e6fffa}
 tr.row-dont{background:#fff5f5}
-tr.row-dont:hover{background:#fed7d7}
-.empty{text-align:center;padding:1.5rem;color:#a0aec0;font-size:.88rem}
-.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--ld-accent,#2b7a4b);color:#fff;padding:.75rem 1.2rem;border-radius:2rem;z-index:3000;animation:slideIn .3s;font-weight:700;font-size:.85rem;box-shadow:0 5px 20px rgba(0,0,0,.2);max-width:90%}
+
+.dk-dept-header td{background:#fff5f5;font-weight:800;color:#822727;text-align:left !important}
+#dkDeptFilter{padding:.35rem .8rem;border:2px solid #e2e8f0;border-radius:1rem;font-size:.82rem;font-weight:700;background:#fff;color:#1e3a5f;cursor:pointer}
+#dkDeptFilter:focus{outline:none;border-color:var(--ld-accent,#2b7a4b)}
+
+.empty{text-align:center;padding:1.5rem;color:#94a3b8;font-size:.88rem}
+.toast{position:fixed;bottom:4.6rem;right:1.2rem;background:var(--ld-accent,#2b7a4b);color:#fff;padding:.75rem 1.2rem;border-radius:2rem;z-index:3000;font-weight:700;font-size:.85rem;box-shadow:0 5px 20px rgba(0,0,0,.2);max-width:90%}
 .toast.error{background:#e53e3e}
 .toast.warn{background:#d69e2e}
 .toast.info{background:#4299e1}
-@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
-.photo-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:5000;justify-content:center;align-items:center;padding:1rem;animation:fadeIn .2s ease}
+
+.photo-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:5000;justify-content:center;align-items:center;padding:1rem}
 .photo-modal-overlay.active{display:flex}
-.photo-modal{background:#fff;border-radius:1.2rem;padding:1.2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:popIn .25s ease;position:relative}
-.photo-modal img{width:100%;max-height:420px;object-fit:fill;border-radius:1rem;border:3px solid #e2e8f0;background:#f7fafc}
+.photo-modal{background:#fff;border-radius:1.2rem;padding:1.2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
+.photo-modal img{width:100%;max-height:420px;object-fit:contain;border-radius:1rem;border:3px solid #e2e8f0;background:#f7fafc}
 .photo-modal .emp-photo-name{font-size:1.1rem;font-weight:900;color:var(--ld-primary,#1e3a5f);margin-top:.8rem}
 .photo-modal .emp-photo-meta{font-size:.82rem;color:#718096;margin-top:.25rem}
-.photo-modal .close-btn{position:absolute;top:.6rem;right:.6rem;background:#e53e3e;color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:1rem;font-weight:900;cursor:pointer;transition:.15s}
-.photo-modal .close-btn:hover{background:#c53030;transform:scale(1.05)}
-.photo-modal .no-photo{padding:3rem 1rem;color:#a0aec0;font-size:.9rem;font-weight:700;background:#f7fafc;border-radius:1rem;border:3px dashed #e2e8f0}
-.photo-modal .loading-photo{padding:3rem 1rem;color:#4299e1;font-size:.9rem;font-weight:700}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-.btn-photo{background:#805ad5;color:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
-.btn-photo:hover{background:#6b46c1;transform:scale(1.1)}
+.photo-modal .close-btn{position:absolute;top:.6rem;right:.6rem;background:#e53e3e;color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:1rem;font-weight:900;cursor:pointer}
+.photo-modal .no-photo,.photo-modal .loading-photo{padding:3rem 1rem;color:#64748b;font-size:.9rem;font-weight:700;background:#f7fafc;border-radius:1rem}
+
 .info-banner{background:#ebf8ff;border:2px solid #bee3f8;color:#2c5282;padding:.7rem 1rem;border-radius:.8rem;font-size:.85rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
 .info-banner.danger{background:#fed7d7;border-color:#fc8181;color:#822727}
 
-/* ✅ توافق الوضع الليلي مع layout-unified.js */
+@keyframes popIn{from{transform:translate(-50%,10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+
 body.ld-dark-mode{background:#0f172a;color:#e2e8f0}
-body.ld-dark-mode .toolbar-bar,
-body.ld-dark-mode .header-card,
-body.ld-dark-mode .section,
-body.ld-dark-mode .photo-modal{background:#1e293b;border-color:#334155;color:#e2e8f0}
-body.ld-dark-mode .header-card h1,
-body.ld-dark-mode .section-title,
-body.ld-dark-mode .setup-item label,
-body.ld-dark-mode .emp-name,
-body.ld-dark-mode .result-row .rname,
-body.ld-dark-mode .photo-modal .emp-photo-name,
-body.ld-dark-mode td.dept-cell{color:#f1f5f9}
-body.ld-dark-mode .setup-item input,
-body.ld-dark-mode .setup-item select,
-body.ld-dark-mode .date-filters select,
-body.ld-dark-mode .search-box input{background:#0f172a;border-color:#334155;color:#f1f5f9}
-body.ld-dark-mode .emp-list,
-body.ld-dark-mode .result-row,
-body.ld-dark-mode .summary-box{background:#0f172a;border-color:#334155}
-body.ld-dark-mode .summary-box .val{color:#f1f5f9}
-body.ld-dark-mode .summary-box.know .val{color:#48bb78}
-body.ld-dark-mode .summary-box.dont .val{color:#fc8181}
-body.ld-dark-mode .summary-box.pct .val{color:#68d391}
-body.ld-dark-mode .emp-item{border-color:#1e293b}
-body.ld-dark-mode .emp-item:hover{background:#1e293b}
-body.ld-dark-mode .emp-item.selected{background:#134e4a}
-body.ld-dark-mode .exclude-chip{background:#334155;color:#e2e8f0}
+body.ld-dark-mode .toolbar-bar,body.ld-dark-mode .header-card,body.ld-dark-mode .section,body.ld-dark-mode .photo-modal{background:#1e293b;border-color:#334155;color:#e2e8f0}
+body.ld-dark-mode .header-card h1,body.ld-dark-mode .section-title,body.ld-dark-mode .setup-item label,body.ld-dark-mode .emp-name,body.ld-dark-mode .result-row .rname,body.ld-dark-mode td.dept-cell{color:#f1f5f9}
+body.ld-dark-mode .setup-item input,body.ld-dark-mode .setup-item select,body.ld-dark-mode .date-filters select,body.ld-dark-mode .search-box{background:#0f172a;border-color:#334155;color:#f1f5f9}
+body.ld-dark-mode .search-box input{color:#f1f5f9}
+body.ld-dark-mode .emp-list,body.ld-dark-mode .result-row,body.ld-dark-mode .summary-box{background:#0f172a;border-color:#334155}
 body.ld-dark-mode table td{border-color:#334155;color:#e2e8f0}
-body.ld-dark-mode tr:hover{background:#0f172a}
-body.ld-dark-mode tr.total-row{background:#0f172a;color:#f1f5f9}
-body.ld-dark-mode tr.row-know{background:rgba(56,161,105,.12)}
-body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
+body.ld-dark-mode #dkDeptFilter{background:#0f172a;border-color:#334155;color:#f1f5f9}
+body.ld-dark-mode .dk-dept-header td{background:rgba(229,62,62,.16);color:#fecaca}
 
 @media(max-width:768px){
   .container{padding:0 .7rem}
   .header-card,.section{padding:.9rem}
-  .header-card h1{font-size:1.15rem}
-  .setup-grid{grid-template-columns:1fr}
-  .date-filters{grid-template-columns:1fr}
-  .result-row{flex-direction:column;align-items:stretch}
-  .toggle-group{width:100%}
-  .toggle-btn{flex:1;text-align:center}
-  .action-bar .btn{flex:1;justify-content:center}
-}
-@media(max-width:480px){
-  .summary-box .val{font-size:1.1rem}
-  .btn{font-size:.75rem;padding:.55rem .8rem}
-  .dept-summary-header{flex-direction:column;align-items:flex-start}
+  .setup-grid,.date-filters{grid-template-columns:1fr}
+  .kbd-hint{display:none}
+  .emp-item{flex-wrap:wrap}
+  .quick-grade-btns{width:100%;justify-content:flex-end}
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-
-  <!-- ✅ تابة الأزرار المستقلة -->
   <div class="toolbar-bar no-print">
     <div class="toolbar-group">
       <a href="tasks-manager.html" class="tasks-btn">📚 Tasks</a>
@@ -270,7 +232,9 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
   </div>
 
   <div class="header-card">
-    <h1>📋 Spot Check</h1>
+    <h1>
+      <span>📋 Task of the Day Spot Check</span>
+    </h1>
     <div class="setup-grid">
       <div class="setup-item">
         <label>📅 Date Filter (Year / Month / Day)</label>
@@ -279,8 +243,8 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
           <select id="filterMonth"></select>
           <select id="filterDay"></select>
         </div>
-        <div class="selected-date-preview" id="selectedDatePreview">
-          <span class="icon">📅</span>
+        <div class="selected-date-preview">
+          <span>📅</span>
           <span id="selectedDateText">—</span>
         </div>
       </div>
@@ -306,12 +270,22 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
 
   <div class="section" id="addSection" style="display:none">
     <div class="section-title">
-      <span>🔍 Search Employees (by First Name)</span>
+      <span>🔍 Smart Search &amp; 1-Click Check (Name / ID / Position)</span>
       <span class="badge" id="deptCount">0 employees</span>
     </div>
     <div class="search-box">
-      <input type="text" id="empSearch" placeholder="🔍 Type first letter(s) — e.g., H → Hassan, Hamada..." autocomplete="off">
+      <span style="color:#64748b">🔍</span>
+      <input type="text" id="empSearch" placeholder="Type name, ID, or position — Enter marks first match as Know..." autocomplete="off">
       <span class="search-count" id="searchCount" style="display:none"></span>
+      <button type="button" class="search-clear-btn" id="empSearchClear" title="Clear search">✕</button>
+    </div>
+    <div class="list-filter-pills">
+      <div class="pill-group">
+        <button type="button" class="list-pill active" id="lpAll" onclick="setListFilter('all')">All</button>
+        <button type="button" class="list-pill" id="lpUnchecked" onclick="setListFilter('unchecked')">Not Checked</button>
+        <button type="button" class="list-pill" id="lpChecked" onclick="setListFilter('checked')">Checked</button>
+      </div>
+      <button type="button" class="btn btn-know-all" style="padding:.35rem .85rem;font-size:.76rem" onclick="markVisibleAsKnow()">✓ Mark Visible as Know</button>
     </div>
     <div class="emp-list" id="empList">
       <div class="empty">⏳ Loading...</div>
@@ -325,7 +299,7 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
     </div>
     <div class="action-bar">
       <button class="btn btn-know-all" onclick="setAllKnow()">✓ Mark All as "Know"</button>
-      <button class="btn btn-clear" onclick="clearSelected()">🗑️ Clear All</button>
+      <button class="btn btn-clear" onclick="clearSelected()">🗑️ Clear Unsaved</button>
     </div>
     <div id="resultList"><div class="empty">No employees recorded yet</div></div>
     <div class="summary-grid" id="liveSummary"></div>
@@ -338,31 +312,25 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
 
   <div class="chart-dept-wrapper">
     <div class="section" id="chartSection" style="display:none">
-      <div class="section-title">
-        <span>📈 Overall Performance</span>
-      </div>
-      <div class="chart-container">
-        <canvas id="totalChart"></canvas>
-      </div>
+      <div class="section-title"><span>📈 Overall Performance</span></div>
+      <div class="chart-container"><canvas id="totalChart"></canvas></div>
     </div>
 
     <div class="section" id="deptSummarySection">
-      <div class="dept-summary-header" id="deptSummaryHeader">
-        <div class="info">
-          <div class="value" id="deptHeaderTask">—</div>
-        </div>
-        <div class="date-badge" id="deptHeaderDate">—</div>
+      <div class="dept-summary-header">
+        <div class="info"><div class="value" id="deptHeaderTask">—</div></div>
+        <div class="date-badge" id="deptHeaderDate"></div>
       </div>
       <div class="table-wrap">
         <table id="deptTable">
           <thead>
             <tr>
               <th style="width:50px">#</th>
-              <th data-sort="department" style="text-align:left">Department <span class="sort-icon"></span></th>
-              <th data-sort="total">Number of employee <span class="sort-icon"></span></th>
-              <th data-sort="know">Know <span class="sort-icon"></span></th>
-              <th data-sort="dont">Don't Know <span class="sort-icon"></span></th>
-              <th data-sort="pct" class="sorted">Percentage <span class="sort-icon"></span></th>
+              <th data-sort="department" style="text-align:left">Department <span class="sort-icon">↕</span></th>
+              <th data-sort="total">Employees <span class="sort-icon">↕</span></th>
+              <th data-sort="know">Know <span class="sort-icon">↕</span></th>
+              <th data-sort="dont">Don't Know <span class="sort-icon">↕</span></th>
+              <th data-sort="pct" class="sorted">Percentage <span class="sort-icon">↓</span></th>
             </tr>
           </thead>
           <tbody id="deptSummaryBody">
@@ -406,7 +374,12 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
   <div class="section" id="dontKnowSection" style="display:none">
     <div class="section-title">
       <span>🔴 Don't Know Employees</span>
-      <span class="badge" id="dontKnowBadge">0 employees</span>
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+        <select id="dkDeptFilter" onchange="onDkDeptFilterChange(this.value)">
+          <option value="all">All Departments</option>
+        </select>
+        <span class="badge" id="dontKnowBadge">0 employees</span>
+      </div>
     </div>
     <div class="table-wrap">
       <table id="dontKnowTable">
@@ -435,6 +408,12 @@ body.ld-dark-mode tr.row-dont{background:rgba(229,62,62,.14)}
   </div>
 </div>
 
+<!-- ✅ شريط الحفظ العائم -->
+<div class="sticky-save-bar" id="stickySaveBar">
+  <span id="stickySaveText">0 unsaved</span>
+  <button type="button" class="btn btn-save" style="padding:.42rem 1rem" onclick="saveDeptResults()">💾 Save Now</button>
+</div>
+
 <div class="photo-modal-overlay" id="photoModal" onclick="closePhotoModal(event)">
   <div class="photo-modal" onclick="event.stopPropagation()">
     <button class="close-btn" onclick="closePhotoModal()">✕</button>
@@ -459,321 +438,206 @@ let spotDate = '';
 let currentTask = null;
 let currentDept = '';
 let selectedEmployees = [];
+let empListFilter = 'all'; // 'all' | 'unchecked' | 'checked'
+let lastRenderedMatches = [];
 
-let filterYear = '';
-let filterMonth = '';
-let filterDay = '';
-
-// ✅ spot_checks كامل (جدول صغير) — يُحمَّل مرة واحدة
+let filterYear = '', filterMonth = '', filterDay = '';
 let allSpotChecks = [];
-
-// ✅ cache results — لكل يوم على حدة
 let resultsByScope = new Map();
 let loadedScopes = new Set();
-
 let savedSpotChecks = [];
 let savedResults = [];
 let savedResultsMap = new Map();
-
 let selectedEmployeeIds = new Set();
 let savedEmployeeIds = new Set();
 
 let excludedLevels = new Set();
-const DEFAULT_EXCLUDED = [
-  'manager','assistant','director','asst. manager','asst manager','dir.',
-  'ahod','ahods','hod','hods','gm','0.05'
-];
+const DEFAULT_EXCLUDED = ['manager','assistant','director','asst. manager','asst manager','dir.','ahod','ahods','hod','hods','gm','0.05'];
 
-let sortKey = 'pct';
-let sortDir = 'desc';
-let dkSortKey = 'department';
-let dkSortDir = 'asc';
-let aeSortKey = 'department';
-let aeSortDir = 'asc';
+let sortKey = 'pct', sortDir = 'desc';
+let dkSortKey = 'department', dkSortDir = 'asc';
+let dkDeptFilter = 'all';
+let aeSortKey = 'department', aeSortDir = 'asc';
 let aeFilter = 'all';
-
 let totalChartInstance = null;
 
-/* ===================== Helpers ===================== */
+/* ===================== Helpers & Smart Normalization ===================== */
 const todayISO = () => {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,'0');
-  const day = String(d.getDate()).padStart(2,'0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
-
-const fmtDate = (iso) => {
-  if (!iso) return '';
-  const d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
-};
-
+const fmtDate = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : '';
 function toast(msg, type='') {
   const t = document.createElement('div');
   t.className = 'toast ' + type;
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(()=>t.remove(), 3000);
+  setTimeout(() => t.remove(), 3000);
 }
-
 function escapeHtml(s) {
-  return String(s||'').replace(/[&<>"']/g, c =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
+function normalizeDigits(str) {
+  return String(str ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function normalizeSearch(str) {
+  return normalizeDigits(str)
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function isLevelExcluded(level) {
   if (!level) return false;
   const lv = String(level).toLowerCase().trim();
-  if (!lv) return false;
   for (const ex of excludedLevels) {
     const exLow = String(ex).toLowerCase().trim();
-    if (!exLow) continue;
-    if (lv === exLow) return true;
-    if (lv.includes(exLow)) return true;
+    if (exLow && (lv === exLow || lv.includes(exLow))) return true;
   }
   return false;
 }
+const getScopeKey = () => `day:${spotDate}`;
 
-/* ===================== Scope Key ===================== */
-function getScopeKey() {
-  return `day:${spotDate}`;
-}
-
-/* ===================== ✅ Query results by spot_check_ids (Firestore where in) ===================== */
 async function queryResultsBySpotCheckIds(scIds) {
-  if (!scIds || scIds.length === 0) return [];
-
+  if (!scIds?.length) return [];
   if (typeof DB.queryWhereIn === 'function') {
-    try {
-      return await DB.queryWhereIn('spot_check_results', 'spot_check_id', scIds);
-    } catch (e) {
-      console.warn('DB.queryWhereIn failed, will fallback:', e);
-    }
+    try { return await DB.queryWhereIn('spot_check_results', 'spot_check_id', scIds); }
+    catch (e) { console.warn('DB.queryWhereIn failed, fallback:', e); }
   }
-
-  console.warn('⚠️ Falling back to getAll — reads NOT optimized');
-  try {
-    const all = await DB.getAll('spot_check_results') || [];
-    const scIdSet = new Set(scIds.map(String));
-    return all.filter(r => scIdSet.has(String(r.spot_check_id)));
-  } catch (e) {
-    console.error('All result fetch methods failed:', e);
-    return [];
-  }
+  const all = await DB.getAll('spot_check_results') || [];
+  const scIdSet = new Set(scIds.map(String));
+  return all.filter(r => scIdSet.has(String(r.spot_check_id)));
 }
 
 /* ===================== Date Filters ===================== */
 function buildYearOptions() {
   const sel = document.getElementById('filterYear');
-  const currentYear = new Date().getFullYear();
-  const years = [];
-  for (let y = currentYear - 2; y <= currentYear + 2; y++) years.push(y);
-  sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  sel.value = currentYear;
-  filterYear = String(currentYear);
+  const y0 = new Date().getFullYear();
+  sel.innerHTML = [y0-2,y0-1,y0,y0+1,y0+2].map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.value = y0; filterYear = String(y0);
 }
-
 function buildMonthOptions() {
   const sel = document.getElementById('filterMonth');
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  sel.innerHTML = months.map((m, i) => `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
-  const currentMonth = String(new Date().getMonth() + 1).padStart(2,'0');
-  sel.value = currentMonth;
-  filterMonth = currentMonth;
+  sel.innerHTML = months.map((m,i) => `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+  const m0 = String(new Date().getMonth()+1).padStart(2,'0');
+  sel.value = m0; filterMonth = m0;
 }
-
 function buildDayOptions() {
   const sel = document.getElementById('filterDay');
-  const days = [];
-  for (let d = 1; d <= 31; d++) days.push(String(d).padStart(2,'0'));
-  sel.innerHTML = days.map(d => `<option value="${d}">${d}</option>`).join('');
-  const currentDay = String(new Date().getDate()).padStart(2,'0');
-  sel.value = currentDay;
-  filterDay = currentDay;
+  sel.innerHTML = Array.from({length:31},(_,i)=>String(i+1).padStart(2,'0')).map(d=>`<option value="${d}">${d}</option>`).join('');
+  const d0 = String(new Date().getDate()).padStart(2,'0');
+  sel.value = d0; filterDay = d0;
 }
-
 function updateSpotDateFromFilters() {
-  const daysInMonth = new Date(parseInt(filterYear), parseInt(filterMonth), 0).getDate();
-  const safeDay = Math.min(parseInt(filterDay), daysInMonth);
-  spotDate = `${filterYear}-${filterMonth}-${String(safeDay).padStart(2,'0')}`;
-  updateDatePreview();
+  const dim = new Date(parseInt(filterYear), parseInt(filterMonth), 0).getDate();
+  spotDate = `${filterYear}-${filterMonth}-${String(Math.min(parseInt(filterDay), dim)).padStart(2,'0')}`;
+  const el = document.getElementById('selectedDateText');
+  if (el) el.textContent = fmtDate(spotDate);
 }
-
-function updateDatePreview() {
-  const textEl = document.getElementById('selectedDateText');
-  if (textEl) textEl.textContent = fmtDate(spotDate);
-}
-
 function rebuildDayOptions() {
-  const daysInMonth = new Date(parseInt(filterYear), parseInt(filterMonth), 0).getDate();
-  const daySel = document.getElementById('filterDay');
-  const prevValue = daySel.value;
-  daySel.innerHTML = '';
-  for (let d = 1; d <= daysInMonth; d++) {
-    const v = String(d).padStart(2,'0');
-    daySel.innerHTML += `<option value="${v}">${v}</option>`;
-  }
-  if (prevValue !== '' && parseInt(prevValue) <= daysInMonth) daySel.value = prevValue;
-  else daySel.value = String(daysInMonth).padStart(2,'0');
-  filterDay = daySel.value;
+  const dim = new Date(parseInt(filterYear), parseInt(filterMonth), 0).getDate();
+  const sel = document.getElementById('filterDay');
+  const prev = sel.value;
+  sel.innerHTML = Array.from({length:dim},(_,i)=>String(i+1).padStart(2,'0')).map(d=>`<option value="${d}">${d}</option>`).join('');
+  sel.value = (prev && parseInt(prev) <= dim) ? prev : String(dim).padStart(2,'0');
+  filterDay = sel.value;
 }
-
 async function onDateFilterChange() {
-  if (!confirmDiscardUnsaved()) {
-    document.getElementById('filterDay').value = filterDay;
-    return;
-  }
+  if (!confirmDiscardUnsaved()) { document.getElementById('filterDay').value = filterDay; return; }
   filterYear = document.getElementById('filterYear').value;
   filterMonth = document.getElementById('filterMonth').value;
-  rebuildDayOptions();
-  updateSpotDateFromFilters();
-  resetSession();
-  renderTaskSelectForDate(spotDate);
-  await refreshSavedForDate();
+  rebuildDayOptions(); updateSpotDateFromFilters(); resetSession();
+  renderTaskSelectForDate(spotDate); await refreshSavedForDate();
 }
-
 function initDateFilters() {
-  buildYearOptions();
-  buildMonthOptions();
-  buildDayOptions();
-  updateSpotDateFromFilters();
-
+  buildYearOptions(); buildMonthOptions(); buildDayOptions(); updateSpotDateFromFilters();
   document.getElementById('filterYear').addEventListener('change', onDateFilterChange);
   document.getElementById('filterMonth').addEventListener('change', onDateFilterChange);
   document.getElementById('filterDay').addEventListener('change', async () => {
-    if (!confirmDiscardUnsaved()) {
-      document.getElementById('filterDay').value = filterDay;
-      return;
-    }
+    if (!confirmDiscardUnsaved()) { document.getElementById('filterDay').value = filterDay; return; }
     filterDay = document.getElementById('filterDay').value;
-    updateSpotDateFromFilters();
-    resetSession();
-    renderTaskSelectForDate(spotDate);
-    await refreshSavedForDate();
+    updateSpotDateFromFilters(); resetSession();
+    renderTaskSelectForDate(spotDate); await refreshSavedForDate();
   });
 }
 
-function hasUnsavedEmployees() {
-  return selectedEmployees.some(s => !s.fromDb);
-}
+const hasUnsavedEmployees = () => selectedEmployees.some(s => !s.fromDb);
+const getUnsavedCount = () => selectedEmployees.filter(s => !s.fromDb).length;
+const confirmDiscardUnsaved = () => !hasUnsavedEmployees() || confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ في "${currentDept}". تجاهلهم والمتابعة؟`);
 
-function getUnsavedCount() {
-  return selectedEmployees.filter(s => !s.fromDb).length;
-}
-
-function confirmDiscardUnsaved() {
-  if (!hasUnsavedEmployees()) return true;
-  const n = getUnsavedCount();
-  return confirm(`لديك ${n} موظف غير محفوظ في إدارة "${currentDept}".\n\nهل تريد تجاهلهم والمتابعة؟`);
-}
-
-/* ===================== ✅ Load All (spot_checks فقط — لا results) ===================== */
+/* ===================== Load All ===================== */
 async function loadAll() {
   try {
-    const emps = await DB.getAll('employees') || [];
+    const [emps, tks, scs] = await Promise.all([
+      DB.getAll('employees').then(r => r || []),
+      DB.getAll('tasks').then(r => r || []),
+      DB.getAll('spot_checks').then(r => r || [])
+    ]);
     employees = emps
       .filter(e => (e.status || 'Active') === 'Active')
-      .map(e => ({
-        id: String(e.id),
-        name: e.fullName || e.name || '',
-        department: (e.department || '').trim(),
-        position: (e.position || '').trim(),
-        level: (e.level || '').trim(),
-        status: e.status || 'Active',
-        photoURL: e.photoURL || e.photoUrl || e.image || e.photo || e.avatar || e.picture || ''
-      }));
-
-    const set = new Set();
-    employees.forEach(e => { if (e.department) set.add(e.department); });
-    departments = [...set].sort();
-
-    allTasks = await DB.getAll('tasks') || [];
-    allSpotChecks = await DB.getAll('spot_checks') || [];
-
+      .map(e => {
+        const obj = {
+          id: String(e.id),
+          name: e.fullName || e.name || '',
+          department: (e.department || '').trim(),
+          position: (e.position || '').trim(),
+          level: (e.level || '').trim(),
+          status: e.status || 'Active',
+          photoURL: e.photoURL || e.photoUrl || e.image || e.photo || e.avatar || e.picture || ''
+        };
+        obj._searchBlob = normalizeSearch([obj.id, obj.name, obj.position, obj.level].join(' '));
+        return obj;
+      });
+    departments = [...new Set(employees.map(e => e.department).filter(Boolean))].sort();
+    allTasks = tks;
+    allSpotChecks = scs;
     resultsByScope = new Map();
     loadedScopes = new Set();
-
     initExcludedLevelChips();
     renderTaskSelectForDate(spotDate);
-
-    console.log('✅ Loaded:', {
-      emp: employees.length,
-      depts: departments.length,
-      tasks: allTasks.length,
-      spotChecks: allSpotChecks.length,
-      resultsCache: 'EMPTY (lazy per-day)'
-    });
   } catch (err) {
     console.error('Load error:', err);
     toast('Failed to load data', 'error');
   }
 }
 
-/* ===================== Exclude Levels UI ===================== */
+/* ===================== Exclude Levels ===================== */
 function initExcludedLevelChips() {
-  const levels = new Set();
-  employees.forEach(e => { if (e.level) levels.add(e.level.trim()); });
-  const sortedLevels = [...levels].sort();
-
+  const levels = [...new Set(employees.map(e => e.level).filter(Boolean))].sort();
   if (excludedLevels.size === 0) {
-    sortedLevels.forEach(lv => {
-      const low = lv.toLowerCase();
-      if (DEFAULT_EXCLUDED.some(d => low.includes(d))) {
-        excludedLevels.add(lv);
-      }
+    levels.forEach(lv => {
+      if (DEFAULT_EXCLUDED.some(d => lv.toLowerCase().includes(d))) excludedLevels.add(lv);
     });
   }
-
   const container = document.getElementById('excludeLevelsChips');
-  if (sortedLevels.length === 0) {
-    container.innerHTML = '<div style="color:#a0aec0;font-size:.85rem">No levels found</div>';
-    return;
-  }
-
-  container.innerHTML = sortedLevels.map(lv => {
-    const isExcluded = excludedLevels.has(lv);
-    return `<label class="exclude-chip ${isExcluded?'active':''}" data-level="${escapeHtml(lv)}">
-      <input type="checkbox" ${isExcluded?'checked':''}>
-      <span class="chip-icon">${isExcluded?'🚫':'✓'}</span>
-      <span class="chip-label">${escapeHtml(lv)}</span>
+  if (!levels.length) { container.innerHTML = '<div style="color:#94a3b8;font-size:.85rem">No levels found</div>'; return; }
+  container.innerHTML = levels.map(lv => {
+    const isEx = excludedLevels.has(lv);
+    return `<label class="exclude-chip ${isEx?'active':''}" data-level="${escapeHtml(lv)}">
+      <input type="checkbox" ${isEx?'checked':''}>
+      <span class="chip-icon">${isEx?'🚫':'✓'}</span>
+      <span>${escapeHtml(lv)}</span>
     </label>`;
   }).join('');
-
   container.querySelectorAll('.exclude-chip').forEach(chip => {
-    const checkbox = chip.querySelector('input');
-    const level = chip.getAttribute('data-level');
-
-    checkbox.addEventListener('change', (e) => {
-      e.stopPropagation();
-      applyExcludeToggle(level, checkbox.checked);
-    });
-
+    const cb = chip.querySelector('input');
+    const lv = chip.getAttribute('data-level');
     chip.addEventListener('click', (e) => {
-      if (e.target === checkbox) return;
-      e.preventDefault();
-      checkbox.checked = !checkbox.checked;
-      applyExcludeToggle(level, checkbox.checked);
+      if (e.target !== cb) { e.preventDefault(); cb.checked = !cb.checked; }
+      if (cb.checked) excludedLevels.add(lv); else excludedLevels.delete(lv);
+      chip.classList.toggle('active', cb.checked);
+      chip.querySelector('.chip-icon').textContent = cb.checked ? '🚫' : '✓';
+      if (currentDept) renderEmployeeList();
+      renderResults();
     });
   });
 }
 
-function applyExcludeToggle(level, isExcluded) {
-  if (isExcluded) excludedLevels.add(level);
-  else excludedLevels.delete(level);
-
-  const chip = document.querySelector(`#excludeLevelsChips .exclude-chip[data-level="${CSS.escape(level)}"]`);
-  if (chip) {
-    chip.classList.toggle('active', isExcluded);
-    const icon = chip.querySelector('.chip-icon');
-    if (icon) icon.textContent = isExcluded ? '🚫' : '✓';
-  }
-
-  if (currentDept) renderEmployeeList();
-  renderResults();
-}
-
-/* ===================== Task Select (يوم فقط) ===================== */
+/* ===================== Task Select ===================== */
 function getTasksForDate(all, isoDate) {
   if (!isoDate) return [];
   return all.filter(t => {
@@ -781,997 +645,543 @@ function getTasksForDate(all, isoDate) {
     const type = t.scheduleType || 'always';
     if (type === 'always') return true;
     if (type === 'single') return t.scheduleDate === isoDate;
-    if (type === 'range') {
-      const from = t.scheduleFrom || '0000-01-01';
-      const to   = t.scheduleTo   || '9999-12-31';
-      return isoDate >= from && isoDate <= to;
-    }
+    if (type === 'range') return isoDate >= (t.scheduleFrom || '0000-01-01') && isoDate <= (t.scheduleTo || '9999-12-31');
     return true;
   });
 }
-
 function renderTaskSelectForDate(isoDate) {
   const sel = document.getElementById('taskSelect');
   tasks = getTasksForDate(allTasks, isoDate);
-
-  if (tasks.length === 0) {
-    sel.innerHTML = '<option value="">— No tasks for this date —</option>';
-    sel.disabled = true;
-  } else {
+  if (!tasks.length) { sel.innerHTML = '<option value="">— No tasks for this date —</option>'; sel.disabled = true; }
+  else {
     sel.disabled = false;
-    sel.innerHTML = '<option value="">— Select Task —</option>' +
-      tasks.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+    sel.innerHTML = '<option value="">— Select Task —</option>' + tasks.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
   }
   currentTask = null;
 }
 
-/* ===================== Event Handlers ===================== */
 document.getElementById('taskSelect').addEventListener('change', async (e) => {
-  if (hasUnsavedEmployees()) {
-    const ok = confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ. تجاهلهم وتغيير المهمة؟`);
-    if (!ok) {
-      document.getElementById('taskSelect').value = currentTask?.id || '';
-      return;
-    }
+  if (hasUnsavedEmployees() && !confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ. تجاهلهم وتغيير المهمة؟`)) {
+    document.getElementById('taskSelect').value = currentTask?.id || ''; return;
   }
-  const id = e.target.value;
-  currentTask = id ? tasks.find(t => String(t.id) === String(id)) : null;
-  resetSession();
-  await refreshSavedForDate();
+  currentTask = e.target.value ? tasks.find(t => String(t.id) === String(e.target.value)) : null;
+  resetSession(); await refreshSavedForDate();
 });
 
 document.getElementById('deptSelect').addEventListener('change', async (e) => {
-  const newDept = e.target.value;
-
   if (hasUnsavedEmployees()) {
-    const n = getUnsavedCount();
-    toast(`🔒 لا يمكن تغيير الإدارة — لديك ${n} موظف غير محفوظ. احفظ أولاً أو Clear.`, 'error');
-    document.getElementById('deptSelect').value = currentDept;
-    return;
+    toast(`🔒 لا يمكن تغيير الإدارة — لديك ${getUnsavedCount()} موظف غير محفوظ.`, 'error');
+    document.getElementById('deptSelect').value = currentDept; return;
   }
-
-  currentDept = newDept;
-  selectedEmployees = [];
-  selectedEmployeeIds = new Set();
-  savedEmployeeIds = new Set();
-  await loadSavedForDept();
-  renderEmployeeList();
-  renderResults();
-  updateVisibility();
-  setTimeout(() => {
-    const s = document.getElementById('empSearch');
-    if (s) s.focus();
-  }, 150);
+  currentDept = e.target.value;
+  selectedEmployees = []; selectedEmployeeIds = new Set(); savedEmployeeIds = new Set();
+  await loadSavedForDept(); renderEmployeeList(); renderResults(); updateVisibility();
+  setTimeout(() => document.getElementById('empSearch')?.focus(), 120);
 });
 
-/* ===================== Session ===================== */
 function resetSession() {
-  currentDept = '';
-  selectedEmployees = [];
-  selectedEmployeeIds = new Set();
-  savedEmployeeIds = new Set();
+  currentDept = ''; selectedEmployees = []; selectedEmployeeIds = new Set(); savedEmployeeIds = new Set();
   document.getElementById('deptSelect').value = '';
-  renderResults();
-  updateVisibility();
+  renderResults(); updateVisibility();
 }
 
-/* ===================== View Scoping (يوم فقط) ===================== */
 function applyViewScope() {
   savedSpotChecks = allSpotChecks.filter(s => s.date === spotDate);
   const scIds = new Set(savedSpotChecks.map(s => String(s.id)));
-
-  const scopeKey = getScopeKey();
-  const cached = resultsByScope.get(scopeKey) || [];
-  savedResults = cached.filter(r => scIds.has(String(r.spot_check_id)));
-
+  savedResults = (resultsByScope.get(getScopeKey()) || []).filter(r => scIds.has(String(r.spot_check_id)));
   savedResultsMap = new Map();
   savedResults.forEach(r => savedResultsMap.set(String(r.id), r));
 }
 
-/* ===================== ✅ تحميل نتائج اليوم فقط (Lazy) ===================== */
 async function ensureResultsLoadedForScope() {
   const scopeKey = getScopeKey();
   if (loadedScopes.has(scopeKey)) return;
-
-  const scopeSpotChecks = allSpotChecks.filter(s => s.date === spotDate);
-  const scIds = scopeSpotChecks.map(s => String(s.id));
-
-  if (scIds.length === 0) {
-    resultsByScope.set(scopeKey, []);
-    loadedScopes.add(scopeKey);
-    console.log(`📥 Empty scope ${scopeKey} (no spot_checks)`);
-    return;
-  }
-
-  const scopedResults = await queryResultsBySpotCheckIds(scIds);
-
-  resultsByScope.set(scopeKey, scopedResults);
+  const scIds = allSpotChecks.filter(s => s.date === spotDate).map(s => String(s.id));
+  resultsByScope.set(scopeKey, scIds.length ? await queryResultsBySpotCheckIds(scIds) : []);
   loadedScopes.add(scopeKey);
-
-  console.log(`📥 Loaded ${scopeKey}: ${scopedResults.length} results (from ${scIds.length} spot_checks)`);
 }
 
 async function refreshSavedForDate() {
   await ensureResultsLoadedForScope();
   applyViewScope();
-
-  renderDeptSummary();
-  renderOverallSummary();
-  renderAllEmpTable();
-  renderDontKnowTable();
+  renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable();
 }
 
-/* ===================== loadSavedForDept ===================== */
 async function loadSavedForDept() {
-  selectedEmployees = [];
-  selectedEmployeeIds = new Set();
-  savedEmployeeIds = new Set();
-
+  selectedEmployees = []; selectedEmployeeIds = new Set(); savedEmployeeIds = new Set();
   if (!spotDate || !currentTask || !currentDept) return;
-
-  const sc = savedSpotChecks.find(s =>
-    s.date === spotDate && String(s.task_id) === String(currentTask.id));
+  const sc = savedSpotChecks.find(s => s.date === spotDate && String(s.task_id) === String(currentTask.id));
   if (!sc) return;
-
-  const res = savedResults.filter(r =>
-    String(r.spot_check_id) === String(sc.id) && r.department === currentDept);
-
+  const res = savedResults.filter(r => String(r.spot_check_id) === String(sc.id) && r.department === currentDept);
   selectedEmployees = res.map(r => {
     const emp = employees.find(e => String(e.id) === String(r.employee_id));
-    return {
-      employee_id: String(r.employee_id),
-      name: emp?.name || `#${r.employee_id}`,
-      position: emp?.position || '',
-      level: emp?.level || '',
-      department: currentDept,
-      result: r.result,
-      resultId: r.id,
-      fromDb: true
-    };
+    return { employee_id: String(r.employee_id), name: emp?.name || `#${r.employee_id}`, position: emp?.position || '', level: emp?.level || '', department: currentDept, result: r.result, resultId: r.id, fromDb: true };
   });
-
   selectedEmployeeIds = new Set(selectedEmployees.map(s => String(s.employee_id)));
   savedEmployeeIds = new Set(selectedEmployees.map(s => String(s.employee_id)));
 }
 
-/* ===================== Render Employee List ===================== */
+/* ===================== ✅ Smart Employee List + 1-Click Check ===================== */
+window.setListFilter = (mode) => {
+  empListFilter = mode;
+  document.getElementById('lpAll').classList.toggle('active', mode === 'all');
+  document.getElementById('lpUnchecked').classList.toggle('active', mode === 'unchecked');
+  document.getElementById('lpChecked').classList.toggle('active', mode === 'checked');
+  renderEmployeeList();
+};
+
 function renderEmployeeList() {
   const input = document.getElementById('empSearch');
-  const rawQuery = (input?.value || '').trim().toLowerCase();
+  const rawQuery = (input?.value || '').trim();
+  const clearBtn = document.getElementById('empSearchClear');
+  if (clearBtn) clearBtn.style.display = rawQuery ? 'inline-flex' : 'none';
+
   const list = document.getElementById('empList');
   const searchCountEl = document.getElementById('searchCount');
+  if (!currentDept) { list.innerHTML = '<div class="empty">Select a department first</div>'; return; }
 
-  if (!currentDept) {
-    list.innerHTML = '<div class="empty">Select a department first</div>';
-    if (searchCountEl) searchCountEl.style.display = 'none';
-    return;
-  }
+  const normQuery = normalizeSearch(rawQuery);
+  const queryParts = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+  const deptPool = employees.filter(e => e.department === currentDept && !isLevelExcluded(e.level));
 
-  const queryParts = rawQuery.split(/\s+/).filter(Boolean);
-  const selectedIds = selectedEmployeeIds;
+  let filtered = deptPool.filter(e => {
+    const isSel = selectedEmployeeIds.has(String(e.id));
+    if (empListFilter === 'unchecked' && isSel) return false;
+    if (empListFilter === 'checked' && !isSel) return false;
+    if (queryParts.length > 0 && !queryParts.every(p => e._searchBlob.includes(p))) return false;
+    return true;
+  });
 
-  let filtered = employees.filter(e =>
-    e.department === currentDept && !isLevelExcluded(e.level));
-
-  if (queryParts.length > 0) {
-    filtered = filtered.filter(e => {
-      const fullName = (e.name || '').toLowerCase();
-      return queryParts.every(part => fullName.includes(part));
-    });
-
-    filtered.sort((a, b) => {
-      const aS = selectedIds.has(String(a.id)) ? 1 : 0;
-      const bS = selectedIds.has(String(b.id)) ? 1 : 0;
-      if (aS !== bS) return aS - bS;
-      const aScore = getMatchScore(a.name, queryParts);
-      const bScore = getMatchScore(b.name, queryParts);
+  filtered.sort((a, b) => {
+    if (queryParts.length > 0) {
+      const aScore = getMatchScore(a.name, a.id, queryParts);
+      const bScore = getMatchScore(b.name, b.id, queryParts);
       if (aScore !== bScore) return bScore - aScore;
-      return a.name.localeCompare(b.name, 'en');
-    });
-  } else {
-    filtered.sort((a,b) => {
-      const aS = selectedIds.has(String(a.id)) ? 1 : 0;
-      const bS = selectedIds.has(String(b.id)) ? 1 : 0;
-      if (aS !== bS) return aS - bS;
-      return a.name.localeCompare(b.name, 'en');
-    });
-  }
-
-  const totalInDept = employees.filter(e =>
-    e.department === currentDept && !isLevelExcluded(e.level)).length;
-
-  document.getElementById('deptCount').textContent =
-    queryParts.length ? `${filtered.length} match / ${totalInDept} total` : `${totalInDept} employees (excl. filtered levels)`;
-
-  if (searchCountEl) {
-    if (queryParts.length) {
-      searchCountEl.textContent = `${filtered.length} found`;
-      searchCountEl.style.display = 'inline-block';
-    } else {
-      searchCountEl.style.display = 'none';
     }
+    return a.name.localeCompare(b.name, 'en');
+  });
+
+  lastRenderedMatches = filtered;
+  document.getElementById('deptCount').textContent = `${filtered.length} shown / ${deptPool.length} total`;
+  if (searchCountEl) {
+    searchCountEl.style.display = queryParts.length ? 'inline-block' : 'none';
+    searchCountEl.textContent = `${filtered.length} found`;
   }
 
-  if (filtered.length === 0) {
+  if (!filtered.length) {
     list.innerHTML = queryParts.length
       ? `<div class="empty">No employees match "<strong>${escapeHtml(rawQuery)}</strong>"</div>`
-      : '<div class="empty">No employees in this department</div>';
+      : '<div class="empty">No employees match this filter</div>';
     return;
   }
 
+  const selResultMap = new Map(selectedEmployees.map(s => [String(s.employee_id), s.result]));
   list.innerHTML = filtered.slice(0, 300).map(e => {
-    const isSel = selectedIds.has(String(e.id));
+    const res = selResultMap.get(String(e.id));
+    const isSel = Boolean(res);
+    const rowCls = res === 'KNOW' ? 'selected-know' : (res === 'DONT_KNOW' ? 'selected-dont' : '');
     const nameHTML = highlightMatches(e.name, queryParts);
+    const idHTML = highlightMatches(e.id, queryParts);
+    const posHTML = highlightMatches(e.position || '—', queryParts);
 
     return `
-      <div class="emp-item ${isSel?'selected':''}">
-        <input type="checkbox" ${isSel?'checked':''} onchange="toggleEmployee('${e.id}')">
+      <div class="emp-item ${rowCls}" onclick="toggleEmployee('${e.id}')">
+        <input type="checkbox" ${isSel?'checked':''} onclick="event.stopPropagation(); toggleEmployee('${e.id}')">
         <div class="emp-info">
           <div class="emp-name">${nameHTML}</div>
-          <div class="emp-meta">${escapeHtml(e.position || '—')}${e.level?' • '+escapeHtml(e.level):''}</div>
+          <div class="emp-meta">${posHTML}${e.level ? ' • ' + escapeHtml(e.level) : ''}</div>
         </div>
-        <span class="emp-id">#${e.id}</span>
-        <button class="btn-photo-sm" onclick="event.preventDefault(); event.stopPropagation(); showEmployeePhoto('${e.id}')" title="View Photo">📷</button>
-      </div>
-    `;
+        <span class="emp-id">#${idHTML}</span>
+        <div class="quick-grade-btns" onclick="event.stopPropagation()">
+          <button type="button" class="qg-btn k ${res==='KNOW'?'active':''}" onclick="quickSetEmployee('${e.id}','KNOW')" title="Mark Know">🟢 Know</button>
+          <button type="button" class="qg-btn d ${res==='DONT_KNOW'?'active':''}" onclick="quickSetEmployee('${e.id}','DONT_KNOW')" title="Mark Don't Know">🔴 Don't</button>
+        </div>
+        <button type="button" class="btn-photo-sm" onclick="event.stopPropagation(); showEmployeePhoto('${e.id}')" title="View Photo">📷</button>
+      </div>`;
   }).join('');
 }
 
-function getMatchScore(fullName, queryParts) {
-  if (!fullName || !queryParts.length) return 0;
-  const name = fullName.toLowerCase();
-  const nameWords = name.split(/\s+/).filter(Boolean);
+function getMatchScore(fullName, empId, queryParts) {
   let score = 0;
-
-  queryParts.forEach((part, idx) => {
-    if (nameWords[0]?.startsWith(part)) { score += 1000 - idx * 10; return; }
-    const wordStarts = nameWords.findIndex(w => w.startsWith(part));
-    if (wordStarts !== -1) { score += 500 - wordStarts * 5 - idx * 10; return; }
-    if (name.includes(part)) { score += 100 - idx * 5; }
+  const idStr = String(empId);
+  const words = normalizeSearch(fullName).split(/\s+/).filter(Boolean);
+  queryParts.forEach((p, idx) => {
+    if (idStr === p) { score += 2000; return; }
+    if (idStr.startsWith(p)) { score += 1200; return; }
+    if (words[0]?.startsWith(p)) { score += 1000 - idx * 10; return; }
+    if (words.some(w => w.startsWith(p))) { score += 500 - idx * 10; return; }
+    score += 100;
   });
-
-  if (name.startsWith(queryParts.join(' '))) { score += 500; }
   return score;
 }
 
-function highlightMatches(fullName, queryParts) {
-  if (!fullName) return '';
-  if (!queryParts || !queryParts.length) return escapeHtml(fullName);
-  const name = String(fullName);
-  const lowerName = name.toLowerCase();
-  const ranges = [];
-
-  queryParts.forEach(part => {
-    let startIdx = 0;
-    while (true) {
-      const idx = lowerName.indexOf(part, startIdx);
-      if (idx === -1) break;
-      ranges.push({ start: idx, end: idx + part.length });
-      startIdx = idx + part.length;
-    }
+function highlightMatches(text, queryParts) {
+  const safe = escapeHtml(text || '');
+  if (!queryParts?.length || !safe) return safe;
+  let out = safe;
+  queryParts.forEach(p => {
+    const escP = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try { out = out.replace(new RegExp(`(${escP})`, 'gi'), '<span class="match-highlight">$1</span>'); } catch {}
   });
-
-  if (ranges.length === 0) return escapeHtml(fullName);
-
-  ranges.sort((a, b) => a.start - b.start);
-  const merged = [ranges[0]];
-  for (let i = 1; i < ranges.length; i++) {
-    const last = merged[merged.length - 1];
-    if (ranges[i].start <= last.end) {
-      last.end = Math.max(last.end, ranges[i].end);
-    } else {
-      merged.push(ranges[i]);
-    }
-  }
-
-  let result = '';
-  let cursor = 0;
-  merged.forEach(r => {
-    if (cursor < r.start) result += escapeHtml(name.substring(cursor, r.start));
-    result += `<span class="match-highlight">${escapeHtml(name.substring(r.start, r.end))}</span>`;
-    cursor = r.end;
-  });
-  if (cursor < name.length) result += escapeHtml(name.substring(cursor));
-  return result;
+  return out;
 }
 
-/* ===================== toggleEmployee ===================== */
+/* ✅ تسجيل وتحديد النتيجة في نقرة واحدة */
+window.quickSetEmployee = function(empId, result) {
+  empId = String(empId);
+  if (!currentDept) return;
+  const existing = selectedEmployees.find(s => String(s.employee_id) === empId);
+  if (existing) {
+    existing.result = result;
+  } else {
+    const emp = employees.find(e => String(e.id) === empId);
+    if (!emp || emp.department !== currentDept) return;
+    selectedEmployees.push({
+      employee_id: empId, name: emp.name, position: emp.position, level: emp.level,
+      department: currentDept, result, fromDb: false
+    });
+    selectedEmployeeIds.add(empId);
+  }
+  renderEmployeeList(); renderResults(); updateVisibility();
+};
+
+window.markVisibleAsKnow = function() {
+  if (!lastRenderedMatches.length) return;
+  let added = 0;
+  lastRenderedMatches.forEach(emp => {
+    const id = String(emp.id);
+    if (!selectedEmployeeIds.has(id)) {
+      selectedEmployees.push({ employee_id: id, name: emp.name, position: emp.position, level: emp.level, department: currentDept, result: 'KNOW', fromDb: false });
+      selectedEmployeeIds.add(id);
+      added++;
+    }
+  });
+  renderEmployeeList(); renderResults(); updateVisibility();
+  toast(added ? `✓ Marked ${added} employees as Know` : 'All visible employees are already checked');
+};
+
 window.toggleEmployee = function(empId) {
   empId = String(empId);
   if (!currentDept) return;
-
   if (selectedEmployeeIds.has(empId)) {
     selectedEmployeeIds.delete(empId);
     const idx = selectedEmployees.findIndex(s => String(s.employee_id) === empId);
     if (idx >= 0) selectedEmployees.splice(idx, 1);
-    renderEmployeeList();
-    renderResults();
-    updateVisibility();
-    return;
-  }
-
-  const emp = employees.find(e => String(e.id) === empId);
-  if (!emp) return;
-
-  if (emp.department !== currentDept) {
-    toast('Employee does not belong to this department', 'error');
-    return;
-  }
-
-  if (savedEmployeeIds.has(empId)) {
-    const daySC = savedSpotChecks.find(s =>
-      s.date === spotDate && String(s.task_id) === String(currentTask?.id));
-    const dbResult = savedResults.find(r =>
-      String(r.employee_id) === empId &&
-      String(r.spot_check_id) === String(daySC?.id) &&
-      r.department === currentDept
-    );
-    if (dbResult) {
-      selectedEmployees.push({
-        employee_id: empId,
-        name: emp.name,
-        position: emp.position,
-        level: emp.level,
-        department: currentDept,
-        result: dbResult.result,
-        resultId: dbResult.id,
-        fromDb: true
-      });
-      selectedEmployeeIds.add(empId);
-      renderEmployeeList();
-      renderResults();
-      updateVisibility();
-      return;
+  } else {
+    const emp = employees.find(e => String(e.id) === empId);
+    if (!emp || emp.department !== currentDept) return;
+    if (savedEmployeeIds.has(empId)) {
+      const daySC = savedSpotChecks.find(s => s.date === spotDate && String(s.task_id) === String(currentTask?.id));
+      const dbResult = savedResults.find(r => String(r.employee_id) === empId && String(r.spot_check_id) === String(daySC?.id) && r.department === currentDept);
+      if (dbResult) {
+        selectedEmployees.push({ employee_id: empId, name: emp.name, position: emp.position, level: emp.level, department: currentDept, result: dbResult.result, resultId: dbResult.id, fromDb: true });
+        selectedEmployeeIds.add(empId);
+        renderEmployeeList(); renderResults(); updateVisibility(); return;
+      }
     }
+    selectedEmployees.push({ employee_id: empId, name: emp.name, position: emp.position, level: emp.level, department: currentDept, result: 'KNOW', fromDb: false });
+    selectedEmployeeIds.add(empId);
   }
-
-  selectedEmployees.push({
-    employee_id: empId,
-    name: emp.name,
-    position: emp.position,
-    level: emp.level,
-    department: currentDept,
-    result: 'KNOW',
-    fromDb: false
-  });
-  selectedEmployeeIds.add(empId);
-
-  renderEmployeeList();
-  renderResults();
-  updateVisibility();
+  renderEmployeeList(); renderResults(); updateVisibility();
 };
 
-/* ===================== Render Results ===================== */
 function renderResults() {
   const list = document.getElementById('resultList');
   document.getElementById('selectedCount').textContent = `${selectedEmployees.length} employees`;
-
-  if (selectedEmployees.length === 0) {
+  if (!selectedEmployees.length) {
     list.innerHTML = '<div class="empty">No employees recorded yet</div>';
-    renderLiveSummary();
-    return;
+    renderLiveSummary(); return;
   }
-
   list.innerHTML = selectedEmployees.map((s, i) => `
     <div class="result-row">
       <div style="flex:1;min-width:0">
         <div class="rname">${escapeHtml(s.name)}</div>
-        <div class="rmeta">${escapeHtml(s.position || '—')} <span class="rmeta-sub">#${s.employee_id}</span></div>
+        <div class="rmeta">${escapeHtml(s.position || '—')} • #${escapeHtml(s.employee_id)} ${s.fromDb ? '• ✅ Saved' : '• ⏳ Unsaved'}</div>
       </div>
       <div class="toggle-group">
-        <button class="toggle-btn know ${s.result==='KNOW'?'active':''}"
-                onclick="setResult(${i}, 'KNOW')">🟢 Know</button>
-        <button class="toggle-btn dont ${s.result==='DONT_KNOW'?'active':''}"
-                onclick="setResult(${i}, 'DONT_KNOW')">🔴 Don't Know</button>
+        <button class="toggle-btn know ${s.result==='KNOW'?'active':''}" onclick="setResult(${i},'KNOW')">🟢 Know</button>
+        <button class="toggle-btn dont ${s.result==='DONT_KNOW'?'active':''}" onclick="setResult(${i},'DONT_KNOW')">🔴 Don't Know</button>
       </div>
       <button class="btn-remove" onclick="removeEmployee(${i})" title="Remove">✕</button>
-    </div>
-  `).join('');
-
+    </div>`).join('');
   renderLiveSummary();
 }
 
-window.setResult = function(idx, result) {
-  if (selectedEmployees[idx]) {
-    selectedEmployees[idx].result = result;
-    renderResults();
-  }
-};
-
-window.removeEmployee = function(idx) {
+window.setResult = (idx, result) => { if (selectedEmployees[idx]) { selectedEmployees[idx].result = result; renderEmployeeList(); renderResults(); } };
+window.removeEmployee = (idx) => {
   if (!selectedEmployees[idx]) return;
-  const empId = String(selectedEmployees[idx].employee_id);
+  selectedEmployeeIds.delete(String(selectedEmployees[idx].employee_id));
   selectedEmployees.splice(idx, 1);
-  selectedEmployeeIds.delete(empId);
-  renderEmployeeList();
-  renderResults();
-  updateVisibility();
+  renderEmployeeList(); renderResults(); updateVisibility();
 };
-
-window.setAllKnow = function() {
-  selectedEmployees.forEach(s => s.result = 'KNOW');
-  renderResults();
-  toast('✓ All marked as "Know"');
-};
-
-window.clearSelected = function() {
+window.setAllKnow = () => { selectedEmployees.forEach(s => s.result = 'KNOW'); renderEmployeeList(); renderResults(); toast('✓ All marked as "Know"'); };
+window.clearSelected = () => {
   if (!confirm('Clear unsaved employees? (Saved ones stay)')) return;
   selectedEmployees = selectedEmployees.filter(s => s.fromDb);
   selectedEmployeeIds = new Set(selectedEmployees.map(s => String(s.employee_id)));
-  renderEmployeeList();
-  renderResults();
-  updateVisibility();
-  toast('✓ Cleared unsaved employees');
+  renderEmployeeList(); renderResults(); updateVisibility(); toast('✓ Cleared unsaved');
 };
 
-/* ===================== Live Summary ===================== */
 function renderLiveSummary() {
   const total = selectedEmployees.length;
-  const know  = selectedEmployees.filter(s => s.result === 'KNOW').length;
-  const dont  = total - know;
-  const pct   = total ? (know / total * 100).toFixed(2) : '0.00';
-
+  const know = selectedEmployees.filter(s => s.result === 'KNOW').length;
+  const dont = total - know;
+  const pct = total ? (know / total * 100).toFixed(2) : '0.00';
   document.getElementById('liveSummary').innerHTML = `
     <div class="summary-box"><div class="lbl">Checked</div><div class="val">${total}</div></div>
     <div class="summary-box know"><div class="lbl">Know</div><div class="val">${know}</div></div>
     <div class="summary-box dont"><div class="lbl">Don't Know</div><div class="val">${dont}</div></div>
-    <div class="summary-box pct"><div class="lbl">Percentage</div><div class="val">${pct}%</div></div>
-  `;
+    <div class="summary-box pct"><div class="lbl">Percentage</div><div class="val">${pct}%</div></div>`;
 }
 
-/* ===================== Visibility + Dept Lock ===================== */
 function updateVisibility() {
   const ready = spotDate && currentTask && currentDept;
-  document.getElementById('addSection').style.display    = ready ? 'block' : 'none';
+  document.getElementById('addSection').style.display = ready ? 'block' : 'none';
   document.getElementById('resultSection').style.display = ready ? 'block' : 'none';
-  document.getElementById('saveBar').style.display       = ready ? 'flex'  : 'none';
-
-  const deptSel = document.getElementById('deptSelect');
-  const lockBanner = document.getElementById('deptLockBanner');
-  const lockCount = document.getElementById('deptLockCount');
-  const lockHint = document.getElementById('deptLockHint');
+  document.getElementById('saveBar').style.display = ready ? 'flex' : 'none';
 
   const locked = hasUnsavedEmployees();
+  const unsavedN = getUnsavedCount();
+  const deptSel = document.getElementById('deptSelect');
   if (deptSel) deptSel.disabled = locked && !!currentDept;
-  if (lockBanner) lockBanner.style.display = locked ? 'flex' : 'none';
-  if (lockCount) lockCount.textContent = getUnsavedCount();
-  if (lockHint) lockHint.textContent = locked ? `🔒 مقفل — احفظ أولاً (${getUnsavedCount()})` : '';
+  document.getElementById('deptLockBanner').style.display = locked ? 'flex' : 'none';
+  document.getElementById('deptLockCount').textContent = unsavedN;
+  document.getElementById('deptLockHint').textContent = locked ? `🔒 مقفل — احفظ أولاً (${unsavedN})` : '';
+
+  const sticky = document.getElementById('stickySaveBar');
+  if (sticky) {
+    sticky.classList.toggle('show', ready && locked);
+    document.getElementById('stickySaveText').textContent = `⏳ ${unsavedN} unsaved in ${currentDept}`;
+  }
 }
 
-/* ===================== Save (Atomic + Dept Isolated) ===================== */
+/* ===================== Save Results ===================== */
 window.saveDeptResults = async function() {
-  if (!spotDate || !currentTask || !currentDept) {
-    toast('Select date, task and department', 'error'); return;
-  }
-  if (selectedEmployees.length === 0) {
-    toast('No employees to save', 'warn'); return;
-  }
+  if (!spotDate || !currentTask || !currentDept) return toast('Select date, task and department', 'error');
+  if (!selectedEmployees.length) return toast('No employees to save', 'warn');
 
-  const deptAtSave = currentDept;
-  const taskAtSave = currentTask;
-  const dateAtSave = spotDate;
+  const deptAtSave = currentDept, taskAtSave = currentTask, dateAtSave = spotDate;
   const employeesAtSave = selectedEmployees.map(s => ({ ...s }));
-
-  const wrongDept = employeesAtSave.filter(s => s.department !== deptAtSave);
-  if (wrongDept.length > 0) {
-    console.error('❌ Dept mismatch on save:', wrongDept);
-    toast(`❌ Department mismatch on ${wrongDept.length} employee(s) — please re-select`, 'error');
-    return;
-  }
-
-  const saveBtn = document.querySelector('.btn-save');
-  const deptSel = document.getElementById('deptSelect');
-  const taskSel = document.getElementById('taskSelect');
-  const originalText = saveBtn?.textContent;
+  const saveBtn = document.querySelector('#saveBar .btn-save');
   if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '💾 Saving...'; }
-  if (deptSel) deptSel.disabled = true;
-  if (taskSel) taskSel.disabled = true;
 
   try {
-    try {
-      await DB.refresh('spot_checks');
-      allSpotChecks = await DB.getAll('spot_checks') || [];
-    } catch (e) {
-      console.warn('Refresh spot_checks failed:', e);
-    }
-
+    await DB.refresh('spot_checks').catch(() => {});
+    allSpotChecks = await DB.getAll('spot_checks') || [];
     const scId = `${dateAtSave}_${String(taskAtSave.id)}`;
-
-    let sc = allSpotChecks.find(s =>
-      String(s.id) === scId ||
-      (s.date === dateAtSave && String(s.task_id) === String(taskAtSave.id))
-    );
-
+    let sc = allSpotChecks.find(s => String(s.id) === scId || (s.date === dateAtSave && String(s.task_id) === String(taskAtSave.id)));
     if (!sc) {
-      await DB.insert('spot_checks', {
-        id: scId,
-        date: dateAtSave,
-        task_id: String(taskAtSave.id),
-        task_name: taskAtSave.name,
-        created_by: currentUser?.uid || 'unknown',
-        created_at: Date.now(),
-        updated_at: Date.now()
-      });
-
-      sc = {
-        id: scId,
-        date: dateAtSave,
-        task_id: String(taskAtSave.id),
-        task_name: taskAtSave.name,
-        created_by: currentUser?.uid || 'unknown'
-      };
+      sc = { id: scId, date: dateAtSave, task_id: String(taskAtSave.id), task_name: taskAtSave.name, created_by: currentUser?.uid || 'unknown', created_at: Date.now(), updated_at: Date.now() };
+      await DB.insert('spot_checks', sc);
       allSpotChecks.push(sc);
     }
 
     const scopeKey = getScopeKey();
-    let currentScopeResults = resultsByScope.get(scopeKey) || [];
-
+    const currentScopeResults = [...(resultsByScope.get(scopeKey) || [])];
     const existingMap = new Map();
-    currentScopeResults
-      .filter(r => String(r.spot_check_id) === String(sc.id) && r.department === deptAtSave)
-      .forEach(r => existingMap.set(String(r.employee_id), r));
+    currentScopeResults.filter(r => String(r.spot_check_id) === String(sc.id) && r.department === deptAtSave).forEach(r => existingMap.set(String(r.employee_id), r));
 
-    const corruptMap = new Map();
-    currentScopeResults
-      .filter(r => String(r.spot_check_id) === String(sc.id) && r.department !== deptAtSave)
-      .forEach(r => corruptMap.set(String(r.employee_id), r));
-
-    const uniqueEmployees = [];
-    const seenIds = new Set();
+    let added = 0, updated = 0;
+    const seen = new Set();
     for (const s of employeesAtSave) {
       const empId = String(s.employee_id);
-      if (seenIds.has(empId)) continue;
-      seenIds.add(empId);
-      uniqueEmployees.push(s);
-    }
-
-    let added = 0, updated = 0, skipped = 0, corrupted = 0;
-    const newlySaved = [];
-    const updatedResults = [];
-
-    for (const s of uniqueEmployees) {
-      const empId = String(s.employee_id);
-
-      if (corruptMap.has(empId)) {
-        console.error('❌ Employee exists under another department — skipping:', empId);
-        corrupted++;
-        continue;
-      }
-
-      const existing = existingMap.get(empId);
-
-      if (existing) {
-        if (existing.department !== deptAtSave) {
-          console.error('❌ Dept mismatch on existing record:', existing);
-          corrupted++;
-          continue;
-        }
-        if (existing.result !== s.result) {
-          existing.result = s.result;
-          existing.updated_at = Date.now();
-          await DB.update('spot_check_results', existing);
-          updated++;
-          updatedResults.push({ ...existing });
-        } else {
-          skipped++;
+      if (seen.has(empId)) continue; seen.add(empId);
+      const ex = existingMap.get(empId);
+      if (ex) {
+        if (ex.result !== s.result) {
+          ex.result = s.result; ex.updated_at = Date.now();
+          await DB.update('spot_check_results', ex); updated++;
+          const idx = currentScopeResults.findIndex(r => String(r.id) === String(ex.id));
+          if (idx >= 0) currentScopeResults[idx] = { ...ex };
         }
       } else {
-        const resultId = `${sc.id}_${empId}`;
-        const newRec = {
-          id: resultId,
-          spot_check_id: String(sc.id),
-          employee_id: empId,
-          department: deptAtSave,
-          result: s.result,
-          created_by: currentUser?.uid || 'unknown',
-          created_at: Date.now(),
-          updated_at: Date.now()
-        };
+        const newRec = { id: `${sc.id}_${empId}`, spot_check_id: String(sc.id), employee_id: empId, department: deptAtSave, result: s.result, created_by: currentUser?.uid || 'unknown', created_at: Date.now(), updated_at: Date.now() };
         await DB.insert('spot_check_results', newRec);
-        added++;
-        newlySaved.push(newRec);
+        currentScopeResults.push(newRec); added++;
       }
     }
 
-    const updatedScopeResults = [...currentScopeResults];
-    newlySaved.forEach(nr => updatedScopeResults.push(nr));
-    updatedResults.forEach(ur => {
-      const idx = updatedScopeResults.findIndex(r => String(r.id) === String(ur.id));
-      if (idx >= 0) updatedScopeResults[idx] = ur;
-    });
-    resultsByScope.set(scopeKey, updatedScopeResults);
+    resultsByScope.set(scopeKey, currentScopeResults);
     loadedScopes.add(scopeKey);
-
     applyViewScope();
-
     await loadSavedForDept();
-    renderEmployeeList();
-    renderResults();
-    renderDeptSummary();
-    renderOverallSummary();
-    renderAllEmpTable();
-    renderDontKnowTable();
-    updateVisibility();
-
-    let msg = `✅ Saved — Added: ${added}, Updated: ${updated}`;
-    if (skipped) msg += `, Skipped: ${skipped}`;
-    if (corrupted) msg += `, ⚠️ Corrupted: ${corrupted}`;
-    toast(msg);
+    renderEmployeeList(); renderResults(); renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable(); updateVisibility();
+    toast(`✅ Saved — Added: ${added}, Updated: ${updated}`);
   } catch (err) {
-    console.error('❌ Save failed:', err);
-    toast('Save failed: ' + (err.message || ''), 'error');
+    console.error(err); toast('Save failed: ' + (err.message || ''), 'error');
   } finally {
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = originalText || '💾 Save Department Results'; }
-    if (deptSel) deptSel.disabled = false;
-    if (taskSel) taskSel.disabled = false;
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Save Department Results'; }
     updateVisibility();
   }
 };
 
-/* ===================== Next Dept ===================== */
 window.goNextDept = async function() {
   if (!currentDept) return;
-  if (hasUnsavedEmployees()) {
-    const ok = confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ. تجاهلهم والانتقال للإدارة التالية؟`);
-    if (!ok) return;
-    selectedEmployees = selectedEmployees.filter(s => s.fromDb);
-    selectedEmployeeIds = new Set(selectedEmployees.map(s => String(s.employee_id)));
-  }
-
-  const idx = departments.indexOf(currentDept);
-  if (idx === -1) return;
-  const next = departments[(idx + 1) % departments.length];
+  if (hasUnsavedEmployees() && !confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ. تجاهلهم والانتقال للإدارة التالية؟`)) return;
+  const next = departments[(departments.indexOf(currentDept) + 1) % departments.length];
   document.getElementById('deptSelect').value = next;
-  currentDept = next;
-  selectedEmployees = [];
-  selectedEmployeeIds = new Set();
-  await loadSavedForDept();
-  renderEmployeeList();
-  renderResults();
-  updateVisibility();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  toast(`➡️ ${next}`);
+  currentDept = next; selectedEmployees = []; selectedEmployeeIds = new Set();
+  await loadSavedForDept(); renderEmployeeList(); renderResults(); updateVisibility();
+  window.scrollTo({ top: 0, behavior: 'smooth' }); toast(`➡️ ${next}`);
 };
 
-/* ===================== Dept Stats (يوم فقط) ===================== */
+/* ===================== Summaries & Tables ===================== */
 function getDeptStats() {
   if (!spotDate || !currentTask) return [];
-
-  const sc = savedSpotChecks.find(s =>
-    s.date === spotDate && String(s.task_id) === String(currentTask.id));
+  const sc = savedSpotChecks.find(s => s.date === spotDate && String(s.task_id) === String(currentTask.id));
   if (!sc) return [];
-
   const byDept = {};
   savedResults.filter(r => String(r.spot_check_id) === String(sc.id)).forEach(r => {
     if (!byDept[r.department]) byDept[r.department] = { total:0, know:0 };
     byDept[r.department].total++;
     if (r.result === 'KNOW') byDept[r.department].know++;
   });
-
-  return Object.entries(byDept).map(([dept, v]) => ({
-    department: dept,
-    total: v.total,
-    know: v.know,
-    dont: v.total - v.know,
-    pct: v.total ? (v.know/v.total*100) : 0
-  }));
+  return Object.entries(byDept).map(([dept, v]) => ({ department: dept, total: v.total, know: v.know, dont: v.total - v.know, pct: v.total ? (v.know/v.total*100) : 0 }));
 }
 
-/* ===================== Department Summary ===================== */
 function renderDeptSummary() {
   const body = document.getElementById('deptSummaryBody');
-  const headerTask = document.getElementById('deptHeaderTask');
-  const headerDate = document.getElementById('deptHeaderDate');
-
-  headerTask.textContent = currentTask?.name || '—';
-  headerDate.textContent = spotDate ? fmtDate(spotDate) : '—';
-
+  document.getElementById('deptHeaderTask').textContent = currentTask?.name || '—';
+  document.getElementById('deptHeaderDate').textContent = spotDate ? fmtDate(spotDate) : '—';
   const stats = getDeptStats();
-  if (stats.length === 0) {
-    body.innerHTML = '<tr><td colspan="6" class="empty">No data for this day</td></tr>';
-    renderTotalChart();
-    return;
-  }
-
-  const sorted = [...stats].sort((a,b) => {
-    let va = a[sortKey], vb = b[sortKey];
-    if (sortKey === 'department') {
-      return sortDir === 'asc' ? va.localeCompare(vb, 'en') : vb.localeCompare(va, 'en');
-    }
-    return sortDir === 'asc' ? va - vb : vb - va;
-  });
-
-  body.innerHTML = sorted.map((s, i) => {
+  if (!stats.length) { body.innerHTML = '<tr><td colspan="6" class="empty">No data for this day</td></tr>'; renderTotalChart(); return; }
+  const sorted = [...stats].sort((a,b) => sortKey === 'department' ? (sortDir === 'asc' ? a.department.localeCompare(b.department,'en') : b.department.localeCompare(a.department,'en')) : (sortDir === 'asc' ? a[sortKey]-b[sortKey] : b[sortKey]-a[sortKey]));
+  body.innerHTML = sorted.map((s,i) => {
     const pctCls = s.pct >= 95 ? 'good' : s.pct >= 80 ? 'mid' : 'bad';
-    const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-    const rank = sortKey === 'pct' && sortDir === 'desc'
-      ? `<span class="rank-badge ${rankCls}">${i+1}</span>` : (i+1);
-    return `<tr>
-      <td>${rank}</td>
-      <td class="dept-cell">${escapeHtml(s.department)}</td>
-      <td>${s.total}</td>
-      <td style="color:#38a169;font-weight:700">${s.know}</td>
-      <td style="color:#e53e3e;font-weight:700">${s.dont}</td>
-      <td class="pct-cell ${pctCls}">${s.pct.toFixed(1)}%</td>
-    </tr>`;
+    const rCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const rank = sortKey==='pct' && sortDir==='desc' ? `<span class="rank-badge ${rCls}">${i+1}</span>` : (i+1);
+    return `<tr><td>${rank}</td><td class="dept-cell">${escapeHtml(s.department)}</td><td>${s.total}</td><td style="color:#38a169;font-weight:700">${s.know}</td><td style="color:#e53e3e;font-weight:700">${s.dont}</td><td class="pct-cell ${pctCls}">${s.pct.toFixed(1)}%</td></tr>`;
   }).join('');
-
-  const gT = stats.reduce((a,b)=>a+b.total,0);
-  const gK = stats.reduce((a,b)=>a+b.know,0);
-  const gD = gT - gK;
-  const gP = gT ? (gK/gT*100).toFixed(2) : '0.00';
-  body.innerHTML += `<tr class="total-row">
-    <td>—</td>
-    <td class="dept-cell">TOTAL</td>
-    <td>${gT}</td>
-    <td style="color:#38a169">${gK}</td>
-    <td style="color:#e53e3e">${gD}</td>
-    <td class="pct-cell good">${gP}%</td>
-  </tr>`;
-
+  const gT = stats.reduce((a,b)=>a+b.total,0), gK = stats.reduce((a,b)=>a+b.know,0);
+  body.innerHTML += `<tr class="total-row"><td>—</td><td class="dept-cell">TOTAL</td><td>${gT}</td><td style="color:#38a169">${gK}</td><td style="color:#e53e3e">${gT-gK}</td><td class="pct-cell good">${(gT?gK/gT*100:0).toFixed(2)}%</td></tr>`;
   renderTotalChart();
 }
 
-document.querySelectorAll('th[data-sort]').forEach(th => {
-  th.addEventListener('click', () => {
-    const key = th.getAttribute('data-sort');
-    if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    else { sortKey = key; sortDir = key === 'department' ? 'asc' : 'desc'; }
-    document.querySelectorAll('th[data-sort]').forEach(t => {
-      t.classList.remove('sorted');
-      const ic = t.querySelector('.sort-icon');
-      if (ic) ic.textContent = '↕';
-    });
-    th.classList.add('sorted');
-    const ic = th.querySelector('.sort-icon');
-    if (ic) ic.textContent = sortDir === 'asc' ? '↑' : '↓';
-    renderDeptSummary();
-  });
-});
-
-/* ===================== All Employees Data (يوم فقط) ===================== */
 function getAllEmployeesData() {
   if (!spotDate || !currentTask) return [];
-
-  const sc = savedSpotChecks.find(s =>
-    s.date === spotDate && String(s.task_id) === String(currentTask.id));
+  const sc = savedSpotChecks.find(s => s.date === spotDate && String(s.task_id) === String(currentTask.id));
   if (!sc) return [];
-
-  return savedResults
-    .filter(r => String(r.spot_check_id) === String(sc.id))
-    .map(r => {
-      const emp = employees.find(e => String(e.id) === String(r.employee_id));
-      return {
-        department: r.department || emp?.department || '—',
-        employee_id: String(r.employee_id),
-        name: emp?.name || `#${r.employee_id}`,
-        position: emp?.position || '—',
-        level: emp?.level || '',
-        result: r.result,
-        resultId: r.id
-      };
-    });
+  return savedResults.filter(r => String(r.spot_check_id) === String(sc.id)).map(r => {
+    const emp = employees.find(e => String(e.id) === String(r.employee_id));
+    return { department: r.department || emp?.department || '—', employee_id: String(r.employee_id), name: emp?.name || `#${r.employee_id}`, position: emp?.position || '—', result: r.result, resultId: r.id };
+  });
 }
 
-window.setAllEmpFilter = function(filter) {
-  aeFilter = filter;
-  document.getElementById('filterAll').style.opacity = filter === 'all' ? '1' : '.5';
-  document.getElementById('filterKnow').style.opacity = filter === 'KNOW' ? '1' : '.5';
-  document.getElementById('filterDont').style.opacity = filter === 'DONT_KNOW' ? '1' : '.5';
+window.setAllEmpFilter = (f) => {
+  aeFilter = f;
+  document.getElementById('filterAll').style.opacity = f === 'all' ? '1' : '.5';
+  document.getElementById('filterKnow').style.opacity = f === 'KNOW' ? '1' : '.5';
+  document.getElementById('filterDont').style.opacity = f === 'DONT_KNOW' ? '1' : '.5';
   renderAllEmpTable();
 };
 
 function renderAllEmpTable() {
-  const section = document.getElementById('allEmpSection');
-  const body = document.getElementById('allEmpBody');
-  const badge = document.getElementById('allEmpBadge');
-
+  const sec = document.getElementById('allEmpSection'), body = document.getElementById('allEmpBody');
   const allData = getAllEmployeesData();
-  let list = allData;
-
-  if (list.length === 0) {
-    section.style.display = 'none';
-    return;
-  }
-
-  section.style.display = 'block';
-
-  if (aeFilter === 'KNOW') list = list.filter(x => x.result === 'KNOW');
-  else if (aeFilter === 'DONT_KNOW') list = list.filter(x => x.result === 'DONT_KNOW');
-
-  badge.textContent = `${list.length} / ${allData.length} employees`;
-
-  const sorted = [...list].sort((a, b) => {
-    let va = a[aeSortKey], vb = b[aeSortKey];
-    if (typeof va === 'string') va = va.toLowerCase();
-    if (typeof vb === 'string') vb = vb.toLowerCase();
-    if (va < vb) return aeSortDir === 'asc' ? -1 : 1;
-    if (va > vb) return aeSortDir === 'asc' ? 1 : -1;
-    return 0;
+  if (!allData.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  const list = aeFilter === 'all' ? allData : allData.filter(x => x.result === aeFilter);
+  document.getElementById('allEmpBadge').textContent = `${list.length} / ${allData.length} employees`;
+  const sorted = [...list].sort((a,b) => {
+    const va = String(a[aeSortKey]||'').toLowerCase(), vb = String(b[aeSortKey]||'').toLowerCase();
+    return va < vb ? (aeSortDir==='asc'?-1:1) : va > vb ? (aeSortDir==='asc'?1:-1) : 0;
   });
-
-  if (sorted.length === 0) {
-    body.innerHTML = `<tr><td colspan="7" class="empty">No employees match this filter</td></tr>`;
-    return;
-  }
-
-  body.innerHTML = sorted.map((item, idx) => {
-    const isKnow = item.result === 'KNOW';
-    const rowCls = isKnow ? 'row-know' : 'row-dont';
-    const badgeCls = isKnow ? 'know' : 'dont';
-    const badgeTxt = isKnow ? '🟢 Know' : '🔴 Don\'t Know';
-    const empEscaped = escapeHtml(item.name).replace(/'/g, "\\'");
-
-    return `<tr class="${rowCls}">
-      <td>${idx + 1}</td>
-      <td class="dept-cell">${escapeHtml(item.department)}</td>
-      <td><strong>#${item.employee_id}</strong></td>
-      <td style="text-align:left">${escapeHtml(item.name)}</td>
-      <td style="text-align:left">${escapeHtml(item.position)}</td>
-      <td><span class="emp-status-badge ${badgeCls}">${badgeTxt}</span></td>
-      <td>
-        <div class="row-actions">
-          ${isKnow
-            ? `<button class="btn-action toggle-d" onclick="changeResult('${item.resultId}', 'DONT_KNOW')" title="Mark as Don't Know">🔴</button>`
-            : `<button class="btn-action toggle-k" onclick="changeResult('${item.resultId}', 'KNOW')" title="Mark as Know">🟢</button>`
-          }
-          <button class="btn-action edit" onclick="showEmployeePhoto('${item.employee_id}')" title="View Photo">📷</button>
-          <button class="btn-action edit" onclick="editResultRow('${item.resultId}')" title="Edit">✏️</button>
-          <button class="btn-action delete" onclick="deleteResultRow('${item.resultId}', '${empEscaped}')" title="Delete">🗑️</button>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
+  body.innerHTML = sorted.length ? sorted.map((item, idx) => {
+    const isK = item.result === 'KNOW';
+    return `<tr class="${isK?'row-know':'row-dont'}">
+      <td>${idx+1}</td><td class="dept-cell">${escapeHtml(item.department)}</td><td><strong>#${escapeHtml(item.employee_id)}</strong></td>
+      <td style="text-align:left">${escapeHtml(item.name)}</td><td style="text-align:left">${escapeHtml(item.position)}</td>
+      <td><span class="emp-status-badge ${isK?'know':'dont'}">${isK?'🟢 Know':"🔴 Don't Know"}</span></td>
+      <td><div class="row-actions">
+        <button class="btn-action ${isK?'toggle-d':'toggle-k'}" onclick="changeResult('${item.resultId}','${isK?'DONT_KNOW':'KNOW'}')">${isK?'🔴':'🟢'}</button>
+        <button class="btn-action edit" onclick="showEmployeePhoto('${item.employee_id}')">📷</button>
+        <button class="btn-action delete" onclick="deleteResultRow('${item.resultId}')">🗑️</button>
+      </div></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">No employees match this filter</td></tr>';
 }
 
-/* ===================== Change Result ===================== */
-window.changeResult = async function(resultId, newResult) {
-  try {
-    const result = savedResultsMap.get(String(resultId));
-    if (!result) { toast('Result not found', 'error'); return; }
-    if (result.result === newResult) return;
-
-    result.result = newResult;
-    result.updated_at = Date.now();
-    await DB.update('spot_check_results', result);
-
-    savedResultsMap.set(String(resultId), result);
-    const idx = savedResults.findIndex(r => String(r.id) === String(resultId));
-    if (idx >= 0) savedResults[idx].result = newResult;
-
-    const scopeKey = getScopeKey();
-    const scopeResults = resultsByScope.get(scopeKey) || [];
-    const sIdx = scopeResults.findIndex(r => String(r.id) === String(resultId));
-    if (sIdx >= 0) scopeResults[sIdx] = { ...result };
-
-    renderDeptSummary();
-    renderOverallSummary();
-    renderAllEmpTable();
-    renderDontKnowTable();
-
-    toast(`✅ Changed to ${newResult === 'KNOW' ? 'Know' : "Don't Know"}`);
-  } catch (err) {
-    console.error(err);
-    toast('Failed to update: ' + (err.message || ''), 'error');
-  }
+window.changeResult = async (resultId, newResult) => {
+  const res = savedResultsMap.get(String(resultId));
+  if (!res || res.result === newResult) return;
+  res.result = newResult; res.updated_at = Date.now();
+  await DB.update('spot_check_results', res);
+  const scopeResults = resultsByScope.get(getScopeKey()) || [];
+  const sIdx = scopeResults.findIndex(r => String(r.id) === String(resultId));
+  if (sIdx >= 0) scopeResults[sIdx] = { ...res };
+  applyViewScope();
+  renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable();
+  toast(`✅ Updated to ${newResult === 'KNOW' ? 'Know' : "Don't Know"}`);
 };
 
-window.editResultRow = async function(resultId) {
-  const result = savedResultsMap.get(String(resultId));
-  if (!result) { toast('Result not found', 'error'); return; }
-  const currentLabel = result.result === 'KNOW' ? 'Know' : "Don't Know";
-  const choice = confirm(`Current: ${currentLabel}\n\nChange to "${result.result === 'KNOW' ? "Don't Know" : 'Know'}"?`);
-  if (choice) {
-    await window.changeResult(resultId, result.result === 'KNOW' ? 'DONT_KNOW' : 'KNOW');
-  }
+window.deleteResultRow = async (resultId) => {
+  const res = savedResultsMap.get(String(resultId));
+  if (!res) return;
+  const emp = employees.find(e => String(e.id) === String(res.employee_id));
+  if (!confirm(`Delete result for "${emp?.name || res.employee_id}"?`)) return;
+  await DB.delete('spot_check_results', resultId);
+  const scopeResults = (resultsByScope.get(getScopeKey()) || []).filter(r => String(r.id) !== String(resultId));
+  resultsByScope.set(getScopeKey(), scopeResults);
+  applyViewScope(); await loadSavedForDept();
+  renderEmployeeList(); renderResults(); renderDeptSummary(); renderOverallSummary(); renderAllEmpTable(); renderDontKnowTable(); updateVisibility();
+  toast('🗑️ Result deleted');
 };
 
-window.deleteResultRow = async function(resultId, empName) {
-  if (!confirm(`Delete result for:\n"${empName}"?\n\nThis cannot be undone.`)) return;
-  try {
-    await DB.delete('spot_check_results', resultId);
-
-    savedResultsMap.delete(String(resultId));
-    const idx = savedResults.findIndex(r => String(r.id) === String(resultId));
-    if (idx >= 0) {
-      const removed = savedResults.splice(idx, 1)[0];
-      if (removed) {
-        const empId = String(removed.employee_id);
-        savedEmployeeIds.delete(empId);
-        selectedEmployeeIds.delete(empId);
-      }
-    }
-
-    const scopeKey = getScopeKey();
-    const scopeResults = resultsByScope.get(scopeKey) || [];
-    const sIdx = scopeResults.findIndex(r => String(r.id) === String(resultId));
-    if (sIdx >= 0) scopeResults.splice(sIdx, 1);
-
-    await loadSavedForDept();
-    renderEmployeeList();
-    renderResults();
-    renderDeptSummary();
-    renderOverallSummary();
-    renderAllEmpTable();
-    renderDontKnowTable();
-    updateVisibility();
-    toast('🗑️ Result deleted');
-  } catch (err) {
-    console.error(err);
-    toast('Failed to delete: ' + (err.message || ''), 'error');
-  }
-};
-
-function initAllEmpSortHandlers() {
-  document.querySelectorAll('th[data-ae-sort]').forEach(th => {
-    th.addEventListener('click', () => {
-      const key = th.getAttribute('data-ae-sort');
-      if (aeSortKey === key) aeSortDir = aeSortDir === 'asc' ? 'desc' : 'asc';
-      else { aeSortKey = key; aeSortDir = 'asc'; }
-      document.querySelectorAll('th[data-ae-sort]').forEach(t => {
-        t.classList.remove('sorted');
-        const ic = t.querySelector('.ae-sort-icon');
-        if (ic) ic.textContent = '↕';
-      });
-      th.classList.add('sorted');
-      const ic = th.querySelector('.ae-sort-icon');
-      if (ic) ic.textContent = aeSortDir === 'asc' ? '↑' : '↓';
-      renderAllEmpTable();
-    });
-  });
-}
-
-/* ===================== Overall Summary ===================== */
 function renderOverallSummary() {
   document.getElementById('overallDate').textContent = spotDate ? fmtDate(spotDate) : '';
-
-  if (!spotDate || !currentTask) {
-    document.getElementById('overallSummary').innerHTML = '<div class="empty">Select date and task</div>';
-    return;
-  }
-
   const stats = getDeptStats();
-  if (stats.length === 0) {
-    document.getElementById('overallSummary').innerHTML = '<div class="empty">No data available</div>';
-    return;
-  }
-
-  const total = stats.reduce((a,b) => a + b.total, 0);
-  const know  = stats.reduce((a,b) => a + b.know, 0);
-  const dont  = total - know;
-  const pct   = total ? (know/total*100).toFixed(2) : '0.00';
-
+  if (!stats.length) { document.getElementById('overallSummary').innerHTML = '<div class="empty">No data available</div>'; return; }
+  const total = stats.reduce((a,b)=>a+b.total,0), know = stats.reduce((a,b)=>a+b.know,0);
   document.getElementById('overallSummary').innerHTML = `
     <div class="summary-box"><div class="lbl">Total Checked</div><div class="val">${total}</div></div>
     <div class="summary-box know"><div class="lbl">Know</div><div class="val">${know}</div></div>
-    <div class="summary-box dont"><div class="lbl">Don't Know</div><div class="val">${dont}</div></div>
-    <div class="summary-box pct"><div class="lbl">Overall %</div><div class="val">${pct}%</div></div>
-  `;
+    <div class="summary-box dont"><div class="lbl">Don't Know</div><div class="val">${total-know}</div></div>
+    <div class="summary-box pct"><div class="lbl">Overall %</div><div class="val">${(total?know/total*100:0).toFixed(2)}%</div></div>`;
 }
 
-/* ===================== Don't Know Employees Table ===================== */
-function getDontKnowEmployees() {
-  return getAllEmployeesData().filter(x => x.result === 'DONT_KNOW');
-}
+/* ===================== Don't Know Table with Department Filter ===================== */
+window.onDkDeptFilterChange = (val) => {
+  dkDeptFilter = val || 'all';
+  renderDontKnowTable();
+};
 
 function renderDontKnowTable() {
-  const section = document.getElementById('dontKnowSection');
+  const sec = document.getElementById('dontKnowSection');
   const body = document.getElementById('dontKnowBody');
   const badge = document.getElementById('dontKnowBadge');
+  const deptSel = document.getElementById('dkDeptFilter');
 
-  const list = getDontKnowEmployees();
-  if (list.length === 0) {
-    section.style.display = 'none';
+  const allList = getAllEmployeesData().filter(x => x.result === 'DONT_KNOW');
+  if (!allList.length) {
+    sec.style.display = 'none';
+    dkDeptFilter = 'all';
     return;
   }
 
-  section.style.display = 'block';
-  badge.textContent = `${list.length} employee${list.length !== 1 ? 's' : ''}`;
+  sec.style.display = 'block';
+
+  const depts = [...new Set(allList.map(x => x.department || '—'))].sort((a, b) => a.localeCompare(b, 'en'));
+  if (dkDeptFilter !== 'all' && !depts.includes(dkDeptFilter)) {
+    dkDeptFilter = 'all';
+  }
+  if (deptSel) {
+    deptSel.innerHTML = `<option value="all">All Departments (${allList.length})</option>` +
+      depts.map(d => {
+        const cnt = allList.filter(x => (x.department || '—') === d).length;
+        return `<option value="${escapeHtml(d)}" ${dkDeptFilter === d ? 'selected' : ''}>${escapeHtml(d)} (${cnt})</option>`;
+      }).join('');
+  }
+
+  const list = dkDeptFilter === 'all'
+    ? allList
+    : allList.filter(x => (x.department || '—') === dkDeptFilter);
+
+  badge.textContent = dkDeptFilter === 'all'
+    ? `${list.length} employee${list.length !== 1 ? 's' : ''}`
+    : `${list.length} / ${allList.length} employees`;
 
   const sorted = [...list].sort((a, b) => {
-    let va = a[dkSortKey], vb = b[dkSortKey];
-    if (typeof va === 'string') va = va.toLowerCase();
-    if (typeof vb === 'string') vb = vb.toLowerCase();
+    const va = String(a[dkSortKey] || '').toLowerCase();
+    const vb = String(b[dkSortKey] || '').toLowerCase();
     if (va < vb) return dkSortDir === 'asc' ? -1 : 1;
     if (va > vb) return dkSortDir === 'asc' ? 1 : -1;
     return 0;
@@ -1784,7 +1194,7 @@ function renderDontKnowTable() {
     byDept[dept].push(item);
   });
 
-  const deptKeys = Object.keys(byDept).sort((a,b) => a.localeCompare(b, 'en'));
+  const deptKeys = Object.keys(byDept).sort((a, b) => a.localeCompare(b, 'en'));
   let html = '';
   let runningIdx = 0;
 
@@ -1796,36 +1206,17 @@ function renderDontKnowTable() {
       html += `<tr class="dk-emp-row">
         <td>${runningIdx}</td>
         <td class="dept-cell">${escapeHtml(item.department)}</td>
-        <td><strong>#${item.employee_id}</strong></td>
+        <td><strong>#${escapeHtml(item.employee_id)}</strong></td>
         <td style="text-align:left">${escapeHtml(item.name)}</td>
         <td style="text-align:left">${escapeHtml(item.position)}</td>
       </tr>`;
     });
   });
 
-  body.innerHTML = html;
+  body.innerHTML = html || '<tr><td colspan="5" class="empty">No employees in this department</td></tr>';
 }
 
-function initDontKnowSortHandlers() {
-  document.querySelectorAll('th[data-dk-sort]').forEach(th => {
-    th.addEventListener('click', () => {
-      const key = th.getAttribute('data-dk-sort');
-      if (dkSortKey === key) dkSortDir = dkSortDir === 'asc' ? 'desc' : 'asc';
-      else { dkSortKey = key; dkSortDir = 'asc'; }
-      document.querySelectorAll('th[data-dk-sort]').forEach(t => {
-        t.classList.remove('sorted');
-        const ic = t.querySelector('.dk-sort-icon');
-        if (ic) ic.textContent = '↕';
-      });
-      th.classList.add('sorted');
-      const ic = th.querySelector('.dk-sort-icon');
-      if (ic) ic.textContent = dkSortDir === 'asc' ? '↑' : '↓';
-      renderDontKnowTable();
-    });
-  });
-}
-
-/* ===================== Total Chart ===================== */
+/* ===================== Old Total Chart Restored ===================== */
 function renderTotalChart() {
   const section = document.getElementById('chartSection');
   const stats = getDeptStats();
@@ -1838,8 +1229,8 @@ function renderTotalChart() {
 
   section.style.display = 'block';
 
-  const totalEmployees = stats.reduce((a,b) => a + b.total, 0);
-  const totalKnow      = stats.reduce((a,b) => a + b.know, 0);
+  const totalEmployees = stats.reduce((a, b) => a + b.total, 0);
+  const totalKnow      = stats.reduce((a, b) => a + b.know, 0);
   const totalDont      = totalEmployees - totalKnow;
   const totalPct       = totalEmployees ? +(totalKnow / totalEmployees * 100).toFixed(2) : 0;
 
@@ -1868,7 +1259,7 @@ function renderTotalChart() {
           ctx.save();
           const tw = ctx.measureText(label).width;
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fillRect(x - tw/2 - 4, y + offset - 18, tw + 8, 20);
+          ctx.fillRect(x - tw / 2 - 4, y + offset - 18, tw + 8, 20);
           ctx.restore();
           ctx.fillStyle = color;
           ctx.fillText(label, x, y + offset);
@@ -1890,10 +1281,21 @@ function renderTotalChart() {
       ]
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
+      responsive: true,
+      maintainAspectRatio: false,
       layout: { padding: { top: 40, right: 20, left: 10, bottom: 10 } },
       plugins: {
-        legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 12, weight: '700' }, usePointStyle: true, pointStyle: 'rectRounded', padding: 12, color: '#2d3748', boxWidth: 12 } },
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { family: 'Tajawal', size: 12, weight: '700' },
+            usePointStyle: true,
+            pointStyle: 'rectRounded',
+            padding: 12,
+            color: '#2d3748',
+            boxWidth: 12
+          }
+        },
         tooltip: {
           backgroundColor: '#1e3a5f',
           titleFont: { family: 'Tajawal', size: 14 },
@@ -1910,285 +1312,160 @@ function renderTotalChart() {
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 14, weight: '700' }, color: '#4a5568' } },
-        y1: { type: 'linear', position: 'left', beginAtZero: true, suggestedMax: Math.max(totalEmployees, totalKnow, 1) * 1.2,
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Tajawal', size: 14, weight: '700' }, color: '#4a5568' }
+        },
+        y1: {
+          type: 'linear',
+          position: 'left',
+          beginAtZero: true,
+          suggestedMax: Math.max(totalEmployees, totalKnow, 1) * 1.2,
           title: { display: true, text: ' ', font: { family: 'Tajawal', size: 11, weight: '700' }, color: '#4a5568' },
-          ticks: { font: { family: 'Tajawal', size: 11 }, color: '#718096', precision: 0, stepSize: Math.max(10, Math.ceil(Math.max(totalEmployees, 100) / 5 / 10) * 10) },
-          grid: { color: '#edf2f7' } },
-        y2: { type: 'linear', position: 'right', beginAtZero: true, max: 100,
+          ticks: {
+            font: { family: 'Tajawal', size: 11 },
+            color: '#718096',
+            precision: 0,
+            stepSize: Math.max(10, Math.ceil(Math.max(totalEmployees, 100) / 5 / 10) * 10)
+          },
+          grid: { color: '#edf2f7' }
+        },
+        y2: {
+          type: 'linear',
+          position: 'right',
+          beginAtZero: true,
+          max: 100,
           title: { display: true, text: '', font: { family: 'Tajawal', size: 11, weight: '700' }, color: '#d69e2e' },
           ticks: { font: { family: 'Tajawal', size: 11 }, color: '#d69e2e', callback: v => v + '%', stepSize: 20 },
-          grid: { drawOnChartArea: false } }
+          grid: { drawOnChartArea: false }
+        }
       }
     },
     plugins: [valueLabelsPlugin]
   });
 }
 
-/* ===================== Employee Photo Modal ===================== */
+/* ===================== Photo Modal ===================== */
 const CLOUDINARY_BASE = 'https://res.cloudinary.com/so9u5deh/image/upload/';
-const PHOTO_EXTS = ['webp', 'jpg', 'jpeg', 'png', 'JPG', 'PNG', 'JPEG'];
-
-function findEmployeePhotoUrl(empCode) {
-  return new Promise((resolve) => {
-    const code = String(empCode).trim();
-    if (!code) { resolve(null); return; }
+const PHOTO_EXTS = ['webp','jpg','jpeg','png'];
+function findEmployeePhotoUrl(code) {
+  return new Promise(resolve => {
     let i = 0;
-    function tryNext() {
-      if (i >= PHOTO_EXTS.length) { resolve(null); return; }
-      const url = `${CLOUDINARY_BASE}${code}.${PHOTO_EXTS[i]}`;
-      const testImg = new Image();
-      testImg.onload = () => resolve(url);
-      testImg.onerror = () => { i++; tryNext(); };
-      testImg.src = url;
-    }
-    tryNext();
+    const next = () => {
+      if (i >= PHOTO_EXTS.length) return resolve(null);
+      const url = `${CLOUDINARY_BASE}${String(code).trim()}.${PHOTO_EXTS[i++]}`;
+      const img = new Image(); img.onload = () => resolve(url); img.onerror = next; img.src = url;
+    }; next();
   });
 }
-
-window.showEmployeePhoto = async function(empId) {
+window.showEmployeePhoto = async (empId) => {
   const emp = employees.find(e => String(e.id) === String(empId));
-  if (!emp) { toast('Employee not found', 'error'); return; }
-
-  const modal = document.getElementById('photoModal');
-  const content = document.getElementById('photoModalContent');
-  const nameEl = document.getElementById('photoModalName');
-  const metaEl = document.getElementById('photoModalMeta');
-
-  content.innerHTML = `<div class="loading-photo">⏳ Loading photo...</div>`;
-  nameEl.textContent = emp.name || '—';
-  metaEl.textContent = `${emp.position || '—'} • ${emp.department || '—'} • #${emp.id}`;
+  if (!emp) return;
+  const modal = document.getElementById('photoModal'), content = document.getElementById('photoModalContent');
+  content.innerHTML = '<div class="loading-photo">⏳ Loading photo...</div>';
+  document.getElementById('photoModalName').textContent = emp.name;
+  document.getElementById('photoModalMeta').textContent = `${emp.position || '—'} • ${emp.department || '—'} • #${emp.id}`;
   modal.classList.add('active');
+  const url = emp.photoURL || await findEmployeePhotoUrl(emp.id);
+  content.innerHTML = url ? `<img src="${url}" alt="${escapeHtml(emp.name)}">` : '<div class="no-photo">📷 No photo available</div>';
+};
+window.closePhotoModal = (e) => { if (!e || e.target === e.currentTarget) document.getElementById('photoModal').classList.remove('active'); };
 
-  try {
-    let photoUrl = emp.photoURL || '';
-    if (!photoUrl) photoUrl = await findEmployeePhotoUrl(emp.id);
+/* ===================== Export Excel ===================== */
+window.exportDeptSummaryToExcel = () => {
+  const stats = getDeptStats();
+  if (!stats.length) return toast('No data to export', 'warn');
+  const wb = XLSX.utils.book_new();
+  const rows = stats.map((s,i) => ({ '#':i+1, Department:s.department, 'Number of employee':s.total, Know:s.know, "Don't Know":s.dont, 'Percentage %':Number(s.pct.toFixed(2)) }));
+  const ws = XLSX.utils.aoa_to_sheet([['Task', currentTask?.name || 'Task'], ['Date', fmtDate(spotDate)], []]);
+  XLSX.utils.sheet_add_json(ws, rows, { origin: -1 });
+  XLSX.utils.book_append_sheet(wb, ws, 'Department Summary');
+  XLSX.writeFile(wb, `Dept_Summary_${spotDate}.xlsx`);
+  toast('✅ Excel exported');
+};
 
-    if (photoUrl) {
-      const img = new Image();
-      img.onload = () => {
-        content.innerHTML = '';
-        const imgEl = document.createElement('img');
-        imgEl.src = photoUrl;
-        imgEl.alt = emp.name;
-        content.appendChild(imgEl);
-      };
-      img.onerror = () => {
-        content.innerHTML = `<div class="no-photo">📷 No photo available for this employee</div>`;
-      };
-      img.src = photoUrl;
-    } else {
-      content.innerHTML = `<div class="no-photo">📷 No photo available for this employee</div>`;
+window.refreshData = async () => {
+  if (!confirmDiscardUnsaved()) return;
+  toast('⏳ Refreshing...', 'info');
+  await Promise.all([DB.refresh('spot_checks').catch(()=>{}), DB.refresh('employees').catch(()=>{}), DB.refresh('tasks').catch(()=>{})]);
+  const keepTask = currentTask?.id, keepDept = currentDept;
+  await loadAll();
+  document.getElementById('deptSelect').innerHTML = '<option value="">— Select Department —</option>' + departments.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+  if (keepTask) { currentTask = tasks.find(t => String(t.id) === String(keepTask)) || null; if (currentTask) document.getElementById('taskSelect').value = currentTask.id; }
+  if (keepDept && departments.includes(keepDept)) { currentDept = keepDept; document.getElementById('deptSelect').value = keepDept; await loadSavedForDept(); renderEmployeeList(); renderResults(); }
+  await refreshSavedForDate(); updateVisibility(); toast('✅ Refreshed');
+};
+
+/* ===================== Smart Search Init & Shortcuts ===================== */
+function initSearchInput() {
+  const input = document.getElementById('empSearch');
+  const clearBtn = document.getElementById('empSearchClear');
+  input.addEventListener('input', renderEmployeeList);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { input.value = ''; renderEmployeeList(); }
+    else if (e.key === 'Enter' && input.value.trim() && lastRenderedMatches.length > 0) {
+      e.preventDefault();
+      window.quickSetEmployee(lastRenderedMatches[0].id, 'KNOW');
+      input.value = '';
+      renderEmployeeList();
+      input.focus();
     }
-  } catch (err) {
-    console.error('Photo load error:', err);
-    content.innerHTML = `<div class="no-photo">⚠️ Failed to load photo</div>`;
-  }
-};
-
-window.closePhotoModal = function(event) {
-  if (event && event.target !== event.currentTarget) return;
-  document.getElementById('photoModal').classList.remove('active');
-};
+  });
+  clearBtn.addEventListener('click', () => { input.value = ''; renderEmployeeList(); input.focus(); });
+}
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    const modal = document.getElementById('photoModal');
-    if (modal && modal.classList.contains('active')) {
-      modal.classList.remove('active');
-    }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    const s = document.getElementById('empSearch');
+    if (s && document.getElementById('addSection').style.display !== 'none') { e.preventDefault(); s.focus(); s.select(); }
+  } else if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) {
+    const s = document.getElementById('empSearch');
+    if (s && document.getElementById('addSection').style.display !== 'none') { e.preventDefault(); s.focus(); }
+  } else if (e.key === 'Escape') {
+    document.getElementById('photoModal')?.classList.remove('active');
   }
 });
 
-/* ===================== Export Excel (يوم فقط) ===================== */
-window.exportDeptSummaryToExcel = function() {
-  const stats = getDeptStats();
-  if (!stats || stats.length === 0) {
-    toast('No data to export', 'warn'); return;
-  }
-
-  try {
-    const sorted = [...stats].sort((a, b) => {
-      let va = a[sortKey], vb = b[sortKey];
-      if (sortKey === 'department') {
-        return sortDir === 'asc' ? va.localeCompare(vb, 'en') : vb.localeCompare(va, 'en');
-      }
-      return sortDir === 'asc' ? va - vb : vb - va;
-    });
-
-    const rows = sorted.map((s, i) => ({
-      '#': i + 1,
-      'Department': s.department,
-      'Number of employee': s.total,
-      'Know': s.know,
-      "Don't Know": s.dont,
-      'Percentage %': Number(s.pct.toFixed(2))
-    }));
-
-    const gT = stats.reduce((a, b) => a + b.total, 0);
-    const gK = stats.reduce((a, b) => a + b.know, 0);
-    const gD = gT - gK;
-    const gP = gT ? Number((gK / gT * 100).toFixed(2)) : 0;
-
-    rows.push({
-      '#': '—',
-      'Department': 'TOTAL',
-      'Number of employee': gT,
-      'Know': gK,
-      "Don't Know": gD,
-      'Percentage %': gP
-    });
-
-    const taskName = currentTask?.name || 'Task';
-    const dateStr = spotDate || todayISO();
-
-    const infoRows = [
-      ['Task', taskName],
-      ['Date', fmtDate(dateStr)],
-      ['Exported At', new Date().toLocaleString('en-GB')],
-      []
-    ];
-
-    const wsFinal = XLSX.utils.aoa_to_sheet(infoRows);
-    XLSX.utils.sheet_add_json(wsFinal, rows, {
-      origin: -1,
-      header: ['#', 'Department', 'Number of employee', 'Know', "Don't Know", 'Percentage %']
-    });
-    wsFinal['!cols'] = [
-      { wch: 20 }, { wch: 28 }, { wch: 20 }, { wch: 10 }, { wch: 14 }, { wch: 16 }
-    ];
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, wsFinal, 'Department Summary');
-
-    const safeTask = String(taskName).replace(/[\\/:*?"<>|]/g, '_').substring(0, 40);
-    const fileName = `Dept_Summary_${safeTask}_${dateStr}.xlsx`;
-
-    XLSX.writeFile(wb, fileName);
-    toast('✅ Excel file exported successfully');
-  } catch (err) {
-    console.error('Export error:', err);
-    toast('Export failed: ' + (err.message || ''), 'error');
-  }
-};
-
-/* ===================== Refresh ===================== */
-window.refreshData = async function() {
-  if (hasUnsavedEmployees()) {
-    const ok = confirm(`لديك ${getUnsavedCount()} موظف غير محفوظ. تجاهلهم وتحديث البيانات؟`);
-    if (!ok) return;
-  }
-
-  toast('⏳ Refreshing...', 'info');
-  try {
-    if (DB.refresh) {
-      await DB.refresh('spot_checks').catch(()=>null);
-      await DB.refresh('employees').catch(()=>null);
-      await DB.refresh('tasks').catch(()=>null);
-    }
-
-    const keepYear = filterYear, keepMonth = filterMonth, keepDay = filterDay;
-    const keepTaskId = currentTask?.id, keepDept = currentDept;
-
-    await loadAll();
-
-    if (keepYear) document.getElementById('filterYear').value = keepYear;
-    if (keepMonth) document.getElementById('filterMonth').value = keepMonth;
-    if (keepDay) {
-      rebuildDayOptions();
-      const dim = new Date(parseInt(keepYear), parseInt(keepMonth), 0).getDate();
-      const safeDay = Math.min(parseInt(keepDay), dim);
-      document.getElementById('filterDay').value = String(safeDay).padStart(2,'0');
-    }
-    filterYear = document.getElementById('filterYear').value;
-    filterMonth = document.getElementById('filterMonth').value;
-    filterDay = document.getElementById('filterDay').value;
-    updateSpotDateFromFilters();
-    renderTaskSelectForDate(spotDate);
-
-    if (keepTaskId) {
-      const found = tasks.find(t => String(t.id) === String(keepTaskId));
-      if (found) {
-        currentTask = found;
-        document.getElementById('taskSelect').value = found.id;
-      }
-    }
-
-    document.getElementById('deptSelect').innerHTML =
-      '<option value="">— Select Department —</option>' +
-      departments.map(d => `<option value="${d}">${d}</option>`).join('');
-    if (keepDept && departments.includes(keepDept)) {
-      currentDept = keepDept;
-      document.getElementById('deptSelect').value = keepDept;
-      await loadSavedForDept();
-      renderEmployeeList();
-      renderResults();
-    }
-
-    await refreshSavedForDate();
-    updateVisibility();
-    toast('✅ Refreshed');
-  } catch (err) {
-    console.error('Refresh error:', err);
-    toast('❌ Refresh failed', 'error');
-  }
-};
-
-/* ===================== Search Init ===================== */
-function initSearchInput() {
-  const input = document.getElementById('empSearch');
-  if (!input) {
-    console.error('❌ empSearch input not found!');
-    return;
-  }
-  input.addEventListener('input', () => {
-    renderEmployeeList();
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.getAttribute('data-sort');
+    if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else { sortKey = key; sortDir = key === 'department' ? 'asc' : 'desc'; }
+    renderDeptSummary();
   });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      input.value = '';
-      renderEmployeeList();
-    }
+});
+document.querySelectorAll('th[data-ae-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.getAttribute('data-ae-sort');
+    if (aeSortKey === key) aeSortDir = aeSortDir === 'asc' ? 'desc' : 'asc';
+    else { aeSortKey = key; aeSortDir = 'asc'; }
+    renderAllEmpTable();
   });
-}
-
-// Expose
-window.renderEmployeeList = renderEmployeeList;
-window.toggleEmployee = toggleEmployee;
-window.setResult = setResult;
-window.removeEmployee = removeEmployee;
-window.setAllKnow = setAllKnow;
-window.clearSelected = clearSelected;
-window.saveDeptResults = saveDeptResults;
-window.goNextDept = goNextDept;
-window.refreshData = refreshData;
+});
+document.querySelectorAll('th[data-dk-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.getAttribute('data-dk-sort');
+    if (dkSortKey === key) dkSortDir = dkSortDir === 'asc' ? 'desc' : 'asc';
+    else { dkSortKey = key; dkSortDir = 'asc'; }
+    renderDontKnowTable();
+  });
+});
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.href = 'login.html'; return; }
   currentUser = user;
-
   initDateFilters();
   initSearchInput();
-
   await loadAll();
-  document.getElementById('deptSelect').innerHTML =
-    '<option value="">— Select Department —</option>' +
-    departments.map(d => `<option value="${d}">${d}</option>`).join('');
-
+  document.getElementById('deptSelect').innerHTML = '<option value="">— Select Department —</option>' + departments.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
   await refreshSavedForDate();
   updateVisibility();
-
-  initAllEmpSortHandlers();
-  initDontKnowSortHandlers();
-  setAllEmpFilter('all');
-
-  console.log('✅ Spot Check ready — Day-only view, optimized reads');
 });
 </script>
 
-<div id="scOfflineBanner" style="display:none; max-width:1400px; margin:12px auto 0; padding:12px 16px; background:#fff4d6; border:1.5px solid #ecc67b; color:#7c4a00; border-radius:12px; font-weight:800; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; direction:rtl;">
+<div id="scOfflineBanner" style="display:none;max-width:1400px;margin:12px auto 0;padding:12px 16px;background:#fff4d6;border:1.5px solid #ecc67b;color:#7c4a00;border-radius:12px;font-weight:800;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;direction:rtl;">
   <span id="scOfflineText">📡 توجد فحوصات Spot Checks محفوظة بدون إنترنت بانتظار المزامنة.</span>
-  <button type="button" id="btnSyncScOffline" style="background:#0B2A6B; color:#fff; border:none; padding:7px 14px; border-radius:9px; font-weight:800; cursor:pointer; font-family:inherit;">☁️ مزامنة الفحوصات الآن</button>
+  <button type="button" id="btnSyncScOffline" style="background:#0B2A6B;color:#fff;border:none;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;font-family:inherit;">☁️ مزامنة الفحوصات الآن</button>
 </div>
 <script type="module">
   import { DB } from './database.js';
@@ -2210,7 +1487,7 @@ onAuthStateChanged(auth, async (user) => {
     const q = await DB.getOfflineSpotCheckQueue().catch(() => []);
     if (q.length) {
       const res = await DB.flushOfflineSpotChecks();
-      if (res.synced) { console.log(`✅ Auto-synced ${res.synced} offline spot checks`); refreshScBanner(); }
+      if (res.synced) refreshScBanner();
     }
   });
   refreshScBanner();
