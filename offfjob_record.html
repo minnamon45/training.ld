@@ -21,7 +21,7 @@
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-        body { background: #f0f4f8; padding-bottom: 80px; color: #1e293b; font-size: var(--ld-font-size, 15px); }
+        body { background: #f0f4f8; padding-bottom: 85px; color: #1e293b; font-size: var(--ld-font-size, 15px); }
 
         .container { max-width: 1320px; margin: 1.1rem auto; padding: 0 1rem; }
 
@@ -54,7 +54,8 @@
             align-items: center;
             gap: .35rem;
         }
-        .toolbar-bar button:hover { transform: translateY(-1px); filter: brightness(.95); }
+        .toolbar-bar button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.95); }
+        .toolbar-bar button:disabled { opacity: .6; cursor: not-allowed; }
         .tb-tab { background: #64748b; }
         .tb-tab.active { background: var(--ld-primary, #1e3a5f); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
         .tb-add-session { background: var(--ld-accent, #2b7a4b); }
@@ -65,7 +66,7 @@
 
         /* كارت الإحصائيات السريعة وآخر الأكواد */
         .top-kpi-bar {
-            background: linear-gradient(135deg, var(--ld-primary, #1e3a5f), var(--primary-dark));
+            background: linear-gradient(135deg, var(--ld-primary, #1e3a5f), var(--primary-dark, #0f2544));
             border-radius: 1rem;
             padding: 1rem 1.3rem;
             margin-bottom: 1rem;
@@ -81,7 +82,7 @@
             padding: .65rem .9rem;
             text-align: center;
         }
-        .kpi-label { font-size: .75rem; opacity: .88; margin-bottom: .2rem; }
+        .kpi-label { font-size: .75rem; opacity: .9; margin-bottom: .2rem; }
         .kpi-val { font-size: 1.25rem; font-weight: 900; letter-spacing: .8px; direction: ltr; display: inline-block; }
 
         /* الكروت العامة */
@@ -110,11 +111,12 @@
         /* شريط اختيار الجلسة النشطة */
         .active-session-bar {
             display: grid;
-            grid-template-columns: 180px 1fr auto;
+            grid-template-columns: 165px 155px 1fr auto;
             gap: .7rem;
             align-items: end;
         }
-        @media (max-width: 820px) { .active-session-bar { grid-template-columns: 1fr; } }
+        @media (max-width: 920px) { .active-session-bar { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .active-session-bar { grid-template-columns: 1fr; } }
 
         .session-meta-box {
             margin-top: .9rem;
@@ -161,6 +163,7 @@
             font-size: .84rem;
             cursor: pointer;
             transition: .2s;
+            font-family: 'Tajawal', sans-serif;
         }
         .reg-mode-btn.active {
             background: var(--ld-primary, #1e3a5f);
@@ -168,8 +171,78 @@
             border-color: transparent;
         }
 
+        /* شريط البحث والفلترة في إدارة الجلسات */
+        .manage-search-row {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: .85rem;
+        }
+        .manage-search-row input {
+            flex: 1;
+            min-width: 220px;
+        }
+        .filter-pills-bar {
+            display: flex;
+            gap: .45rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .filter-pill {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            padding: .38rem .85rem;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .18s;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .filter-pill:hover { border-color: var(--ld-primary, #1e3a5f); }
+        .filter-pill.active {
+            background: var(--ld-primary, #1e3a5f);
+            color: #fff;
+            border-color: transparent;
+        }
+        .filter-pill.fp-active.active { background: #16a34a; }
+        .filter-pill.fp-completed.active { background: #0284c7; }
+        .filter-pill.fp-scheduled.active { background: #d97706; }
+        .filter-pill.fp-cancelled.active { background: #dc2626; }
+        .filter-count {
+            background: rgba(15,23,42,.1);
+            padding: .05rem .45rem;
+            border-radius: 999px;
+            font-size: .74rem;
+            font-weight: 800;
+        }
+        .filter-pill.active .filter-count { background: rgba(255,255,255,.25); color: #fff; }
+
+        .section-heading {
+            color: var(--ld-primary, #1e3a5f);
+            margin-bottom: .6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .4rem;
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
         /* الحقول والأزرار */
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; align-items: end; }
+        .span-2 { grid-column: span 2; }
+        @media (max-width: 640px) { .span-2 { grid-column: span 1 !important; } }
+
         .form-group { margin-bottom: .75rem; }
         .form-group label { display: block; font-size: .78rem; color: #334155; margin-bottom: .3rem; font-weight: 700; }
         input, select, textarea {
@@ -200,14 +273,30 @@
             align-items: center;
             justify-content: center;
             gap: .35rem;
+            font-family: 'Tajawal', sans-serif;
+            white-space: nowrap;
         }
-        .btn:hover { transform: translateY(-1px); opacity: .94; }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); opacity: .94; }
         .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
         .btn-blue { background: #0284c7; }
         .btn-orange { background: #ea580c; }
         .btn-red { background: #dc2626; }
         .btn-gray { background: #64748b; }
-        .btn-sm { padding: .35rem .7rem; font-size: .76rem; border-radius: .55rem; }
+        .btn-primary { background: var(--ld-primary, #1e3a5f); }
+        .btn-sm { padding: .36rem .72rem; font-size: .76rem; border-radius: .55rem; }
+
+        .bulk-grades-bar {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: .85rem;
+            background: #f8fafc;
+            padding: .7rem;
+            border-radius: .8rem;
+            border: 1px solid #e2e8f0;
+        }
 
         /* معاينة الموظف الفورية */
         .emp-preview {
@@ -275,16 +364,33 @@
         .dept-emp-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ld-accent, #2b7a4b); flex-shrink: 0; }
 
         /* الجداول */
-        .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: .85rem; }
+        .table-wrap { overflow: auto; border: 1px solid #e2e8f0; border-radius: .85rem; }
+        .table-scroll-tall { max-height: 68vh; }
+        .table-scroll-med { max-height: 55vh; }
         table { width: 100%; border-collapse: collapse; min-width: 720px; }
-        th, td { padding: .6rem .55rem; border-bottom: 1px solid #e2e8f0; text-align: center; font-size: .83rem; }
-        th { background: var(--ld-primary, #1e3a5f); color: #fff; font-weight: 700; white-space: nowrap; }
+        table.table-wide { min-width: 980px; }
+        th, td { padding: .6rem .55rem; border-bottom: 1px solid #e2e8f0; text-align: center; font-size: .83rem; vertical-align: middle; }
+        th {
+            background: var(--ld-primary, #1e3a5f);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
         tbody tr:nth-child(even) { background: #f8fafc; }
-        tbody tr.row-dirty { background: #fef9c3 !important; }
-        .status-badge { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 800; }
+        tbody tr.row-dirty { background: #fef9c3 !important; color: #0f172a; }
+        .cell-nowrap { white-space: nowrap; }
+        .cell-course { text-align: right; font-weight: 700; min-width: 170px; }
+        .ltr-nowrap { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+
+        .status-badge { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
         .st-completed { background: #dcfce7; color: #166534; }
         .st-progress { background: #dbeafe; color: #1e40af; }
+        .st-scheduled { background: #fef3c7; color: #92400e; }
         .st-failed { background: #fee2e2; color: #991b1b; }
+        .st-other { background: #e2e8f0; color: #334155; }
         .code-chip {
             background: #e0f2fe;
             color: #0369a1;
@@ -296,6 +402,41 @@
             font-family: monospace;
             font-size: .85rem;
         }
+        .locked-card {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+            font-weight: 700;
+            text-align: center;
+        }
+        .dup-banner {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 1rem;
+            padding: .85rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .8rem;
+            color: #92400e;
+        }
+        .time-fix-banner {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: .85rem;
+            padding: .65rem .95rem;
+            margin-bottom: .9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .65rem;
+            color: #1e40af;
+            font-size: .84rem;
+            font-weight: 700;
+        }
 
         /* المودال */
         .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.58); justify-content: center; align-items: center; z-index: 2000; padding: 1rem; }
@@ -303,7 +444,7 @@
         .modal-content h3 { color: var(--ld-primary, #1e3a5f); margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
         .modal-buttons { display: flex; gap: .7rem; margin-top: 1rem; }
         .modal-buttons button { flex: 1; }
-        .auto-code-hint { font-size: .74rem; color: #166534; background: #dcfce7; padding: .25rem .6rem; border-radius: .45rem; margin-top: .3rem; display: inline-block; font-weight: 700; }
+        .auto-code-hint { font-size: .74rem; color: #166534; background: #dcfce7; padding: .25rem .6rem; border-radius: .45rem; margin-top: .35rem; display: inline-block; font-weight: 700; }
 
         /* Toast */
         .toast-msg { position: fixed; bottom: 1.2rem; right: 1.2rem; background: #16a34a; color: #fff; padding: .75rem 1.25rem; border-radius: 2rem; z-index: 4000; font-size: .86rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.22); max-width: 90%; }
@@ -311,7 +452,7 @@
         .toast-msg.warn { background: #d97706; }
 
         .empty-msg { text-align: center; padding: 2rem 1rem; color: #64748b; font-size: .92rem; }
-        .row-actions { display: flex; gap: .35rem; justify-content: center; flex-wrap: wrap; }
+        .row-actions { display: flex; gap: .35rem; justify-content: center; flex-wrap: nowrap; align-items: center; }
 
         /* Dark Mode */
         body.ld-dark-mode { background: #0f172a; color: #e2e8f0; }
@@ -319,18 +460,38 @@
         body.ld-dark-mode .card,
         body.ld-dark-mode .modal-content { background: #1e293b; border-color: #334155; color: #e2e8f0; }
         body.ld-dark-mode .card-title,
+        body.ld-dark-mode .section-heading,
         body.ld-dark-mode .form-group label,
         body.ld-dark-mode .modal-content h3 { color: #f1f5f9; }
         body.ld-dark-mode input,
         body.ld-dark-mode select,
         body.ld-dark-mode textarea { background: #0f172a; border-color: #334155; color: #f8fafc; }
+        body.ld-dark-mode input[readonly] { background: #1e293b; color: #94a3b8; }
         body.ld-dark-mode .session-meta-box,
+        body.ld-dark-mode .bulk-grades-bar,
         body.ld-dark-mode .dept-emp-grid,
         body.ld-dark-mode .emp-preview { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.ld-dark-mode .emp-preview.ok { background: #052e16; border-color: #16a34a; color: #bbf7d0; }
+        body.ld-dark-mode .emp-preview.dup { background: #422006; border-color: #ca8a04; color: #fef08a; }
+        body.ld-dark-mode .emp-preview.err { background: #450a0a; border-color: #dc2626; color: #fecaca; }
         body.ld-dark-mode .dept-emp-item { background: #1e293b; border-color: #334155; color: #e2e8f0; }
-        body.ld-dark-mode .reg-mode-btn { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        body.ld-dark-mode .dept-emp-item.checked { background: #052e16; border-color: #22c55e; }
+        body.ld-dark-mode .dept-emp-item.already { background: #0f172a; }
+        body.ld-dark-mode .reg-mode-btn,
+        body.ld-dark-mode .filter-pill { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        body.ld-dark-mode .filter-pills-bar { border-color: #334155; }
+        body.ld-dark-mode .table-wrap { border-color: #334155; }
         body.ld-dark-mode tbody tr:nth-child(even) { background: #0f172a; }
+        body.ld-dark-mode tbody tr.row-dirty { background: #422006 !important; color: #fef9c3; }
         body.ld-dark-mode td { border-color: #334155; }
+        body.ld-dark-mode .locked-card { background: #450a0a; border-color: #b91c1c; color: #fecaca; }
+        body.ld-dark-mode .dup-banner { background: #422006; border-color: #d97706; color: #fde68a; }
+        body.ld-dark-mode .time-fix-banner { background: #172554; border-color: #3b82f6; color: #bfdbfe; }
+        body.ld-dark-mode .code-chip { background: #0c4a6e; color: #bae6fd; }
+        body.ld-dark-mode .auto-code-hint { background: #052e16; color: #86efac; }
+        body.ld-dark-mode .empty-msg { color: #94a3b8; }
+        body.ld-dark-mode .modal-content h3 { border-color: #334155; }
+        body.ld-dark-mode #offQrModal > div { background: #1e293b; color: #e2e8f0; }
     </style>
 </head>
 <body>
@@ -340,21 +501,6 @@
         </div>
     </div>
 
-    <!-- QR Scanner Modal -->
-    <div id="offQrModal" style="display:none; position:fixed; inset:0; background:rgba(10,22,48,0.65); z-index:2500; align-items:center; justify-content:center; padding:16px;">
-      <div style="background:#fff; border-radius:16px; max-width:440px; width:100%; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.3); direction:rtl;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #dce4f0; padding-bottom:8px;">
-          <strong style="color:#0B2A6B;">📷 مسح QR / باركود كارنيه الموظف</strong>
-          <button type="button" id="btnCloseOffQr" style="border:1px solid #dce4f0; background:#fff; color:#0f172a; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">✖ إغلاق</button>
-        </div>
-        <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.84rem; font-weight:700; color:#166534; background:#f0fdf4; padding:8px 10px; border-radius:10px; cursor:pointer;">
-          <input type="checkbox" id="qrAutoRegisterToggle" checked style="width:18px; height:18px; accent-color:#16a34a;">
-          <span>⚡ تسجيل تلقائي فوري في الجلسة النشطة عند المسح</span>
-        </label>
-        <div id="offQrReader" style="width:100%; min-height:220px; background:#0f172a; border-radius:10px; overflow:hidden;"></div>
-        <div id="offQrStatus" style="margin-top:8px; font-size:0.84rem; font-weight:700; color:#0B2A6B; text-align:center;">وجّه الكاميرا إلى باركود / QR الموظف...</div>
-      </div>
-    </div>
 
     <script type="module">
         import { auth, DB } from './database.js';
@@ -371,6 +517,7 @@
         let regMode = "quick";      // "quick" | "dept" | "batch"
         let activeSessionCode = "";
         let sessionDateFilter = "";
+        let sessionStatusFilter = "all"; // "all" | "active" | "completed" | "scheduled" | "cancelled"
         let selectedDeptForPicker = "";
         let deptPickerSearch = "";
         let deptPickedIds = new Set();
@@ -382,14 +529,17 @@
 
         // تبويب إدارة الكورسات والجلسات
         let manageSearch = "";
+        let manageSessionStatusFilter = "all"; // "all" | "active" | "completed" | "scheduled" | "cancelled" | "other"
+        let manageSearchTimer = null;
 
-        // أقفال منع الضغط المزدوج
+        // أقفال منع الضغط المزدوج وتكرار الحفظ
         let isSavingCourse = false;
         let isSavingSession = false;
         let isSavingEnrollment = false;
         let isSavingBatch = false;
         let isSavingGrades = false;
         let isDeleting = false;
+        let isFixingTimes = false;
 
         let lastDuplicatesInfo = { courses: 0, sessions: 0, enrollments: 0 };
 
@@ -403,49 +553,357 @@
             return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
+        function escJsAttr(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\r?\n/g, ' ');
+        }
+
+        function normalizeSearchText(s) {
+            return String(s ?? '')
+                .toLowerCase()
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function formatDisplayDate(iso) {
+            const parts = String(iso || '').trim().split('-');
+            if (parts.length !== 3) return '';
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        /* ===================== ✅ تحويل الوقت العشري من Excel إلى HH:MM ===================== */
+        function isExcelDecimalTime(val) {
+            if (val === null || val === undefined || val === '') return false;
+            const s = String(val).trim();
+            if (!s || s.includes(':') || s.includes('T')) return false;
+            const num = Number(val);
+            if (isNaN(num) || !isFinite(num)) return false;
+            return s.includes('.') || s.toLowerCase().includes('e') || (num >= 0 && num < 1);
+        }
+
+        function formatTimeValue(val) {
+            if (val === null || val === undefined) return '';
+            const s = String(val).trim();
+            if (!s) return '';
+
+            // 1) أرقام Excel العشرية للوقت (مثال: 0.6666666666666666 => 16:00)
+            if (isExcelDecimalTime(val)) {
+                const num = Number(val);
+                const frac = ((num % 1) + 1) % 1;
+                const totalMinutes = Math.round(frac * 1440) % 1440;
+                const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+                const mm = String(totalMinutes % 60).padStart(2, '0');
+                return `${hh}:${mm}`;
+            }
+
+            // 2) صيغة 12 ساعة (مثال: 4:00 PM أو 09:30 am أو 4:00 م / ص)
+            const ampmMatch = s.match(/^(\d{1,2}):(\d{1,2})(?::\d{1,2})?\s*(AM|PM|am|pm|ص|م)$/);
+            if (ampmMatch) {
+                let h = parseInt(ampmMatch[1], 10);
+                const m = parseInt(ampmMatch[2], 10);
+                const period = ampmMatch[3].toLowerCase();
+                if (!isNaN(h) && !isNaN(m) && m >= 0 && m < 60 && h >= 1 && h <= 12) {
+                    if ((period === 'pm' || period === 'م') && h < 12) h += 12;
+                    if ((period === 'am' || period === 'ص') && h === 12) h = 0;
+                    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                }
+            }
+
+            // 3) صيغة 24 ساعة (مثال: 9:30 أو 09:30:00 أو 16:00)
+            const hmMatch = s.match(/^(\d{1,2}):(\d{1,2})(?::\d{1,2})?$/);
+            if (hmMatch) {
+                const h = parseInt(hmMatch[1], 10);
+                const m = parseInt(hmMatch[2], 10);
+                if (!isNaN(h) && !isNaN(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+                    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                }
+            }
+
+            // 4) صيغة ISO مثل 1899-12-30T16:00:00
+            const isoTimeMatch = s.match(/T(\d{2}):(\d{2})/);
+            if (isoTimeMatch) {
+                return `${isoTimeMatch[1]}:${isoTimeMatch[2]}`;
+            }
+
+            return s;
+        }
+
+        function formatTimeRange(start, end) {
+            const st = formatTimeValue(start);
+            const en = formatTimeValue(end);
+            if (st && en) return `${st} - ${en}`;
+            return st || en || '—';
+        }
+
+        function countSessionsWithDecimalTime() {
+            return sessions.filter(s => isExcelDecimalTime(s?.start_time) || isExcelDecimalTime(s?.end_time)).length;
+        }
+
+        window.fixExcelTimesInDB = async () => {
+            if (isFixingTimes) return;
+            const affected = sessions.filter(s => isExcelDecimalTime(s?.start_time) || isExcelDecimalTime(s?.end_time));
+            if (!affected.length) return showToast('✅ جميع أوقات الجلسات بصيغة HH:MM بالفعل');
+            if (!confirm(`🕒 سيتم تحديث تنسيق الوقت (من أرقام Excel العشرية إلى HH:MM) في ${affected.length} جلسة داخل قاعدة البيانات.\n\nهل تريد المتابعة؟`)) return;
+
+            const btn = document.getElementById('btnFixExcelTimes');
+            isFixingTimes = true;
+            setButtonBusy(btn, true, '⏳ جاري الإصلاح...');
+
+            try {
+                const nowIso = new Date().toISOString();
+                let updatedCount = 0;
+                for (const s of affected) {
+                    if (!s || s.id == null) continue;
+                    const newStart = formatTimeValue(s.start_time);
+                    const newEnd = formatTimeValue(s.end_time);
+                    await DB.update('offjob_sessions', {
+                        ...s,
+                        start_time: newStart,
+                        end_time: newEnd,
+                        updated_at: nowIso
+                    });
+                    updatedCount++;
+                }
+                await loadAllDataFromDB();
+                renderPage();
+                showToast(`✅ تم إصلاح تنسيق الوقت في ${updatedCount} جلسة بنجاح`);
+            } catch (err) {
+                console.error(err);
+                showToast('❌ حدث خطأ أثناء تحديث التوقيت: ' + (err?.message || 'تحقق من الاتصال'), true);
+            } finally {
+                isFixingTimes = false;
+                setButtonBusy(document.getElementById('btnFixExcelTimes'), false);
+            }
+        };
+
+        function timeToMinutes(t) {
+            const clean = formatTimeValue(t);
+            const parts = String(clean || '').trim().split(':');
+            if (parts.length < 2) return NaN;
+            const h = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            if (isNaN(h) || isNaN(m)) return NaN;
+            return h * 60 + m;
+        }
+
+        function normalizeStatusKey(st) {
+            return normalizeSearchText(st);
+        }
+
+        function getSessionStatusCategory(sess) {
+            const st = normalizeStatusKey(sess?.status);
+            if (st === 'active' || st === 'نشطه' || st === 'نشط' || st === 'مفتوحه' || st === 'مفتوح') return 'active';
+            if (st === 'completed' || st === 'مكتمله' || st === 'مكتمل' || st === 'closed' || st === 'مغلقه' || st === 'منتهيه') return 'completed';
+            if (st === 'scheduled' || st === 'مجدوله' || st === 'مجدول' || st === 'قادمه') return 'scheduled';
+            if (st === 'cancelled' || st === 'canceled' || st === 'ملغاه' || st === 'ملغي') return 'cancelled';
+            return 'other';
+        }
+
+        function getStatusArabicLabel(cat) {
+            if (cat === 'active') return 'نشطة active مفتوحة';
+            if (cat === 'completed') return 'مكتملة completed منتهية';
+            if (cat === 'scheduled') return 'مجدولة scheduled قادمة';
+            if (cat === 'cancelled') return 'ملغاة cancelled canceled';
+            return '';
+        }
+
+        function getSessionBadgeClass(sess) {
+            const cat = getSessionStatusCategory(sess);
+            if (cat === 'active') return 'st-completed';
+            if (cat === 'completed') return 'st-progress';
+            if (cat === 'scheduled') return 'st-scheduled';
+            if (cat === 'cancelled') return 'st-failed';
+            return 'st-other';
+        }
+
+        function matchSelectOption(selectId, rawVal, fallback) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const clean = String(rawVal ?? '').trim();
+            if (!clean) { sel.value = fallback; return; }
+            const norm = normalizeStatusKey(clean);
+            const match = Array.from(sel.options).find(opt => normalizeStatusKey(opt.value) === norm);
+            if (match) {
+                sel.value = match.value;
+            } else {
+                const extra = document.createElement('option');
+                extra.value = clean;
+                extra.textContent = clean;
+                extra.dataset.dynamic = 'true';
+                sel.appendChild(extra);
+                sel.value = clean;
+            }
+        }
+
+        function clearDynamicOptions(selectId) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            Array.from(sel.querySelectorAll('option[data-dynamic="true"]')).forEach(o => o.remove());
+        }
+
+        function setButtonBusy(btn, busy, busyText = '⏳ جاري الحفظ...') {
+            if (!btn) return;
+            if (busy) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = busyText;
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) {
+                    btn.innerHTML = btn.dataset.origHtml;
+                    delete btn.dataset.origHtml;
+                }
+            }
+        }
+
         function showToast(msg, isError = false, isWarn = false) {
             const toast = document.createElement('div');
             toast.className = 'toast-msg' + (isError ? ' error' : (isWarn ? ' warn' : ''));
             toast.textContent = msg;
             document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+            setTimeout(() => toast.remove(), 3800);
         }
 
-        /* ===================== ✅ توليد كود السيشن الأوتوماتيك (DDMMYYYY001) ===================== */
-        function generateSessionCodeForDate(isoDate) {
+        /* ===================== دالة استبدال/حفظ آمنة لمنع التكرار في قاعدة البيانات ===================== */
+        async function replaceRecordInDB(collection, keyMatchFn, desiredId, payload, preferUpdateDocId = null) {
+            const rawAll = await DB.getAll(collection);
+            const all = Array.isArray(rawAll) ? rawAll : [];
+            const matches = all.filter(keyMatchFn);
+
+            const targetIdStr = String(desiredId).trim();
+            const docWithTargetId = matches.find(r => r && r.id != null && String(r.id).trim() === targetIdStr) || null;
+            const docWithPreferredId = preferUpdateDocId
+                ? (matches.find(r => r && r.id != null && String(r.id).trim() === String(preferUpdateDocId).trim()) || null)
+                : null;
+
+            let savedDocId = targetIdStr;
+            let keepRecord = null;
+
+            if (docWithTargetId) {
+                keepRecord = docWithTargetId;
+                const updatePayload = { ...payload, id: targetIdStr };
+                let updated = false;
+                if (typeof DB.update === 'function') {
+                    try {
+                        const res = await DB.update(collection, updatePayload);
+                        if (res === false) throw new Error('فشل التحديث');
+                        updated = true;
+                        savedDocId = targetIdStr;
+                    } catch (err) {
+                        console.warn(`DB.update failed on ${collection}/${targetIdStr}, fallback to insert:`, err);
+                    }
+                }
+                if (!updated) {
+                    await DB.delete(collection, targetIdStr).catch(() => {});
+                    const res = typeof DB.set === 'function'
+                        ? await DB.set(collection, updatePayload)
+                        : await DB.insert(collection, updatePayload);
+                    if (res === false) throw new Error('فشل الحفظ');
+                    savedDocId = extractCreatedId(res, targetIdStr);
+                }
+            } else if (docWithPreferredId && matches.length === 1 && !String(payload.session_code || payload.course_code || '').trim()) {
+                keepRecord = docWithPreferredId;
+                const existingId = String(docWithPreferredId.id).trim();
+                const res = await DB.update(collection, { ...payload, id: existingId });
+                if (res === false) throw new Error('فشل التحديث');
+                savedDocId = existingId;
+            } else {
+                const insPayload = { ...payload, id: targetIdStr };
+                const res = typeof DB.set === 'function'
+                    ? await DB.set(collection, insPayload)
+                    : await DB.insert(collection, insPayload);
+                if (res === false) throw new Error('فشل الحفظ في قاعدة البيانات');
+                savedDocId = extractCreatedId(res, targetIdStr);
+            }
+
+            for (const oldRec of matches) {
+                if (!oldRec || oldRec.id == null) continue;
+                const oldId = String(oldRec.id).trim();
+                if (!oldId || oldId === savedDocId) continue;
+                if (keepRecord && oldRec === keepRecord && oldId === savedDocId) continue;
+                await DB.delete(collection, oldId).catch(e => {
+                    console.warn(`Cleanup old record failed ${collection}/${oldId}:`, e);
+                });
+            }
+
+            return savedDocId;
+        }
+
+        function extractCreatedId(res, fallback) {
+            if (res && typeof res === 'object' && res.id != null && String(res.id).trim() !== '') {
+                return String(res.id).trim();
+            }
+            if (typeof res === 'string' && res.trim() !== '') {
+                return res.trim();
+            }
+            return String(fallback).trim();
+        }
+
+        async function deleteAllMatchingInDB(collection, matchFn) {
+            const rawAll = await DB.getAll(collection);
+            const all = Array.isArray(rawAll) ? rawAll : [];
+            const matches = all.filter(matchFn);
+            let count = 0;
+            for (const r of matches) {
+                if (r && r.id != null && String(r.id).trim() !== '') {
+                    await DB.delete(collection, String(r.id).trim());
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /* ===================== توليد كود السيشن الأوتوماتيك (DDMMYYYY001) ===================== */
+        function generateSessionCodeForDate(isoDate, sourceSessions = sessions) {
             const d = (isoDate || todayISO()).trim();
             const parts = d.split('-');
             if (parts.length !== 3) return '';
             const [yyyy, mm, dd] = parts;
-            const prefix = `${dd}${mm}${yyyy}`; // مثال: 26122026
+            const prefix = `${dd}${mm}${yyyy}`;
 
             let maxSeq = 0;
-            sessions.forEach(s => {
-                const code = String(s.session_code || '').trim();
-                if (code.startsWith(prefix) && code.length === prefix.length + 3) {
-                    const seq = parseInt(code.slice(prefix.length), 10);
-                    if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+            (sourceSessions || []).forEach(s => {
+                const code = String(s?.session_code || '').trim();
+                if (code.startsWith(prefix)) {
+                    const tail = code.slice(prefix.length);
+                    if (/^\d+$/.test(tail)) {
+                        const seq = parseInt(tail, 10);
+                        if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+                    }
                 }
             });
             return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
         }
 
-        function generateNextCourseCode() {
+        function generateNextCourseCode(sourceCourses = courses) {
             let maxCode = 100;
-            courses.forEach(c => {
-                const n = parseInt(c.course_code, 10);
+            (sourceCourses || []).forEach(c => {
+                const n = parseInt(c?.course_code, 10);
                 if (!isNaN(n) && n > maxCode) maxCode = n;
             });
             return maxCode + 1;
         }
 
-        /* ===================== إزالة التكرار ===================== */
+        /* ===================== إزالة التكرار للعرض ===================== */
         function getRecordTimestamp(obj) {
             if (!obj) return 0;
             const v = obj.updated_at || obj.updatedAt || obj.registered_at || obj.created_at || obj.createdAt;
             if (!v) return 0;
             if (typeof v === 'number') return v;
-            if (typeof v === 'object' && typeof v.seconds === 'number') return v.seconds * 1000;
+            if (typeof v === 'object') {
+                if (typeof v.toDate === 'function') return v.toDate().getTime();
+                if (typeof v.seconds === 'number') return v.seconds * 1000;
+            }
             const d = new Date(v);
             return isNaN(d.getTime()) ? 0 : d.getTime();
         }
@@ -465,10 +923,20 @@
         }
 
         function dedupeCourses(list) {
-            return dedupeByKey(list, c => c.course_code != null ? String(c.course_code).trim() : null, (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b));
+            return dedupeByKey(
+                list,
+                c => (c.course_code !== null && c.course_code !== undefined && String(c.course_code).trim() !== '')
+                    ? String(c.course_code).trim() : null,
+                (a, b) => getRecordTimestamp(a) >= getRecordTimestamp(b)
+            );
         }
         function dedupeSessions(list) {
-            return dedupeByKey(list, s => s.session_code != null ? String(s.session_code).trim() : null, (a, b) => getRecordTimestamp(a) > getRecordTimestamp(b));
+            return dedupeByKey(
+                list,
+                s => (s.session_code !== null && s.session_code !== undefined && String(s.session_code).trim() !== '')
+                    ? String(s.session_code).trim() : null,
+                (a, b) => getRecordTimestamp(a) >= getRecordTimestamp(b)
+            );
         }
         function dedupeEnrollments(list) {
             return dedupeByKey(
@@ -479,49 +947,53 @@
                     return (sc && emp) ? `${emp}_${sc}` : null;
                 },
                 (a, b) => {
-                    const rank = e => (String(e.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1);
-                    if (rank(a) !== rank(b)) return rank(a) > rank(b);
-                    return getRecordTimestamp(a) > getRecordTimestamp(b);
+                    const ta = getRecordTimestamp(a);
+                    const tb = getRecordTimestamp(b);
+                    if (ta !== tb) return ta > tb;
+                    const rank = e => (normalizeStatusKey(e.enrollment_status) === 'completed' ? 2 : 1);
+                    return rank(a) >= rank(b);
                 }
             );
         }
 
-        function findExistingEnrollment(sessionCode, employeeId) {
-            const sc = String(sessionCode).trim();
-            const emp = String(employeeId).trim();
-            return enrollments.find(e =>
-                String(e.id).trim() === `${emp}_${sc}` ||
-                (String(e.session_code).trim() === sc && String(e.employee_id).trim() === emp)
+        function findExistingEnrollment(sessionCode, employeeId, source = enrollments) {
+            const sc = String(sessionCode ?? '').trim();
+            const emp = String(employeeId ?? '').trim();
+            return (source || []).find(e =>
+                (e.id != null && String(e.id).trim() === `${emp}_${sc}`) ||
+                (String(e.session_code ?? '').trim() === sc && String(e.employee_id ?? '').trim() === emp)
             );
         }
         function findExistingSession(code) {
-            const c = String(code).trim();
-            return sessions.find(s => String(s.session_code).trim() === c);
+            const c = String(code ?? '').trim();
+            return sessions.find(s => String(s.session_code ?? '').trim() === c);
         }
         function isSessionActive(sess) {
-            return String(sess?.status || '').trim().toLowerCase() === 'active';
+            return getSessionStatusCategory(sess) === 'active';
         }
         function findExistingCourse(code) {
-            const c = String(code).trim();
-            return courses.find(co => String(co.course_code).trim() === c);
+            const c = String(code ?? '').trim();
+            return courses.find(co => String(co.course_code ?? '').trim() === c);
         }
         function getCourseName(courseCode) {
             const c = findExistingCourse(courseCode);
             return c ? c.course_name : '—';
         }
         function getEmpById(empId) {
-            const idStr = String(empId).trim();
-            return employeesList.find(e => String(e.id).trim() === idStr);
+            const idStr = String(empId ?? '').trim();
+            return employeesList.find(e => String(e.id ?? '').trim() === idStr);
+        }
+        function isEmployeeActive(emp) {
+            const st = String(emp?.status || 'Active').trim().toLowerCase();
+            return st !== 'resigned' && st !== 'terminated' && st !== 'inactive';
         }
         function getActiveEmployees() {
-            return employeesList.filter(e => {
-                const st = String(e.status || 'Active').toLowerCase();
-                return st !== 'resigned' && st !== 'terminated' && st !== 'inactive';
-            });
+            return employeesList.filter(isEmployeeActive);
         }
-        function getSortedSessions(dateFilter = '') {
+        function getSortedSessions(dateFilter = '', statusFilter = 'all') {
             return [...sessions]
                 .filter(s => !dateFilter || String(s.session_date || '').trim() === dateFilter)
+                .filter(s => !statusFilter || statusFilter === 'all' || getSessionStatusCategory(s) === statusFilter)
                 .sort((a, b) => {
                     const da = String(a.session_date || '');
                     const db = String(b.session_date || '');
@@ -534,10 +1006,10 @@
         async function loadAllDataFromDB() {
             await DB.init();
             const [rawCourses, rawSessions, rawEnrollments, rawEmployees] = await Promise.all([
-                DB.getAll('offjob_courses').then(r => r || []),
-                DB.getAll('offjob_sessions').then(r => r || []),
-                DB.getAll('offjob_enrollments').then(r => r || []),
-                DB.getAll('employees').then(r => r || [])
+                DB.getAll('offjob_courses').then(r => Array.isArray(r) ? r : []),
+                DB.getAll('offjob_sessions').then(r => Array.isArray(r) ? r : []),
+                DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : []),
+                DB.getAll('employees').then(r => Array.isArray(r) ? r : [])
             ]);
 
             courses = dedupeCourses(rawCourses);
@@ -546,31 +1018,42 @@
             employeesList = rawEmployees;
 
             lastDuplicatesInfo = {
-                courses: rawCourses.length - courses.length,
-                sessions: rawSessions.length - sessions.length,
-                enrollments: rawEnrollments.length - enrollments.length
+                courses: Math.max(0, rawCourses.length - courses.length),
+                sessions: Math.max(0, rawSessions.length - sessions.length),
+                enrollments: Math.max(0, rawEnrollments.length - enrollments.length)
             };
 
-            // اختيار الجلسة النشطة (Active) فقط عند الفتح، ولو مفيش نشطة تظل فارغة
             if (!activeSessionCode && sessions.length > 0) {
-                const activeToday = getSortedSessions(todayISO()).filter(isSessionActive);
-                const anyActive = getSortedSessions().filter(isSessionActive);
+                const activeToday = getSortedSessions(todayISO(), 'active');
+                const anyActive = getSortedSessions('', 'active');
                 const pick = activeToday[0] || anyActive[0] || null;
                 activeSessionCode = pick ? String(pick.session_code).trim() : '';
             } else if (activeSessionCode && !findExistingSession(activeSessionCode)) {
-                const anyActive = getSortedSessions().filter(isSessionActive);
+                const anyActive = getSortedSessions('', 'active');
                 activeSessionCode = anyActive[0] ? String(anyActive[0].session_code).trim() : '';
+            }
+
+            if (selectedGradeSessionCode && !findExistingSession(selectedGradeSessionCode)) {
+                selectedGradeSessionCode = '';
             }
 
             return lastDuplicatesInfo.courses + lastDuplicatesInfo.sessions + lastDuplicatesInfo.enrollments;
         }
 
         window.refreshFromLocal = async () => {
-            showToast('⏳ جاري جلب أحدث البيانات من السيرفر...');
-            const dup = await loadAllDataFromDB();
-            renderPage();
-            if (dup > 0) showToast(`⚠️ يوجد ${dup} سجلات مكررة - اضغط "تنظيف التكرارات"`, false, true);
-            else showToast('🔄 تم التحديث بنجاح');
+            const btn = document.getElementById('btnToolbarRefresh');
+            setButtonBusy(btn, true, '⏳ جاري التحديث...');
+            try {
+                const dup = await loadAllDataFromDB();
+                renderPage();
+                if (dup > 0) showToast(`⚠️ يوجد ${dup} سجلات مكررة - اضغط "تنظيف التكرارات"`, false, true);
+                else showToast('🔄 تم التحديث بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('❌ تعذر التحديث - تحقق من الاتصال', true);
+            } finally {
+                setButtonBusy(document.getElementById('btnToolbarRefresh'), false);
+            }
         };
         window.refreshData = window.refreshFromLocal;
 
@@ -580,9 +1063,11 @@
             isDeleting = true;
             try {
                 showToast('⏳ جاري فحص قاعدة البيانات...');
-                const rawCourses = await DB.getAll('offjob_courses') || [];
-                const rawSessions = await DB.getAll('offjob_sessions') || [];
-                const rawEnrollments = await DB.getAll('offjob_enrollments') || [];
+                const [rawCourses, rawSessions, rawEnrollments] = await Promise.all([
+                    DB.getAll('offjob_courses').then(r => Array.isArray(r) ? r : []),
+                    DB.getAll('offjob_sessions').then(r => Array.isArray(r) ? r : []),
+                    DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : [])
+                ]);
                 const toDelete = { courses: [], sessions: [], enrollments: [] };
 
                 const groupAndMark = (arr, keyFn, sortFn, bucket) => {
@@ -600,16 +1085,17 @@
                     }
                 };
 
-                groupAndMark(rawCourses, c => String(c.course_code || '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.courses);
-                groupAndMark(rawSessions, s => String(s.session_code || '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.sessions);
+                groupAndMark(rawCourses, c => String(c.course_code ?? '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.courses);
+                groupAndMark(rawSessions, s => String(s.session_code ?? '').trim(), (a, b) => getRecordTimestamp(b) - getRecordTimestamp(a), toDelete.sessions);
                 groupAndMark(rawEnrollments, e => {
-                    const k = `${String(e.employee_id || '').trim()}_${String(e.session_code || '').trim()}`;
+                    const k = `${String(e.employee_id ?? '').trim()}_${String(e.session_code ?? '').trim()}`;
                     return k === '_' ? '' : k;
                 }, (a, b) => {
-                    const ra = String(a.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1;
-                    const rb = String(b.enrollment_status || '').toLowerCase() === 'completed' ? 2 : 1;
-                    if (ra !== rb) return rb - ra;
-                    return getRecordTimestamp(b) - getRecordTimestamp(a);
+                    const tb = getRecordTimestamp(b), ta = getRecordTimestamp(a);
+                    if (tb !== ta) return tb - ta;
+                    const ra = normalizeStatusKey(a.enrollment_status) === 'completed' ? 2 : 1;
+                    const rb = normalizeStatusKey(b.enrollment_status) === 'completed' ? 2 : 1;
+                    return rb - ra;
                 }, toDelete.enrollments);
 
                 const total = toDelete.courses.length + toDelete.sessions.length + toDelete.enrollments.length;
@@ -631,44 +1117,84 @@
         };
 
         /* ===================== الكورسات ===================== */
+        window.openCourseModalByCode = (code) => {
+            const item = findExistingCourse(code);
+            if (!item) return showToast('❌ لم يتم العثور على الكورس', true);
+            window.openCourseModal(item);
+        };
+
         window.openCourseModal = (item = null) => {
-            document.getElementById('courseModalTitle').innerText = item ? '✏️ تعديل كورس' : '➕ إضافة كورس جديد';
-            document.getElementById('courseCode').value = item?.course_code || generateNextCourseCode();
+            if (isSavingCourse) return;
+            clearDynamicOptions('courseCategory');
+            clearDynamicOptions('courseTrainingType');
+            clearDynamicOptions('courseStatus');
+
+            const isEdit = Boolean(item);
+            document.getElementById('courseModalTitle').innerText = isEdit ? '✏️ تعديل كورس' : '➕ إضافة كورس جديد';
+            document.getElementById('courseCode').value = item?.course_code ?? generateNextCourseCode();
             document.getElementById('courseName').value = item?.course_name || '';
             document.getElementById('courseDescription').value = item?.description || '';
-            document.getElementById('courseCategory').value = item?.category || '';
+            matchSelectOption('courseCategory', item?.category, '');
             document.getElementById('courseTargetAudience').value = item?.target_audience || '';
-            document.getElementById('courseDuration').value = item?.duration_hours || 2;
-            document.getElementById('courseTrainingType').value = item?.training_type || 'Off Job';
-            document.getElementById('courseStatus').value = item?.status || 'Active';
-            document.getElementById('courseModal').dataset.editMode = item ? 'true' : 'false';
-            document.getElementById('courseModal').dataset.oldCode = item?.course_code || '';
-            document.getElementById('courseModal').style.display = 'flex';
+            document.getElementById('courseDuration').value = item?.duration_hours ?? 2;
+            matchSelectOption('courseTrainingType', item?.training_type, 'Off Job');
+            matchSelectOption('courseStatus', item?.status, 'Active');
+
+            const modal = document.getElementById('courseModal');
+            modal.dataset.editMode = isEdit ? 'true' : 'false';
+            modal.dataset.oldCode = isEdit ? String(item.course_code ?? '').trim() : '';
+            modal.dataset.docId = isEdit ? String(item.id ?? '').trim() : '';
+
+            setButtonBusy(document.getElementById('btnSaveCourse'), false);
+            document.getElementById('btnCancelCourse').disabled = false;
+            modal.style.display = 'flex';
         };
 
         window.saveCourse = async () => {
             if (isSavingCourse) return;
-            isSavingCourse = true;
-            try {
-                const code = document.getElementById('courseCode').value.trim();
-                const name = document.getElementById('courseName').value.trim();
-                const category = document.getElementById('courseCategory').value.trim();
-                const targetAudience = document.getElementById('courseTargetAudience').value.trim();
-                const duration = document.getElementById('courseDuration').value.trim();
-                const trainingType = document.getElementById('courseTrainingType').value;
-                const status = document.getElementById('courseStatus').value;
-                const editMode = document.getElementById('courseModal').dataset.editMode === 'true';
-                const oldCode = document.getElementById('courseModal').dataset.oldCode;
-                const newCodeNum = parseInt(code, 10);
+            const saveBtn = document.getElementById('btnSaveCourse');
+            const cancelBtn = document.getElementById('btnCancelCourse');
+            const modal = document.getElementById('courseModal');
 
-                if (!code || isNaN(newCodeNum)) return showToast('❌ الرجاء إدخال كود كورس صحيح', true);
-                if (!name) return showToast('❌ الرجاء إدخال اسم الكورس', true);
-                if (!category) return showToast('❌ الرجاء اختيار التصنيف', true);
-                if (!targetAudience) return showToast('❌ الرجاء إدخال الجمهور المستهدف', true);
-                if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) return showToast('❌ الرجاء إدخال مدة ساعات صحيحة', true);
+            const codeRaw = document.getElementById('courseCode').value.trim();
+            const name = document.getElementById('courseName').value.trim();
+            const category = document.getElementById('courseCategory').value.trim();
+            const targetAudience = document.getElementById('courseTargetAudience').value.trim();
+            const duration = document.getElementById('courseDuration').value.trim();
+            const trainingType = document.getElementById('courseTrainingType').value;
+            const status = document.getElementById('courseStatus').value;
+            const editMode = modal.dataset.editMode === 'true';
+            const oldCode = (modal.dataset.oldCode || '').trim();
+            const oldDocId = (modal.dataset.docId || '').trim();
+            const newCodeNum = parseInt(codeRaw, 10);
+
+            if (!codeRaw || isNaN(newCodeNum) || newCodeNum <= 0) return showToast('❌ الرجاء إدخال كود كورس صحيح', true);
+            if (!name) return showToast('❌ الرجاء إدخال اسم الكورس', true);
+            if (!category) return showToast('❌ الرجاء اختيار التصنيف', true);
+            if (!targetAudience) return showToast('❌ الرجاء إدخال الجمهور المستهدف', true);
+            if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) return showToast('❌ الرجاء إدخال مدة ساعات صحيحة', true);
+
+            isSavingCourse = true;
+            setButtonBusy(saveBtn, true, '⏳ جاري الحفظ...');
+            if (cancelBtn) cancelBtn.disabled = true;
+
+            try {
+                const newCodeStr = String(newCodeNum);
+                const freshCourses = await DB.getAll('offjob_courses').then(r => Array.isArray(r) ? r : []);
+                const existingAtNewCode = freshCourses.filter(c => String(c?.course_code ?? '').trim() === newCodeStr);
+
+                if (!editMode && existingAtNewCode.length > 0) {
+                    if (!confirm(`⚠️ الكورس بالكود (${newCodeNum}) موجود بالفعل في قاعدة البيانات.\nهل تريد استبدال البيانات القديمة بالبيانات الجديدة؟`)) {
+                        return;
+                    }
+                } else if (editMode && newCodeStr !== oldCode && existingAtNewCode.length > 0) {
+                    if (!confirm(`⚠️ الكود الجديد (${newCodeNum}) مستخدم لكورس آخر.\nهل تريد استبدال الكورس القديم بالبيانات الجديدة وحذف السابق؟`)) {
+                        return;
+                    }
+                }
 
                 const data = {
-                    id: String(newCodeNum),
+                    id: newCodeStr,
                     course_code: newCodeNum,
                     course_name: name,
                     description: document.getElementById('courseDescription').value.trim(),
@@ -680,42 +1206,52 @@
                     updated_at: new Date().toISOString()
                 };
 
-                if (editMode) {
-                    if (String(newCodeNum) !== String(oldCode) && findExistingCourse(newCodeNum)) {
-                        return showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true);
+                await replaceRecordInDB(
+                    'offjob_courses',
+                    c => {
+                        const cCode = String(c?.course_code ?? '').trim();
+                        const cId = c?.id != null ? String(c.id).trim() : '';
+                        return cCode === newCodeStr || (editMode && (cCode === oldCode || (oldDocId && cId === oldDocId)));
+                    },
+                    newCodeStr,
+                    data,
+                    oldDocId || null
+                );
+
+                if (editMode && oldCode && newCodeStr !== oldCode) {
+                    const freshSessions = await DB.getAll('offjob_sessions').then(r => Array.isArray(r) ? r : []);
+                    const linked = freshSessions.filter(s => String(s?.course_code ?? '').trim() === oldCode);
+                    for (const s of linked) {
+                        if (s && s.id != null) {
+                            await DB.update('offjob_sessions', { ...s, course_code: newCodeNum, updated_at: new Date().toISOString() }).catch(() => {});
+                        }
                     }
-                    if (String(newCodeNum) !== String(oldCode) && oldCode) {
-                        await DB.delete('offjob_courses', String(oldCode));
-                        await DB.insert('offjob_courses', data);
-                    } else {
-                        await DB.update('offjob_courses', data);
-                    }
-                    showToast('✅ تم تحديث الكورس بنجاح');
-                } else {
-                    if (findExistingCourse(newCodeNum)) return showToast(`❌ الكود ${newCodeNum} مستخدم بالفعل!`, true);
-                    await DB.insert('offjob_courses', data);
-                    showToast('✅ تم إضافة الكورس بنجاح');
                 }
 
                 await loadAllDataFromDB();
                 renderPage();
-                document.getElementById('courseModal').style.display = 'none';
+                modal.style.display = 'none';
+                showToast(editMode ? `✅ تم تحديث الكورس ${newCodeNum} واستبدال البيانات القديمة` : `✅ تم حفظ الكورس ${newCodeNum} بنجاح`);
             } catch (err) {
                 console.error(err);
-                showToast('❌ فشل الحفظ - تحقق من الاتصال', true);
-            } finally { isSavingCourse = false; }
+                showToast('❌ فشل الحفظ: ' + (err?.message || 'تحقق من الاتصال'), true);
+            } finally {
+                isSavingCourse = false;
+                setButtonBusy(saveBtn, false);
+                if (cancelBtn) cancelBtn.disabled = false;
+            }
         };
 
         window.deleteCourse = async (courseCode) => {
             if (isDeleting) return;
-            if (!confirm('⚠️ هل أنت متأكد من حذف هذا الكورس نهائياً؟')) return;
+            const cStr = String(courseCode).trim();
+            if (!confirm(`⚠️ هل أنت متأكد من حذف الكورس (${cStr}) نهائياً (مع أي نسخ مكررة له)؟`)) return;
             isDeleting = true;
             try {
-                const records = courses.filter(c => String(c.course_code) === String(courseCode));
-                for (const r of records) await DB.delete('offjob_courses', String(r.id));
+                await deleteAllMatchingInDB('offjob_courses', c => String(c?.course_code ?? '').trim() === cStr);
                 await loadAllDataFromDB();
                 renderPage();
-                showToast('🗑️ تم حذف الكورس');
+                showToast(`🗑️ تم حذف الكورس ${cStr}`);
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحذف', true);
@@ -725,19 +1261,32 @@
         /* ===================== الجلسات (مع التوليد الأوتوماتيك للكود) ===================== */
         window.onSessionDateInput = () => {
             const modal = document.getElementById('sessionModal');
-            if (modal.dataset.editMode === 'true') return;
+            if (!modal || modal.dataset.editMode === 'true') return;
             const dateVal = document.getElementById('sessionDate').value;
             const autoCode = generateSessionCodeForDate(dateVal);
             document.getElementById('sessionCode').value = autoCode;
             const hint = document.getElementById('autoCodeHint');
-            if (hint) hint.textContent = autoCode ? `✨ كود تلقائي لليوم: ${autoCode}` : '';
+            if (hint) {
+                hint.style.display = autoCode ? 'inline-block' : 'none';
+                hint.textContent = autoCode ? `✨ كود تلقائي للتاريخ: ${autoCode}` : '';
+            }
+        };
+
+        window.openSessionModalByCode = (code) => {
+            const item = findExistingSession(code);
+            if (!item) return showToast('❌ لم يتم العثور على الجلسة', true);
+            window.openSessionModal(item);
         };
 
         window.openSessionModal = (item = null) => {
+            if (isSavingSession) return;
+            clearDynamicOptions('sessionStatus');
+
             const isEdit = Boolean(item);
             const modal = document.getElementById('sessionModal');
             modal.dataset.editMode = isEdit ? 'true' : 'false';
-            modal.dataset.oldCode = item ? String(item.session_code).trim() : '';
+            modal.dataset.oldCode = isEdit ? String(item.session_code ?? '').trim() : '';
+            modal.dataset.docId = isEdit ? String(item.id ?? '').trim() : '';
 
             document.getElementById('sessionModalTitle').innerText = isEdit ? '✏️ تعديل جلسة' : '⚡ إضافة جلسة جديدة (كود تلقائي)';
 
@@ -745,66 +1294,102 @@
             document.getElementById('sessionDate').value = defaultDate;
 
             const codeInput = document.getElementById('sessionCode');
-            const autoCode = isEdit ? String(item.session_code).trim() : generateSessionCodeForDate(defaultDate);
+            const autoCode = isEdit ? String(item.session_code ?? '').trim() : generateSessionCodeForDate(defaultDate);
             codeInput.value = autoCode;
             codeInput.readOnly = !isEdit;
 
             const hint = document.getElementById('autoCodeHint');
             if (hint) {
-                hint.style.display = isEdit ? 'none' : 'inline-block';
+                hint.style.display = isEdit ? 'none' : (autoCode ? 'inline-block' : 'none');
+                hint.textContent = isEdit ? '' : (autoCode ? `✨ كود تلقائي للتاريخ: ${autoCode}` : '');
             }
 
-            const trainers = [...new Set(sessions.map(s => (s.trainer_name || '').trim()).filter(Boolean))].sort();
-            const locations = [...new Set(sessions.map(s => (s.location || '').trim()).filter(Boolean))].sort();
+            const trainers = [...new Set(sessions.map(s => String(s.trainer_name || '').trim()).filter(Boolean))].sort();
+            const locations = [...new Set(sessions.map(s => String(s.location || '').trim()).filter(Boolean))].sort();
             document.getElementById('trainersDatalist').innerHTML = trainers.map(t => `<option value="${esc(t)}">`).join('');
             document.getElementById('locationsDatalist').innerHTML = locations.map(l => `<option value="${esc(l)}">`).join('');
 
             document.getElementById('trainerName').value = item?.trainer_name || '';
-            document.getElementById('sessionStartTime').value = item?.start_time || '10:00';
-            document.getElementById('sessionEndTime').value = item?.end_time || '12:00';
+            // تحويل الأوقات العشرية المستوردة من Excel إلى HH:MM لتظهر بشكل سليم داخل حقول time
+            document.getElementById('sessionStartTime').value = formatTimeValue(item?.start_time) || '10:00';
+            document.getElementById('sessionEndTime').value = formatTimeValue(item?.end_time) || '12:00';
             document.getElementById('sessionLocation').value = item?.location || 'Training Room';
-            document.getElementById('sessionMaxCapacity').value = item?.max_capacity || 25;
-            document.getElementById('sessionStatus').value = item?.status || 'Active';
+            document.getElementById('sessionMaxCapacity').value = item?.max_capacity ?? 25;
+            matchSelectOption('sessionStatus', item?.status, 'Active');
             document.getElementById('sessionNotes').value = item?.notes || '';
 
-            document.getElementById('sessionCourseCode').innerHTML =
-                '<option value="">-- اختر الكورس --</option>' +
-                [...courses].sort((a, b) => a.course_code - b.course_code).map(c =>
-                    `<option value="${c.course_code}" ${item && String(item.course_code) === String(c.course_code) ? 'selected' : ''}>${c.course_code} - ${esc(c.course_name)}</option>`
+            const courseSel = document.getElementById('sessionCourseCode');
+            const sortedCourses = [...courses].sort((a, b) => Number(a.course_code) - Number(b.course_code));
+            let optsHtml = '<option value="">-- اختر الكورس --</option>' +
+                sortedCourses.map(c =>
+                    `<option value="${esc(c.course_code)}" ${item && String(item.course_code) === String(c.course_code) ? 'selected' : ''}>${esc(c.course_code)} - ${esc(c.course_name)}</option>`
                 ).join('');
+            if (isEdit && item.course_code != null && !findExistingCourse(item.course_code)) {
+                optsHtml += `<option value="${esc(item.course_code)}" selected>${esc(item.course_code)} (كورس غير موجود بالقائمة)</option>`;
+            }
+            courseSel.innerHTML = optsHtml;
 
+            const saveBtn = document.getElementById('btnSaveSession');
+            if (saveBtn) {
+                delete saveBtn.dataset.origHtml;
+                saveBtn.innerHTML = isEdit ? '💾 حفظ التعديلات' : '💾 حفظ وتفعيل الجلسة';
+                saveBtn.disabled = false;
+            }
+            document.getElementById('btnCancelSession').disabled = false;
             modal.style.display = 'flex';
         };
 
         window.saveSession = async () => {
             if (isSavingSession) return;
+            const modal = document.getElementById('sessionModal');
+            const saveBtn = document.getElementById('btnSaveSession');
+            const cancelBtn = document.getElementById('btnCancelSession');
+
+            const editMode = modal.dataset.editMode === 'true';
+            const oldCode = (modal.dataset.oldCode || '').trim();
+            const oldDocId = (modal.dataset.docId || '').trim();
+
+            const sessionDate = document.getElementById('sessionDate').value.trim();
+            const courseCode = document.getElementById('sessionCourseCode').value.trim();
+            const trainerName = document.getElementById('trainerName').value.trim();
+            const startTime = formatTimeValue(document.getElementById('sessionStartTime').value);
+            const endTime = formatTimeValue(document.getElementById('sessionEndTime').value);
+            const location = document.getElementById('sessionLocation').value.trim();
+            const maxCapacity = document.getElementById('sessionMaxCapacity').value.trim();
+            const status = document.getElementById('sessionStatus').value;
+
+            if (!sessionDate) return showToast('❌ الرجاء إدخال التاريخ', true);
+            if (!courseCode || isNaN(parseInt(courseCode, 10))) return showToast('❌ الرجاء اختيار الكورس', true);
+            if (!trainerName) return showToast('❌ الرجاء إدخال اسم المدرب', true);
+            if (!startTime || !endTime) return showToast('❌ الرجاء إدخال وقت البداية والنهاية', true);
+            const startMin = timeToMinutes(startTime);
+            const endMin = timeToMinutes(endTime);
+            if (isNaN(startMin) || isNaN(endMin) || endMin <= startMin) return showToast('❌ وقت النهاية يجب أن يكون بعد وقت البداية', true);
+            if (!location) return showToast('❌ الرجاء إدخال الموقع', true);
+            if (!maxCapacity || isNaN(Number(maxCapacity)) || Number(maxCapacity) <= 0) return showToast('❌ الرجاء إدخال سعة قصوى صحيحة', true);
+
             isSavingSession = true;
+            setButtonBusy(saveBtn, true, '⏳ جاري الحفظ...');
+            if (cancelBtn) cancelBtn.disabled = true;
+
             try {
-                const modal = document.getElementById('sessionModal');
-                const editMode = modal.dataset.editMode === 'true';
-                const oldCode = modal.dataset.oldCode || '';
+                const freshSessions = await DB.getAll('offjob_sessions').then(r => Array.isArray(r) ? r : []);
+                let code = '';
 
-                const sessionDate = document.getElementById('sessionDate').value;
-                const code = editMode
-                    ? document.getElementById('sessionCode').value.trim()
-                    : generateSessionCodeForDate(sessionDate);
-
-                const courseCode = document.getElementById('sessionCourseCode').value.trim();
-                const trainerName = document.getElementById('trainerName').value.trim();
-                const startTime = document.getElementById('sessionStartTime').value;
-                const endTime = document.getElementById('sessionEndTime').value;
-                const location = document.getElementById('sessionLocation').value.trim();
-                const maxCapacity = document.getElementById('sessionMaxCapacity').value.trim();
-                const status = document.getElementById('sessionStatus').value;
-
-                if (!code) return showToast('❌ تعذر توليد كود الجلسة', true);
-                if (!courseCode || isNaN(parseInt(courseCode, 10))) return showToast('❌ الرجاء اختيار الكورس', true);
-                if (!trainerName) return showToast('❌ الرجاء إدخال اسم المدرب', true);
-                if (!sessionDate) return showToast('❌ الرجاء إدخال التاريخ', true);
-                if (!startTime || !endTime) return showToast('❌ الرجاء إدخال وقت البداية والنهاية', true);
-                if (endTime <= startTime) return showToast('❌ وقت النهاية يجب أن يكون بعد وقت البداية', true);
-                if (!location) return showToast('❌ الرجاء إدخال الموقع', true);
-                if (!maxCapacity || Number(maxCapacity) <= 0) return showToast('❌ الرجاء إدخال سعة قصوى صحيحة', true);
+                if (editMode) {
+                    code = document.getElementById('sessionCode').value.trim();
+                    if (!code) { showToast('❌ كود الجلسة مطلوب', true); return; }
+                    const collisions = freshSessions.filter(s => String(s?.session_code ?? '').trim() === code);
+                    if (code !== oldCode && collisions.length > 0) {
+                        if (!confirm(`⚠️ الكود الجديد (${code}) مستخدم لجلسة أخرى.\nهل تريد استبدال الجلسة السابقة بالبيانات الجديدة؟`)) {
+                            return;
+                        }
+                    }
+                } else {
+                    code = generateSessionCodeForDate(sessionDate, freshSessions);
+                    if (!code) { showToast('❌ تعذر توليد كود الجلسة', true); return; }
+                    document.getElementById('sessionCode').value = code;
+                }
 
                 const data = {
                     id: String(code),
@@ -822,20 +1407,43 @@
                 };
 
                 if (editMode) {
-                    if (code !== oldCode && findExistingSession(code)) {
-                        return showToast(`❌ الكود ${code} مستخدم بالفعل!`, true);
+                    await replaceRecordInDB(
+                        'offjob_sessions',
+                        s => {
+                            const sCode = String(s?.session_code ?? '').trim();
+                            const sId = s?.id != null ? String(s.id).trim() : '';
+                            return sCode === code || sCode === oldCode || (oldDocId && sId === oldDocId);
+                        },
+                        code,
+                        data,
+                        oldDocId || null
+                    );
+
+                    if (oldCode && code !== oldCode) {
+                        const freshEnrollments = await DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : []);
+                        const linkedEnr = freshEnrollments.filter(e => String(e?.session_code ?? '').trim() === oldCode);
+                        for (const enr of linkedEnr) {
+                            const empId = String(enr.employee_id ?? '').trim();
+                            const newEnrId = `${empId}_${code}`;
+                            await replaceRecordInDB(
+                                'offjob_enrollments',
+                                x => String(x?.employee_id ?? '').trim() === empId && (String(x?.session_code ?? '').trim() === oldCode || String(x?.session_code ?? '').trim() === code),
+                                newEnrId,
+                                { ...enr, id: newEnrId, session_code: code, updated_at: new Date().toISOString() },
+                                enr.id != null ? String(enr.id) : null
+                            );
+                        }
+                        if (activeSessionCode === oldCode) activeSessionCode = code;
+                        if (selectedGradeSessionCode === oldCode) selectedGradeSessionCode = code;
                     }
-                    if (code !== oldCode && oldCode) {
-                        await DB.delete('offjob_sessions', String(oldCode));
-                        await DB.insert('offjob_sessions', data);
-                    } else {
-                        await DB.update('offjob_sessions', data);
-                    }
-                    showToast(`✅ تم تحديث الجلسة ${code}`);
+                    showToast(`✅ تم تحديث الجلسة ${code} واستبدال البيانات القديمة`);
                 } else {
-                    if (findExistingSession(code)) return showToast(`❌ الكود ${code} مستخدم بالفعل!`, true);
-                    await DB.insert('offjob_sessions', data);
+                    const res = typeof DB.set === 'function'
+                        ? await DB.set('offjob_sessions', data)
+                        : await DB.insert('offjob_sessions', data);
+                    if (res === false) throw new Error('فشل إنشاء الجلسة');
                     activeSessionCode = String(code);
+                    sessionStatusFilter = 'all';
                     activeTab = 'register';
                     showToast(`✅ تم إنشاء الجلسة ${code} وتفعيلها للتسجيل الفوري`);
                 }
@@ -845,20 +1453,24 @@
                 modal.style.display = 'none';
             } catch (err) {
                 console.error(err);
-                showToast('❌ فشل الحفظ - تحقق من الاتصال', true);
-            } finally { isSavingSession = false; }
+                showToast('❌ فشل الحفظ: ' + (err?.message || 'تحقق من الاتصال'), true);
+            } finally {
+                isSavingSession = false;
+                setButtonBusy(saveBtn, false);
+                if (cancelBtn) cancelBtn.disabled = false;
+            }
         };
 
         window.deleteSession = async (sessionCode) => {
             if (isDeleting) return;
             const scStr = String(sessionCode).trim();
             const count = enrollments.filter(e => String(e.session_code).trim() === scStr).length;
-            if (!confirm(`⚠️ هل أنت متأكد من حذف الجلسة ${scStr}؟${count ? `\n(ملاحظة: يوجد ${count} تسجيل مرتبط بها)` : ''}`)) return;
+            if (!confirm(`⚠️ هل أنت متأكد من حذف الجلسة ${scStr} نهائياً (مع أي نسخ مكررة)؟${count ? `\n(ملاحظة: يوجد ${count} تسجيل مرتبط بها)` : ''}`)) return;
             isDeleting = true;
             try {
-                const records = sessions.filter(s => String(s.session_code).trim() === scStr);
-                for (const r of records) await DB.delete('offjob_sessions', String(r.id));
+                await deleteAllMatchingInDB('offjob_sessions', s => String(s?.session_code ?? '').trim() === scStr);
                 if (activeSessionCode === scStr) activeSessionCode = '';
+                if (selectedGradeSessionCode === scStr) selectedGradeSessionCode = '';
                 await loadAllDataFromDB();
                 renderPage();
                 showToast(`🗑️ تم حذف الجلسة ${scStr}`);
@@ -869,23 +1481,39 @@
         };
 
         /* ===================== التسجيل الفوري (فردي + QR) ===================== */
+        function findEmployeeFromInput(raw) {
+            const clean = String(raw || '').trim();
+            if (!clean) return { emp: null, matchNum: null, ambiguousCount: 0 };
+            const matchNum = clean.match(/^\d+/);
+            if (matchNum) {
+                return { emp: getEmpById(matchNum[0]), matchNum: matchNum[0], ambiguousCount: 0 };
+            }
+            const qNorm = normalizeSearchText(clean);
+            const exact = employeesList.find(e => normalizeSearchText(e.fullName || e.name || '') === qNorm);
+            if (exact) return { emp: exact, matchNum: null, ambiguousCount: 0 };
+            const partial = employeesList.filter(e => normalizeSearchText(e.fullName || e.name || '').includes(qNorm));
+            if (partial.length === 1) return { emp: partial[0], matchNum: null, ambiguousCount: 1 };
+            return { emp: null, matchNum: null, ambiguousCount: partial.length };
+        }
+
         window.previewQuickEmployee = () => {
             const raw = (document.getElementById('quickEmployeeInput')?.value || '').trim();
             const box = document.getElementById('quickEmpPreview');
             if (!box) return;
             if (!raw) { box.style.display = 'none'; return; }
 
-            const matchNum = raw.match(/^\d+/);
-            const emp = matchNum ? getEmpById(matchNum[0]) : employeesList.find(e => (e.fullName || e.name || '').toLowerCase() === raw.toLowerCase());
-
+            const { emp, matchNum, ambiguousCount } = findEmployeeFromInput(raw);
             box.style.display = 'flex';
             if (!emp) {
                 if (matchNum) {
-                    const dup = activeSessionCode && findExistingEnrollment(activeSessionCode, matchNum[0]);
+                    const dup = activeSessionCode && findExistingEnrollment(activeSessionCode, matchNum);
                     box.className = 'emp-preview ' + (dup ? 'dup' : 'err');
                     box.innerHTML = dup
-                        ? `<span>⚠️ الكود <strong>${esc(matchNum[0])}</strong> مسجل بالفعل في هذه الجلسة</span>`
-                        : `<span>⚠️ الكود <strong>${esc(matchNum[0])}</strong> غير موجود بجدول الموظفين (يمكنك تسجيله يدوياً)</span>`;
+                        ? `<span>⚠️ الكود <strong>${esc(matchNum)}</strong> مسجل بالفعل في هذه الجلسة</span>`
+                        : `<span>⚠️ الكود <strong>${esc(matchNum)}</strong> غير موجود بجدول الموظفين (يمكنك تسجيله يدوياً)</span>`;
+                } else if (ambiguousCount > 1) {
+                    box.className = 'emp-preview dup';
+                    box.innerHTML = `<span>🔍 تم العثور على <strong>${ambiguousCount}</strong> موظفين مطابقين — اختر الاسم من القائمة</span>`;
                 } else {
                     box.className = 'emp-preview err';
                     box.innerHTML = `<span>❌ لم يتم العثور على موظف مطابق</span>`;
@@ -893,20 +1521,23 @@
                 return;
             }
 
+            const activeFlag = isEmployeeActive(emp);
             const already = activeSessionCode && findExistingEnrollment(activeSessionCode, emp.id);
-            box.className = 'emp-preview ' + (already ? 'dup' : 'ok');
+            box.className = 'emp-preview ' + (already || !activeFlag ? 'dup' : 'ok');
             box.innerHTML = `
                 <div>
                     <strong>${esc(emp.fullName || emp.name)}</strong>
                     <span class="code-chip" style="margin-right:6px;">#${esc(emp.id)}</span>
+                    ${!activeFlag ? `<span class="status-badge st-failed" style="margin-right:4px;">${esc(emp.status || 'غير نشط')}</span>` : ''}
                     <div style="font-size:.78rem; opacity:.85; margin-top:2px;">🏢 ${esc(emp.department || '—')} ${emp.position ? '• ' + esc(emp.position) : ''}</div>
                 </div>
-                <div style="font-weight:800;">${already ? '⚠️ مسجل بالفعل في الجلسة' : '✅ جاهز للتسجيل (اضغط Enter)'}</div>
+                <div style="font-weight:800;">${already ? '⚠️ مسجل بالفعل (يمكنك استبدال بياناته)' : (!activeFlag ? '⚠️ موظف غير نشط' : '✅ جاهز للتسجيل (اضغط Enter)')}</div>
             `;
         };
 
-        window.quickAddEnrollment = async (empIdOverride = null) => {
+        window.quickAddEnrollment = async (empIdOverride = null, opts = {}) => {
             if (isSavingEnrollment) return false;
+            const fromQr = Boolean(opts && opts.fromQr);
             const activeSessObj = findExistingSession(activeSessionCode);
             if (!activeSessObj) {
                 showToast('⚠️ يرجى اختيار جلسة نشطة أولاً', true);
@@ -923,19 +1554,11 @@
 
             if (!rawVal) { showToast('⚠️ أدخل كود أو اسم الموظف', true); return false; }
 
-            let empId = '';
-            const numMatch = rawVal.match(/^\d+/);
-            if (numMatch) empId = numMatch[0];
-            else {
-                const byName = employeesList.find(e => (e.fullName || e.name || '').toLowerCase() === rawVal.toLowerCase());
-                if (byName) empId = String(byName.id).trim();
-            }
-
+            const { emp, matchNum } = findEmployeeFromInput(rawVal);
+            const empId = matchNum || (emp ? String(emp.id).trim() : '');
             const employeeIdNum = parseInt(empId, 10);
-            if (!empId || isNaN(employeeIdNum)) { showToast('❌ يرجى إدخال كود موظف صحيح أو اختياره من القائمة', true); return false; }
-
-            if (findExistingEnrollment(activeSessionCode, employeeIdNum)) {
-                showToast(`⚠️ الموظف #${employeeIdNum} مسجل بالفعل في هذه الجلسة`, false, true);
+            if (!empId || isNaN(employeeIdNum) || employeeIdNum <= 0) {
+                showToast('❌ يرجى إدخال كود موظف صحيح أو اختياره من القائمة', true);
                 return false;
             }
 
@@ -947,26 +1570,52 @@
                 return false;
             }
 
-            const docId = `${employeeIdNum}_${activeSessionCode}`;
-            const enrollmentData = {
-                id: docId,
-                employee_id: employeeIdNum,
-                session_code: String(activeSessionCode),
-                enrollment_status: String(status),
-                score,
-                completion_date: activeSessObj.session_date || todayISO(),
-                feedback: '',
-                registered_manually: true,
-                registered_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
-            };
-
+            const addBtn = document.getElementById('btnQuickAdd');
             isSavingEnrollment = true;
+            setButtonBusy(addBtn, true, '⏳ جاري التسجيل...');
+
             try {
-                enrollments.push(enrollmentData);
-                await DB.insert('offjob_enrollments', enrollmentData);
-                const emp = getEmpById(employeeIdNum);
-                showToast(`✅ تم تسجيل ${emp ? (emp.fullName || emp.name) : '#' + employeeIdNum}`);
+                const freshEnrollments = await DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : []);
+                const existing = findExistingEnrollment(activeSessionCode, employeeIdNum, freshEnrollments);
+
+                if (existing) {
+                    if (fromQr) {
+                        showToast(`⚠️ الموظف #${employeeIdNum} مسجل بالفعل في الجلسة`, false, true);
+                        return false;
+                    }
+                    if (!confirm(`⚠️ الموظف #${employeeIdNum} مسجل بالفعل في هذه الجلسة.\nهل تريد استبدال بيانات تسجيله القديمة بالجديدة؟`)) {
+                        return false;
+                    }
+                }
+
+                const docId = `${employeeIdNum}_${activeSessionCode}`;
+                const enrollmentData = {
+                    id: docId,
+                    employee_id: employeeIdNum,
+                    session_code: String(activeSessionCode),
+                    enrollment_status: String(status),
+                    score,
+                    completion_date: activeSessObj.session_date || todayISO(),
+                    feedback: existing?.feedback || '',
+                    registered_manually: true,
+                    registered_at: existing?.registered_at || new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                };
+
+                await replaceRecordInDB(
+                    'offjob_enrollments',
+                    e => String(e?.session_code ?? '').trim() === String(activeSessionCode) && String(e?.employee_id ?? '').trim() === String(employeeIdNum),
+                    docId,
+                    enrollmentData,
+                    existing?.id != null ? String(existing.id) : null
+                );
+
+                await loadAllDataFromDB();
+                const empObj = getEmpById(employeeIdNum);
+                showToast(existing
+                    ? `✅ تم تحديث واستبدال بيانات ${empObj ? (empObj.fullName || empObj.name) : '#' + employeeIdNum}`
+                    : `✅ تم تسجيل ${empObj ? (empObj.fullName || empObj.name) : '#' + employeeIdNum}`
+                );
                 renderPage();
                 setTimeout(() => {
                     const inp = document.getElementById('quickEmployeeInput');
@@ -974,11 +1623,13 @@
                 }, 30);
                 return true;
             } catch (err) {
-                enrollments = enrollments.filter(x => x.id !== docId);
                 console.error(err);
-                showToast('❌ فشل التسجيل - تحقق من الاتصال', true);
+                showToast('❌ فشل التسجيل: ' + (err?.message || 'تحقق من الاتصال'), true);
                 return false;
-            } finally { isSavingEnrollment = false; }
+            } finally {
+                isSavingEnrollment = false;
+                setButtonBusy(document.getElementById('btnQuickAdd'), false);
+            }
         };
 
         /* ===================== التسجيل الجماعي الذكي ===================== */
@@ -991,7 +1642,7 @@
 
             tokens.forEach(tok => {
                 const n = parseInt(tok, 10);
-                if (isNaN(n) || !/^\d+$/.test(tok)) { invalid.push(tok); return; }
+                if (isNaN(n) || n <= 0 || !/^\d+$/.test(tok)) { invalid.push(tok); return; }
                 if (seen.has(n)) { duplicates.push(n); return; }
                 seen.add(n);
                 if (activeSessionCode && findExistingEnrollment(activeSessionCode, n)) {
@@ -1025,39 +1676,66 @@
             }
 
             const raw = document.getElementById('batchEmployeeIds')?.value || '';
-            const { validNew, duplicates, invalid } = parseBatchCodes(raw);
-            if (validNew.length === 0) return showToast('⚠️ لا توجد أكواد جديدة صالحة للتسجيل', false, true);
+            const parsed = parseBatchCodes(raw);
+            if (parsed.validNew.length === 0) return showToast('⚠️ لا توجد أكواد جديدة صالحة للتسجيل', false, true);
 
             const status = document.getElementById('batchStatus')?.value || 'Completed';
             const scoreRaw = (document.getElementById('batchScore')?.value || '').trim();
             const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
+            if (score !== null && (isNaN(score) || score < 0 || score > 100)) {
+                return showToast('❌ الدرجة يجب أن تكون بين 0 و 100', true);
+            }
 
-            const newEnrollments = validNew.map(empId => ({
-                id: `${empId}_${activeSessionCode}`,
-                employee_id: empId,
-                session_code: String(activeSessionCode),
-                enrollment_status: String(status),
-                score,
-                completion_date: activeSessObj.session_date || todayISO(),
-                feedback: '',
-                registered_manually: true,
-                registered_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
-            }));
-
+            const btn = document.getElementById('btnBatchAdd');
             isSavingBatch = true;
+            setButtonBusy(btn, true, '⏳ جاري حفظ الدفعة...');
+
             try {
-                await DB.bulkInsert('offjob_enrollments', newEnrollments);
-                enrollments.push(...newEnrollments);
+                const freshEnrollments = await DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : []);
+                const toInsertIds = parsed.validNew.filter(empId => !findExistingEnrollment(activeSessionCode, empId, freshEnrollments));
+                const skippedCount = parsed.duplicates.length + (parsed.validNew.length - toInsertIds.length);
+
+                if (toInsertIds.length === 0) {
+                    showToast('⚠️ جميع الأكواد مسجلة بالفعل في قاعدة البيانات', false, true);
+                    return;
+                }
+
+                const nowIso = new Date().toISOString();
+                const newEnrollments = toInsertIds.map(empId => ({
+                    id: `${empId}_${activeSessionCode}`,
+                    employee_id: empId,
+                    session_code: String(activeSessionCode),
+                    enrollment_status: String(status),
+                    score,
+                    completion_date: activeSessObj.session_date || todayISO(),
+                    feedback: '',
+                    registered_manually: true,
+                    registered_at: nowIso,
+                    updated_at: nowIso
+                }));
+
+                if (typeof DB.bulkInsert === 'function') {
+                    const res = await DB.bulkInsert('offjob_enrollments', newEnrollments);
+                    if (res === false) throw new Error('فشل حفظ الدفعة');
+                } else {
+                    for (const rec of newEnrollments) {
+                        await DB.insert('offjob_enrollments', rec);
+                    }
+                }
+
+                await loadAllDataFromDB();
                 let msg = `✅ تم تسجيل ${newEnrollments.length} موظف بنجاح`;
-                if (duplicates.length) msg += ` (تخطي ${duplicates.length} مكرر)`;
-                if (invalid.length) msg += ` (تجاهل ${invalid.length} غير صالح)`;
+                if (skippedCount) msg += ` (تخطي ${skippedCount} مكرر)`;
+                if (parsed.invalid.length) msg += ` (تجاهل ${parsed.invalid.length} غير صالح)`;
                 showToast(msg);
                 renderPage();
             } catch (err) {
                 console.error(err);
-                showToast('❌ فشل تسجيل الدفعة', true);
-            } finally { isSavingBatch = false; }
+                showToast('❌ فشل تسجيل الدفعة: ' + (err?.message || 'تحقق من الاتصال'), true);
+            } finally {
+                isSavingBatch = false;
+                setButtonBusy(document.getElementById('btnBatchAdd'), false);
+            }
         };
 
         /* ===================== التسجيل المباشر بالقسم (Department Picker) ===================== */
@@ -1068,7 +1746,7 @@
             renderPage();
         };
         window.onDeptPickerSearch = (val) => {
-            deptPickerSearch = (val || '').trim().toLowerCase();
+            deptPickerSearch = (val || '').trim();
             renderDeptPickerGrid();
         };
         window.toggleDeptEmp = (empId) => {
@@ -1089,20 +1767,21 @@
         };
         function getDeptPickerCandidates() {
             if (!selectedDeptForPicker) return [];
+            const qNorm = normalizeSearchText(deptPickerSearch);
             return getActiveEmployees()
                 .filter(e => String(e.department || '').trim() === selectedDeptForPicker)
                 .filter(e => {
-                    if (!deptPickerSearch) return true;
-                    const nm = String(e.fullName || e.name || '').toLowerCase();
+                    if (!qNorm) return true;
+                    const nm = normalizeSearchText(e.fullName || e.name || '');
                     const id = String(e.id || '').toLowerCase();
-                    return nm.includes(deptPickerSearch) || id.includes(deptPickerSearch);
+                    return nm.includes(qNorm) || id.includes(qNorm);
                 })
                 .sort((a, b) => String(a.fullName || a.name || '').localeCompare(String(b.fullName || b.name || ''), 'en'));
         }
         function renderDeptPickerGrid() {
             const grid = document.getElementById('deptEmpGrid');
             const btn = document.getElementById('btnSaveDeptPicked');
-            if (btn) {
+            if (btn && !isSavingBatch) {
                 btn.disabled = deptPickedIds.size === 0;
                 btn.textContent = deptPickedIds.size > 0 ? `💾 تسجيل ${deptPickedIds.size} موظف محدد` : '💾 تسجيل المحددين';
             }
@@ -1122,7 +1801,7 @@
                 const checked = deptPickedIds.has(idStr);
                 return `
                     <label class="dept-emp-item ${already ? 'already' : (checked ? 'checked' : '')}">
-                        <input type="checkbox" ${already ? 'disabled checked' : (checked ? 'checked' : '')} onchange="window.toggleDeptEmp('${esc(idStr)}')">
+                        <input type="checkbox" ${already ? 'disabled checked' : (checked ? 'checked' : '')} onchange="window.toggleDeptEmp('${escJsAttr(idStr)}')">
                         <div style="min-width:0; flex:1;">
                             <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(e.fullName || e.name || idStr)}</div>
                             <div style="font-size:.73rem; color:#64748b;">#${esc(idStr)} ${already ? '• ✅ مسجل' : (e.position ? '• ' + esc(e.position) : '')}</div>
@@ -1143,47 +1822,81 @@
             const status = document.getElementById('deptStatus')?.value || 'Completed';
             const scoreRaw = (document.getElementById('deptScore')?.value || '').trim();
             const score = scoreRaw !== '' ? parseFloat(scoreRaw) : null;
+            if (score !== null && (isNaN(score) || score < 0 || score > 100)) {
+                return showToast('❌ الدرجة يجب أن تكون بين 0 و 100', true);
+            }
 
-            const toInsert = [...deptPickedIds]
-                .filter(id => !findExistingEnrollment(activeSessionCode, id))
-                .map(id => ({
-                    id: `${parseInt(id, 10)}_${activeSessionCode}`,
-                    employee_id: parseInt(id, 10),
-                    session_code: String(activeSessionCode),
-                    enrollment_status: String(status),
-                    score,
-                    completion_date: activeSessObj.session_date || todayISO(),
-                    feedback: '',
-                    registered_manually: true,
-                    registered_at: new Date().toISOString(),
-                    updated_at: new Date().toISOString()
-                }));
-
-            if (!toInsert.length) return showToast('⚠️ الموظفون المحددون مسجلون بالفعل', false, true);
-
+            const btn = document.getElementById('btnSaveDeptPicked');
             isSavingBatch = true;
+            setButtonBusy(btn, true, '⏳ جاري التسجيل...');
+
             try {
-                await DB.bulkInsert('offjob_enrollments', toInsert);
-                enrollments.push(...toInsert);
+                const freshEnrollments = await DB.getAll('offjob_enrollments').then(r => Array.isArray(r) ? r : []);
+                const nowIso = new Date().toISOString();
+                const toInsert = [...deptPickedIds]
+                    .map(id => parseInt(id, 10))
+                    .filter(n => !isNaN(n) && n > 0)
+                    .filter(idNum => !findExistingEnrollment(activeSessionCode, idNum, freshEnrollments))
+                    .map(idNum => ({
+                        id: `${idNum}_${activeSessionCode}`,
+                        employee_id: idNum,
+                        session_code: String(activeSessionCode),
+                        enrollment_status: String(status),
+                        score,
+                        completion_date: activeSessObj.session_date || todayISO(),
+                        feedback: '',
+                        registered_manually: true,
+                        registered_at: nowIso,
+                        updated_at: nowIso
+                    }));
+
+                if (!toInsert.length) {
+                    showToast('⚠️ الموظفون المحددون مسجلون بالفعل', false, true);
+                    deptPickedIds.clear();
+                    renderPage();
+                    return;
+                }
+
+                if (typeof DB.bulkInsert === 'function') {
+                    const res = await DB.bulkInsert('offjob_enrollments', toInsert);
+                    if (res === false) throw new Error('فشل الحفظ');
+                } else {
+                    for (const rec of toInsert) await DB.insert('offjob_enrollments', rec);
+                }
+
                 deptPickedIds.clear();
+                await loadAllDataFromDB();
                 showToast(`✅ تم تسجيل ${toInsert.length} موظف من قسم ${selectedDeptForPicker}`);
                 renderPage();
             } catch (err) {
                 console.error(err);
-                showToast('❌ فشل الحفظ', true);
-            } finally { isSavingBatch = false; }
+                showToast('❌ فشل الحفظ: ' + (err?.message || 'تحقق من الاتصال'), true);
+            } finally {
+                isSavingBatch = false;
+                const b = document.getElementById('btnSaveDeptPicked');
+                if (b) {
+                    delete b.dataset.origHtml;
+                    b.disabled = deptPickedIds.size === 0;
+                    b.textContent = deptPickedIds.size > 0 ? `💾 تسجيل ${deptPickedIds.size} موظف محدد` : '💾 تسجيل المحددين';
+                }
+            }
         };
 
         /* ===================== حذف سجل حضور ===================== */
-        window.deleteEnrollmentById = async (docId, empId) => {
+        window.deleteEnrollmentById = async (docId, empId, sessionCode = '') => {
             if (isDeleting) return;
-            if (!confirm(`⚠️ حذف تسجيل الموظف #${empId} من الجلسة؟`)) return;
+            const sc = String(sessionCode || (activeTab === 'grades' ? selectedGradeSessionCode : activeSessionCode)).trim();
+            const empStr = String(empId).trim();
+            if (!confirm(`⚠️ حذف تسجيل الموظف #${empStr} من الجلسة؟`)) return;
             isDeleting = true;
             try {
-                await DB.delete('offjob_enrollments', String(docId));
-                enrollments = enrollments.filter(e => String(e.id) !== String(docId));
+                await deleteAllMatchingInDB('offjob_enrollments', e =>
+                    (e?.id != null && String(e.id).trim() === String(docId).trim()) ||
+                    (sc && String(e?.session_code ?? '').trim() === sc && String(e?.employee_id ?? '').trim() === empStr)
+                );
+                await loadAllDataFromDB();
                 renderPage();
-                showToast(`🗑️ تم حذف تسجيل الموظف #${empId}`);
+                showToast(`🗑️ تم حذف تسجيل الموظف #${empStr}`);
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل الحذف', true);
@@ -1192,6 +1905,7 @@
 
         /* ===================== تصدير Excel ===================== */
         window.exportCurrentSessionExcel = () => {
+            if (typeof XLSX === 'undefined') return showToast('❌ مكتبة Excel غير متاحة — تحقق من اتصال الإنترنت', true);
             if (!activeSessionCode) return showToast('⚠️ اختر جلسة أولاً', true);
             const sess = findExistingSession(activeSessionCode);
             const rows = enrollments
@@ -1203,6 +1917,8 @@
                         'Session Code': e.session_code,
                         'Course': sess ? getCourseName(sess.course_code) : '',
                         'Date': sess?.session_date || '',
+                        'Start Time': formatTimeValue(sess?.start_time),
+                        'End Time': formatTimeValue(sess?.end_time),
                         'Trainer': sess?.trainer_name || '',
                         'Employee ID': e.employee_id,
                         'Employee Name': emp?.fullName || emp?.name || '',
@@ -1220,6 +1936,7 @@
         };
 
         window.exportEnrollmentsToExcel = () => {
+            if (typeof XLSX === 'undefined') return showToast('❌ مكتبة Excel غير متاحة — تحقق من اتصال الإنترنت', true);
             if (!courses.length && !sessions.length && !enrollments.length) {
                 return showToast('⚠️ لا توجد بيانات لتصديرها', true);
             }
@@ -1231,7 +1948,7 @@
             }))), 'Courses');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessions.map(s => ({
                 session_code: String(s.session_code || ''), course_code: s.course_code || '', trainer_name: s.trainer_name || '',
-                session_date: s.session_date || '', start_time: s.start_time || '', end_time: s.end_time || '',
+                session_date: s.session_date || '', start_time: formatTimeValue(s.start_time), end_time: formatTimeValue(s.end_time),
                 location: s.location || '', max_capacity: s.max_capacity || '', status: s.status || 'Active', notes: s.notes || ''
             }))), 'Sessions');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(enrollments.map(e => ({
@@ -1245,10 +1962,16 @@
         };
 
         /* ===================== تبويب الدرجات ===================== */
-        window.loadSessionForGrades = (codeOverride = null) => {
-            const inputVal = codeOverride !== null
-                ? String(codeOverride).trim()
-                : (document.getElementById('gradeSessionSelect')?.value.trim() || document.getElementById('gradeSessionSearchInput')?.value.trim() || '');
+        window.loadSessionForGrades = (codeOverride = null, source = 'select') => {
+            let inputVal = '';
+            if (codeOverride !== null) {
+                inputVal = String(codeOverride).trim();
+            } else if (source === 'input') {
+                inputVal = document.getElementById('gradeSessionSearchInput')?.value.trim() || '';
+            } else {
+                inputVal = document.getElementById('gradeSessionSelect')?.value.trim()
+                    || document.getElementById('gradeSessionSearchInput')?.value.trim() || '';
+            }
             if (!inputVal) return showToast('⚠️ يرجى إدخال أو اختيار كود الجلسة', true);
             const found = findExistingSession(inputVal);
             if (!found) return showToast(`❌ لم يتم العثور على جلسة بالكود ${inputVal}`, true);
@@ -1267,21 +1990,56 @@
             renderPage();
         };
 
+        window.filterGradesTableRows = (val) => {
+            gradeEmployeeFilter = (val || '').trim();
+            const qNorm = normalizeSearchText(gradeEmployeeFilter);
+            const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+            const rows = document.querySelectorAll('#gradesTableBody tr[data-doc-id]');
+            let visible = 0;
+            rows.forEach(tr => {
+                const hay = tr.dataset.search || '';
+                const match = tokens.length === 0 || tokens.every(t => hay.includes(t));
+                tr.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            const counter = document.getElementById('gradesVisibleCount');
+            if (counter) counter.textContent = String(visible);
+            const noMatch = document.getElementById('gradesNoMatchRow');
+            if (noMatch) noMatch.style.display = (rows.length > 0 && visible === 0) ? '' : 'none';
+        };
+
+        function updateDirtyGradesButton() {
+            const btn = document.getElementById('btnSaveAllGrades');
+            if (!btn || isSavingGrades) return;
+            const cnt = document.querySelectorAll('#gradesTableBody tr.row-dirty').length;
+            btn.textContent = cnt > 0 ? `💾 حفظ جميع التعديلات (${cnt})` : '💾 حفظ جميع التعديلات';
+        }
+
         window.applyBulkGradesUI = () => {
             const bulkStatus = document.getElementById('bulkGradeStatus')?.value;
             const bulkScore = document.getElementById('bulkGradeScore')?.value.trim();
-            const rows = document.querySelectorAll('#gradesTableBody tr[data-doc-id]');
+            if (!bulkStatus && bulkScore === '') return showToast('⚠️ اختر حالة أو أدخل درجة للتطبيق', false, true);
+            if (bulkScore !== '') {
+                const p = parseFloat(bulkScore);
+                if (isNaN(p) || p < 0 || p > 100) return showToast('❌ الدرجة يجب أن تكون بين 0 و 100', true);
+            }
+            const rows = Array.from(document.querySelectorAll('#gradesTableBody tr[data-doc-id]'))
+                .filter(tr => tr.style.display !== 'none');
             if (!rows.length) return;
             rows.forEach(tr => {
                 if (bulkStatus) tr.querySelector('.grade-status-input').value = bulkStatus;
                 if (bulkScore !== '') tr.querySelector('.grade-score-input').value = bulkScore;
                 tr.classList.add('row-dirty');
             });
-            showToast('✅ تم التطبيق على الجدول — اضغط "حفظ جميع التعديلات" للتأكيد', false, true);
+            updateDirtyGradesButton();
+            showToast(`✅ تم التطبيق على ${rows.length} صف — اضغط "حفظ جميع التعديلات" للتأكيد`, false, true);
         };
 
         window.markGradeRowDirty = (docId) => {
-            document.querySelector(`tr[data-doc-id="${docId}"]`)?.classList.add('row-dirty');
+            const tr = Array.from(document.querySelectorAll('#gradesTableBody tr[data-doc-id]'))
+                .find(r => r.dataset.docId === String(docId));
+            if (tr) tr.classList.add('row-dirty');
+            updateDirtyGradesButton();
         };
 
         function readGradeRow(tr, original) {
@@ -1292,49 +2050,316 @@
             let score = null;
             if (scoreRaw !== '') {
                 const parsed = parseFloat(scoreRaw);
-                if (isNaN(parsed) || parsed < 0 || parsed > 100) throw new Error(`الدرجة (${scoreRaw}) للموظف ${original.employee_id} يجب أن تكون بين 0 و 100`);
+                if (isNaN(parsed) || parsed < 0 || parsed > 100) {
+                    throw new Error(`الدرجة (${scoreRaw}) للموظف #${original.employee_id} يجب أن تكون بين 0 و 100`);
+                }
                 score = parsed;
             }
-            return { ...original, enrollment_status: String(status), score, completion_date: completionDate || original.completion_date || '', feedback, updated_at: new Date().toISOString() };
+            return {
+                ...original,
+                enrollment_status: String(status),
+                score,
+                completion_date: completionDate || '',
+                feedback,
+                updated_at: new Date().toISOString()
+            };
         }
 
-        window.saveSingleEnrollmentEdit = async (docId) => {
+        window.saveSingleEnrollmentEdit = async (docId, btnEl = null) => {
             if (isSavingGrades) return;
-            const tr = document.querySelector(`tr[data-doc-id="${docId}"]`);
+            const tr = Array.from(document.querySelectorAll('#gradesTableBody tr[data-doc-id]'))
+                .find(r => r.dataset.docId === String(docId));
             const original = enrollments.find(e => String(e.id) === String(docId));
             if (!tr || !original) return;
-            isSavingGrades = true;
+
+            let updated;
             try {
-                const updated = readGradeRow(tr, original);
-                await DB.update('offjob_enrollments', updated);
-                const idx = enrollments.findIndex(e => String(e.id) === String(docId));
-                if (idx >= 0) enrollments[idx] = updated;
+                updated = readGradeRow(tr, original);
+            } catch (err) {
+                return showToast('❌ ' + err.message, true);
+            }
+
+            isSavingGrades = true;
+            setButtonBusy(btnEl, true, '⏳');
+            const saveAllBtn = document.getElementById('btnSaveAllGrades');
+            if (saveAllBtn) saveAllBtn.disabled = true;
+
+            try {
+                const sc = String(original.session_code).trim();
+                const emp = String(original.employee_id).trim();
+                const desiredId = `${emp}_${sc}`;
+                await replaceRecordInDB(
+                    'offjob_enrollments',
+                    e => (e?.id != null && String(e.id).trim() === String(docId).trim()) ||
+                         (String(e?.session_code ?? '').trim() === sc && String(e?.employee_id ?? '').trim() === emp),
+                    desiredId,
+                    { ...updated, id: desiredId },
+                    String(docId)
+                );
+                await loadAllDataFromDB();
+                tr.dataset.docId = desiredId;
                 tr.classList.remove('row-dirty');
-                showToast(`✅ تم حفظ بيانات الموظف #${original.employee_id}`);
-            } catch (err) { showToast('❌ ' + (err.message || 'فشل الحفظ'), true); }
-            finally { isSavingGrades = false; }
+                updateDirtyGradesButton();
+                showToast(`✅ تم حفظ واستبدال بيانات الموظف #${original.employee_id}`);
+            } catch (err) {
+                console.error(err);
+                showToast('❌ ' + (err?.message || 'فشل الحفظ'), true);
+            } finally {
+                isSavingGrades = false;
+                setButtonBusy(btnEl, false);
+                if (saveAllBtn) saveAllBtn.disabled = false;
+                updateDirtyGradesButton();
+            }
         };
 
         window.saveAllModifiedGrades = async () => {
             if (isSavingGrades) return;
             const dirtyRows = Array.from(document.querySelectorAll('#gradesTableBody tr.row-dirty'));
             if (!dirtyRows.length) return showToast('ℹ️ لا توجد تعديلات غير محفوظة', false, true);
-            isSavingGrades = true;
+
+            const updates = [];
             try {
-                const updates = [];
                 for (const tr of dirtyRows) {
                     const original = enrollments.find(e => String(e.id) === String(tr.dataset.docId));
-                    if (original) updates.push(readGradeRow(tr, original));
+                    if (original) updates.push({ original, docId: tr.dataset.docId, data: readGradeRow(tr, original) });
                 }
-                for (const item of updates) {
-                    await DB.update('offjob_enrollments', item);
-                    const idx = enrollments.findIndex(e => String(e.id) === String(item.id));
-                    if (idx >= 0) enrollments[idx] = item;
+            } catch (err) {
+                return showToast('❌ ' + err.message, true);
+            }
+
+            if (!updates.length) return;
+
+            const saveAllBtn = document.getElementById('btnSaveAllGrades');
+            isSavingGrades = true;
+            setButtonBusy(saveAllBtn, true, '⏳ جاري حفظ الكل...');
+
+            try {
+                for (const u of updates) {
+                    const sc = String(u.original.session_code).trim();
+                    const emp = String(u.original.employee_id).trim();
+                    const desiredId = `${emp}_${sc}`;
+                    await replaceRecordInDB(
+                        'offjob_enrollments',
+                        e => (e?.id != null && String(e.id).trim() === String(u.docId).trim()) ||
+                             (String(e?.session_code ?? '').trim() === sc && String(e?.employee_id ?? '').trim() === emp),
+                        desiredId,
+                        { ...u.data, id: desiredId },
+                        String(u.docId)
+                    );
                 }
+                await loadAllDataFromDB();
                 renderPage();
-                showToast(`✅ تم حفظ تعديلات ${updates.length} موظف بنجاح`);
-            } catch (err) { showToast('❌ ' + (err.message || 'فشل حفظ التعديلات'), true); }
-            finally { isSavingGrades = false; }
+                showToast(`✅ تم حفظ واستبدال تعديلات ${updates.length} موظف بنجاح`);
+            } catch (err) {
+                console.error(err);
+                showToast('❌ ' + (err?.message || 'فشل حفظ التعديلات'), true);
+            } finally {
+                isSavingGrades = false;
+                setButtonBusy(document.getElementById('btnSaveAllGrades'), false);
+                updateDirtyGradesButton();
+            }
+        };
+
+        /* ===================== البحث والفلترة في إدارة الجلسات ===================== */
+        function getFilteredSessionsForManage(queryText, statusFilter) {
+            const qNorm = normalizeSearchText(queryText);
+            const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+            return getSortedSessions().filter(s => {
+                if (statusFilter && statusFilter !== 'all' && getSessionStatusCategory(s) !== statusFilter) {
+                    return false;
+                }
+                if (tokens.length === 0) return true;
+                const cat = getSessionStatusCategory(s);
+                const haystack = normalizeSearchText([
+                    s.session_code,
+                    s.course_code,
+                    getCourseName(s.course_code),
+                    s.trainer_name,
+                    s.session_date,
+                    formatDisplayDate(s.session_date),
+                    formatTimeValue(s.start_time),
+                    formatTimeValue(s.end_time),
+                    s.location,
+                    s.status,
+                    getStatusArabicLabel(cat),
+                    s.notes
+                ].join(' '));
+                return tokens.every(tok => haystack.includes(tok));
+            });
+        }
+
+        function getFilteredCoursesForManage(queryText) {
+            const qNorm = normalizeSearchText(queryText);
+            const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+            return [...courses]
+                .filter(c => {
+                    if (tokens.length === 0) return true;
+                    const haystack = normalizeSearchText([
+                        c.course_code,
+                        c.course_name,
+                        c.description,
+                        c.category,
+                        c.target_audience,
+                        c.training_type,
+                        c.status
+                    ].join(' '));
+                    return tokens.every(tok => haystack.includes(tok));
+                })
+                .sort((a, b) => Number(b.course_code) - Number(a.course_code));
+        }
+
+        function buildManageStatusPillsHTML(queryText) {
+            const matchingQueryOnly = getFilteredSessionsForManage(queryText, 'all');
+            const counts = { all: matchingQueryOnly.length, active: 0, completed: 0, scheduled: 0, cancelled: 0, other: 0 };
+            matchingQueryOnly.forEach(s => {
+                const cat = getSessionStatusCategory(s);
+                counts[cat] = (counts[cat] || 0) + 1;
+            });
+
+            return `
+                <button type="button" class="filter-pill ${manageSessionStatusFilter === 'all' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('all')">
+                    📋 الكل <span class="filter-count">${counts.all}</span>
+                </button>
+                <button type="button" class="filter-pill fp-active ${manageSessionStatusFilter === 'active' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('active')">
+                    🟢 النشطة (Active) <span class="filter-count">${counts.active}</span>
+                </button>
+                <button type="button" class="filter-pill fp-completed ${manageSessionStatusFilter === 'completed' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('completed')">
+                    ✅ المكتملة (Completed) <span class="filter-count">${counts.completed}</span>
+                </button>
+                <button type="button" class="filter-pill fp-scheduled ${manageSessionStatusFilter === 'scheduled' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('scheduled')">
+                    🗓️ المجدولة <span class="filter-count">${counts.scheduled}</span>
+                </button>
+                <button type="button" class="filter-pill fp-cancelled ${manageSessionStatusFilter === 'cancelled' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('cancelled')">
+                    ❌ الملغاة <span class="filter-count">${counts.cancelled}</span>
+                </button>
+                ${counts.other > 0 ? `
+                    <button type="button" class="filter-pill ${manageSessionStatusFilter === 'other' ? 'active' : ''}" onclick="window.setManageSessionStatusFilter('other')">
+                        ⚪ أخرى <span class="filter-count">${counts.other}</span>
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        function buildManageTablesHTML() {
+            const filteredSessions = getFilteredSessionsForManage(manageSearch, manageSessionStatusFilter);
+            const filteredCourses = getFilteredCoursesForManage(manageSearch);
+
+            const attendCountMap = new Map();
+            enrollments.forEach(e => {
+                const sc = String(e?.session_code ?? '').trim();
+                attendCountMap.set(sc, (attendCountMap.get(sc) || 0) + 1);
+            });
+
+            return `
+                <div class="section-heading">
+                    <span>🎯 الجلسات المعروضة: ${filteredSessions.length} من إجمالي ${sessions.length}</span>
+                    ${(manageSearch || manageSessionStatusFilter !== 'all') ? `<button type="button" class="btn btn-sm btn-gray" onclick="window.clearManageSearch(true)">✖ إظهار جميع الجلسات</button>` : ''}
+                </div>
+                <div class="table-wrap table-scroll-tall" style="margin-bottom:1.5rem;">
+                    <table class="table-wide">
+                        <thead>
+                            <tr><th>#</th><th>كود الجلسة</th><th>الكورس</th><th>التاريخ</th><th>المدرب</th><th>المكان</th><th>الوقت</th><th>الحالة</th><th>الحضور</th><th>إجراءات</th></tr>
+                        </thead>
+                        <tbody>
+                            ${filteredSessions.length === 0 ? `
+                                <tr><td colspan="10" class="empty-msg">📭 لا توجد جلسات مطابقة للبحث أو الفلتر المختار</td></tr>
+                            ` : filteredSessions.map((s, idx) => {
+                                const code = String(s.session_code).trim();
+                                const cnt = attendCountMap.get(code) || 0;
+                                const isAct = isSessionActive(s);
+                                return `
+                                    <tr>
+                                        <td class="cell-nowrap">${idx + 1}</td>
+                                        <td class="cell-nowrap"><span class="code-chip">${esc(code)}</span></td>
+                                        <td class="cell-course">${esc(getCourseName(s.course_code))}</td>
+                                        <td class="cell-nowrap"><span class="ltr-nowrap">${esc(s.session_date || '—')}</span></td>
+                                        <td class="cell-nowrap">${esc(s.trainer_name || '—')}</td>
+                                        <td class="cell-nowrap">${esc(s.location || '—')}</td>
+                                        <td class="cell-nowrap"><span class="ltr-nowrap">${esc(formatTimeRange(s.start_time, s.end_time))}</span></td>
+                                        <td class="cell-nowrap"><span class="status-badge ${getSessionBadgeClass(s)}">${esc(s.status || '—')}</span></td>
+                                        <td class="cell-nowrap"><span class="ltr-nowrap"><strong>${cnt}</strong> / ${esc(s.max_capacity || '—')}</span></td>
+                                        <td class="cell-nowrap">
+                                            <div class="row-actions">
+                                                ${isAct ? `<button type="button" class="btn btn-sm" onclick="window.jumpToSession('${escJsAttr(code)}', 'register')">⚡ تسجيل حضور</button>` : ''}
+                                                <button type="button" class="btn btn-sm btn-blue" onclick="window.jumpToSession('${escJsAttr(code)}', 'grades')">🎯 الدرجات</button>
+                                                <button type="button" class="btn btn-sm btn-orange" onclick="window.openSessionModalByCode('${escJsAttr(code)}')" title="تعديل الجلسة">✏️</button>
+                                                <button type="button" class="btn btn-sm btn-red" onclick="window.deleteSession('${escJsAttr(code)}')" title="حذف الجلسة">🗑️</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-heading">
+                    <span>📚 الكورسات المعروضة: ${filteredCourses.length} من إجمالي ${courses.length}</span>
+                </div>
+                <div class="table-wrap table-scroll-med">
+                    <table>
+                        <thead>
+                            <tr><th>الكود</th><th>اسم الكورس</th><th>التصنيف</th><th>الساعات</th><th>النوع</th><th>الحالة</th><th>إجراءات</th></tr>
+                        </thead>
+                        <tbody>
+                            ${filteredCourses.length === 0 ? `
+                                <tr><td colspan="7" class="empty-msg">📭 لا توجد كورسات مطابقة للبحث</td></tr>
+                            ` : filteredCourses.map(c => `
+                                <tr>
+                                    <td class="cell-nowrap"><span class="code-chip">${esc(c.course_code)}</span></td>
+                                    <td class="cell-course">${esc(c.course_name)}</td>
+                                    <td class="cell-nowrap">${esc(c.category || '—')}</td>
+                                    <td class="cell-nowrap">${esc(c.duration_hours || 0)}</td>
+                                    <td class="cell-nowrap">${esc(c.training_type || 'Off Job')}</td>
+                                    <td class="cell-nowrap"><span class="status-badge ${normalizeStatusKey(c.status) === 'active' ? 'st-completed' : 'st-other'}">${esc(c.status || 'Active')}</span></td>
+                                    <td class="cell-nowrap">
+                                        <div class="row-actions">
+                                            <button type="button" class="btn btn-sm btn-orange" onclick="window.openCourseModalByCode('${escJsAttr(c.course_code)}')">✏️ تعديل</button>
+                                            <button type="button" class="btn btn-sm btn-red" onclick="window.deleteCourse('${escJsAttr(c.course_code)}')">🗑️ حذف</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function updateManageTablesOnly() {
+            const pills = document.getElementById('manageStatusPills');
+            const container = document.getElementById('manageTablesContainer');
+            if (pills) pills.innerHTML = buildManageStatusPillsHTML(manageSearch);
+            if (container) container.innerHTML = buildManageTablesHTML();
+        }
+
+        window.onManageSearchInput = (val) => {
+            clearTimeout(manageSearchTimer);
+            manageSearchTimer = setTimeout(() => {
+                manageSearch = (val || '').trim();
+                updateManageTablesOnly();
+            }, 220);
+        };
+
+        window.executeManageSearch = () => {
+            clearTimeout(manageSearchTimer);
+            const inp = document.getElementById('manageSearchInput');
+            manageSearch = inp ? inp.value.trim() : '';
+            updateManageTablesOnly();
+        };
+
+        window.clearManageSearch = (resetStatus = false) => {
+            clearTimeout(manageSearchTimer);
+            manageSearch = '';
+            if (resetStatus) manageSessionStatusFilter = 'all';
+            const inp = document.getElementById('manageSearchInput');
+            if (inp) { inp.value = ''; inp.focus(); }
+            updateManageTablesOnly();
+        };
+
+        window.setManageSessionStatusFilter = (statusKey) => {
+            manageSessionStatusFilter = statusKey || 'all';
+            updateManageTablesOnly();
         };
 
         /* ===================== التنقل بين التبويبات ===================== */
@@ -1353,14 +2378,30 @@
         };
         window.setSessionDateFilter = (dateVal) => {
             sessionDateFilter = (dateVal || '').trim();
-            const list = getSortedSessions(sessionDateFilter);
+            const list = getSortedSessions(sessionDateFilter, sessionStatusFilter);
             if (list.length > 0 && !list.some(s => String(s.session_code).trim() === activeSessionCode)) {
-                const firstAct = list.find(isSessionActive) || null;
+                const firstAct = list.find(isSessionActive) || list[0];
                 activeSessionCode = firstAct ? String(firstAct.session_code).trim() : '';
             } else if (list.length === 0) {
                 activeSessionCode = '';
             }
             renderPage();
+        };
+        window.setSessionStatusFilter = (statusVal) => {
+            sessionStatusFilter = statusVal || 'all';
+            const list = getSortedSessions(sessionDateFilter, sessionStatusFilter);
+            if (list.length > 0 && !list.some(s => String(s.session_code).trim() === activeSessionCode)) {
+                const firstAct = list.find(isSessionActive) || list[0];
+                activeSessionCode = firstAct ? String(firstAct.session_code).trim() : '';
+            } else if (list.length === 0) {
+                activeSessionCode = '';
+            }
+            renderPage();
+        };
+        window.resetRegisterSessionFilters = () => {
+            sessionDateFilter = '';
+            sessionStatusFilter = 'all';
+            window.setSessionStatusFilter('all');
         };
         window.jumpToSession = (code, targetTab = 'register') => {
             activeSessionCode = String(code).trim();
@@ -1369,11 +2410,16 @@
             renderPage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
-        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+        window.closeModal = (id) => {
+            if (id === 'courseModal' && isSavingCourse) return;
+            if (id === 'sessionModal' && isSavingSession) return;
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        };
 
         /* ===================== رسم الواجهة ===================== */
         function renderRegisterTab() {
-            const filteredSessions = getSortedSessions(sessionDateFilter);
+            const filteredSessions = getSortedSessions(sessionDateFilter, sessionStatusFilter);
             const activeSess = activeSessionCode ? findExistingSession(activeSessionCode) : null;
             const canRegister = activeSess && isSessionActive(activeSess);
             const sessAttendees = activeSess
@@ -1391,12 +2437,22 @@
                 <div class="card">
                     <div class="card-title">
                         <span>🎯 الجلسة النشطة للتسجيل</span>
-                        <button class="btn btn-sm" onclick="window.openSessionModal()">⚡ جلسة جديدة بكود تلقائي</button>
+                        <button type="button" class="btn btn-sm" onclick="window.openSessionModal()">⚡ جلسة جديدة بكود تلقائي</button>
                     </div>
                     <div class="active-session-bar">
                         <div class="form-group" style="margin:0;">
                             <label>📅 تصفية بالتاريخ</label>
                             <input type="date" value="${esc(sessionDateFilter)}" onchange="window.setSessionDateFilter(this.value)">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label>📌 حالة الجلسة</label>
+                            <select onchange="window.setSessionStatusFilter(this.value)">
+                                <option value="all" ${sessionStatusFilter === 'all' ? 'selected' : ''}>الكل</option>
+                                <option value="active" ${sessionStatusFilter === 'active' ? 'selected' : ''}>🟢 النشطة (Active)</option>
+                                <option value="completed" ${sessionStatusFilter === 'completed' ? 'selected' : ''}>✅ المكتملة (Completed)</option>
+                                <option value="scheduled" ${sessionStatusFilter === 'scheduled' ? 'selected' : ''}>🗓️ المجدولة</option>
+                                <option value="cancelled" ${sessionStatusFilter === 'cancelled' ? 'selected' : ''}>❌ الملغاة</option>
+                            </select>
                         </div>
                         <div class="form-group" style="margin:0;">
                             <label>📝 اختر الجلسة (${filteredSessions.length})</label>
@@ -1410,23 +2466,23 @@
                                 }).join('')}
                             </select>
                         </div>
-                        <div style="display:flex; gap:.4rem;">
-                            ${sessionDateFilter ? `<button class="btn btn-gray" onclick="window.setSessionDateFilter('')">كل التواريخ</button>` : ''}
-                            ${activeSess ? `<button class="btn btn-orange" onclick="window.exportCurrentSessionExcel()" title="تصدير حضور هذه الجلسة">📥 كشف الجلسة</button>` : ''}
+                        <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+                            ${(sessionDateFilter || sessionStatusFilter !== 'all') ? `<button type="button" class="btn btn-gray" onclick="window.resetRegisterSessionFilters()">إعادة التصفية</button>` : ''}
+                            ${activeSess ? `<button type="button" class="btn btn-orange" onclick="window.exportCurrentSessionExcel()" title="تصدير حضور هذه الجلسة">📥 كشف الجلسة</button>` : ''}
                         </div>
                     </div>
 
                     ${activeSess ? `
                         <div class="session-meta-box">
                             <div><strong>🎯 الكود:</strong> <span class="code-chip">${esc(activeSess.session_code)}</span></div>
-                            <div><strong>📌 الحالة:</strong> <span class="status-badge ${canRegister ? 'st-completed' : 'st-failed'}">${esc(activeSess.status || '—')}</span></div>
+                            <div><strong>📌 الحالة:</strong> <span class="status-badge ${getSessionBadgeClass(activeSess)}">${esc(activeSess.status || '—')}</span></div>
                             <div><strong>📚 الكورس:</strong> ${esc(getCourseName(activeSess.course_code))}</div>
                             <div><strong>👨‍🏫 المدرب:</strong> ${esc(activeSess.trainer_name || '—')}</div>
-                            <div><strong>📅 التاريخ:</strong> ${esc(activeSess.session_date || '—')} (${esc(activeSess.start_time || '')} - ${esc(activeSess.end_time || '')})</div>
+                            <div><strong>📅 التاريخ:</strong> <span class="ltr-nowrap">${esc(activeSess.session_date || '—')}</span> <span class="ltr-nowrap">(${esc(formatTimeRange(activeSess.start_time, activeSess.end_time))})</span></div>
                             <div><strong>📍 المكان:</strong> ${esc(activeSess.location || '—')}</div>
                             <div class="capacity-wrap">
                                 <div style="display:flex; justify-content:space-between; font-size:.78rem; font-weight:800;">
-                                    <span>👥 الحضور: ${sessAttendees.length} / ${cap || '∞'}</span>
+                                    <span>👥 الحضور: <span class="ltr-nowrap">${sessAttendees.length} / ${cap || '∞'}</span></span>
                                     <span>${cap ? pct + '%' : ''}</span>
                                 </div>
                                 ${cap ? `<div class="capacity-bar"><div class="capacity-fill ${capClass}" style="width:${pct}%"></div></div>` : ''}
@@ -1439,20 +2495,23 @@
                 <!-- 2. طرق التسجيل السريعة (تظهر فقط لو الجلسة Active) -->
                 <div class="card">
                     <div class="reg-mode-tabs">
-                        <button class="reg-mode-btn ${regMode === 'quick' ? 'active' : ''}" onclick="window.setRegMode('quick')">⚡ تسجيل فردي فوري</button>
-                        <button class="reg-mode-btn ${regMode === 'dept' ? 'active' : ''}" onclick="window.setRegMode('dept')">🏢 اختيار بالقسم</button>
-                        <button class="reg-mode-btn ${regMode === 'batch' ? 'active' : ''}" onclick="window.setRegMode('batch')">📋 لصق جماعي (Excel)</button>
+                        <button type="button" class="reg-mode-btn ${regMode === 'quick' ? 'active' : ''}" onclick="window.setRegMode('quick')">⚡ تسجيل فردي فوري</button>
+                        <button type="button" class="reg-mode-btn ${regMode === 'dept' ? 'active' : ''}" onclick="window.setRegMode('dept')">🏢 اختيار بالقسم</button>
+                        <button type="button" class="reg-mode-btn ${regMode === 'batch' ? 'active' : ''}" onclick="window.setRegMode('batch')">📋 لصق جماعي (Excel)</button>
                     </div>
 
                     ${regMode === 'quick' ? `
                         <div class="form-grid">
-                            <div class="form-group" style="grid-column: span 2;">
+                            <div class="form-group span-2">
                                 <label>👤 كود أو اسم الموظف (اضغط Enter للتسجيل الفوري)</label>
                                 <input type="text" id="quickEmployeeInput" list="employeesDatalist" placeholder="اكتب كود الموظف أو اسمه..." autocomplete="off"
                                     oninput="window.previewQuickEmployee()"
                                     onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.quickAddEnrollment(); }">
                                 <datalist id="employeesDatalist">
-                                    ${employeesList.map(emp => `<option value="${esc(emp.id)} - ${esc(emp.fullName || emp.name || '')}">`).join('')}
+                                    ${employeesList.map(emp => {
+                                        const tag = isEmployeeActive(emp) ? '' : ' (غير نشط)';
+                                        return `<option value="${esc(emp.id)} - ${esc(emp.fullName || emp.name || '')}${tag}">`;
+                                    }).join('')}
                                 </datalist>
                             </div>
                             <div class="form-group">
@@ -1469,7 +2528,7 @@
                                     onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.quickAddEnrollment(); }">
                             </div>
                             <div class="form-group">
-                                <button class="btn" style="width:100%;" onclick="window.quickAddEnrollment()">➕ تسجيل فوري</button>
+                                <button type="button" id="btnQuickAdd" class="btn" style="width:100%;" onclick="window.quickAddEnrollment()">➕ تسجيل فوري</button>
                             </div>
                         </div>
                         <div id="quickEmpPreview" class="emp-preview" style="display:none;"></div>
@@ -1502,9 +2561,9 @@
                             </div>
                         </div>
                         <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.3rem;">
-                            <button class="btn btn-sm btn-blue" onclick="window.selectAllDeptEmps()">☑ تحديد الكل</button>
-                            <button class="btn btn-sm btn-gray" onclick="window.clearAllDeptEmps()">☐ إلغاء التحديد</button>
-                            <button class="btn btn-sm" id="btnSaveDeptPicked" onclick="window.saveDeptPickedEnrollments()" disabled>💾 تسجيل المحددين</button>
+                            <button type="button" class="btn btn-sm btn-blue" onclick="window.selectAllDeptEmps()">☑ تحديد الكل</button>
+                            <button type="button" class="btn btn-sm btn-gray" onclick="window.clearAllDeptEmps()">☐ إلغاء التحديد</button>
+                            <button type="button" class="btn btn-sm" id="btnSaveDeptPicked" onclick="window.saveDeptPickedEnrollments()" disabled>💾 تسجيل المحددين</button>
                         </div>
                         <div id="deptEmpGrid" class="dept-emp-grid"></div>
                     ` : ''}
@@ -1529,11 +2588,11 @@
                             <textarea id="batchEmployeeIds" rows="4" style="direction:ltr;" placeholder="12336&#10;12337&#10;12338" oninput="window.updateBatchPreview()"></textarea>
                             <div id="batchPreviewPills" class="batch-preview-pills"></div>
                         </div>
-                        <button class="btn" onclick="window.batchAddEnrollments()">📥 تسجيل الدفعة الآن</button>
+                        <button type="button" id="btnBatchAdd" class="btn" onclick="window.batchAddEnrollments()">📥 تسجيل الدفعة الآن</button>
                     ` : ''}
                 </div>
                 ` : `
-                <div class="card" style="background:#fef2f2; border-color:#fca5a5; color:#991b1b; font-weight:700; text-align:center;">
+                <div class="card locked-card">
                     🔒 هذه الجلسة حالتها <strong>(${esc(activeSess.status || 'Completed')})</strong> — لا يمكن إضافة موظفين جدد إلا للجلسات التي حالتها <strong>Active</strong> فقط.
                 </div>
                 `) : ''}
@@ -1543,10 +2602,10 @@
                 <div class="card">
                     <div class="card-title">
                         <span>👥 المسجلون في الجلسة (${sessAttendees.length})</span>
-                        <button class="btn btn-sm btn-blue" onclick="window.jumpToSession('${esc(activeSessionCode)}', 'grades')">🎯 تعديل الدرجات والملاحظات</button>
+                        <button type="button" class="btn btn-sm btn-blue" onclick="window.jumpToSession('${escJsAttr(activeSessionCode)}', 'grades')">🎯 تعديل الدرجات والملاحظات</button>
                     </div>
                     ${sessAttendees.length === 0 ? `<div class="empty-msg">📭 لا يوجد متدربون مسجلون في هذه الجلسة بعد</div>` : `
-                        <div class="table-wrap">
+                        <div class="table-wrap table-scroll-tall">
                             <table>
                                 <thead>
                                     <tr>
@@ -1563,17 +2622,18 @@
                                     ${sessAttendees.map((e, i) => {
                                         const emp = getEmpById(e.employee_id);
                                         const st = e.enrollment_status || 'Completed';
-                                        const stCls = st === 'Completed' ? 'st-completed' : (st === 'Failed' ? 'st-failed' : 'st-progress');
+                                        const stKey = normalizeStatusKey(st);
+                                        const stCls = stKey === 'completed' ? 'st-completed' : (stKey === 'failed' ? 'st-failed' : 'st-progress');
                                         return `
                                             <tr>
-                                                <td>${i + 1}</td>
-                                                <td><strong>${esc(e.employee_id)}</strong></td>
+                                                <td class="cell-nowrap">${i + 1}</td>
+                                                <td class="cell-nowrap"><strong>${esc(e.employee_id)}</strong></td>
                                                 <td style="text-align:right; font-weight:700;">${esc(emp?.fullName || emp?.name || 'غير مسجل بالموظفين')}</td>
-                                                <td>${esc(emp?.department || '—')}</td>
-                                                <td><span class="status-badge ${stCls}">${esc(st)}</span></td>
-                                                <td><strong>${e.score !== null && e.score !== undefined ? e.score : '—'}</strong></td>
-                                                <td>
-                                                    <button class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${esc(e.id)}', '${esc(e.employee_id)}')">🗑️ حذف</button>
+                                                <td class="cell-nowrap">${esc(emp?.department || '—')}</td>
+                                                <td class="cell-nowrap"><span class="status-badge ${stCls}">${esc(st)}</span></td>
+                                                <td class="cell-nowrap"><strong>${e.score !== null && e.score !== undefined ? e.score : '—'}</strong></td>
+                                                <td class="cell-nowrap">
+                                                    <button type="button" class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${escJsAttr(e.id)}', '${escJsAttr(e.employee_id)}', '${escJsAttr(activeSessionCode)}')">🗑️ حذف</button>
                                                 </td>
                                             </tr>
                                         `;
@@ -1595,9 +2655,13 @@
                     .filter(e => String(e.session_code).trim() === selectedGradeSessionCode)
                     .map(e => {
                         const emp = getEmpById(e.employee_id);
-                        return { enrollment: e, empId: String(e.employee_id).trim(), fullName: emp?.fullName || emp?.name || 'غير مسجل بالموظفين', department: emp?.department || '—' };
+                        return {
+                            enrollment: e,
+                            empId: String(e.employee_id).trim(),
+                            fullName: emp?.fullName || emp?.name || 'غير مسجل بالموظفين',
+                            department: emp?.department || '—'
+                        };
                     })
-                    .filter(r => !gradeEmployeeFilter || r.empId.includes(gradeEmployeeFilter) || r.fullName.toLowerCase().includes(gradeEmployeeFilter) || r.department.toLowerCase().includes(gradeEmployeeFilter))
                     .sort((a, b) => a.empId.localeCompare(b.empId, undefined, { numeric: true }))
                 : [];
 
@@ -1609,9 +2673,9 @@
                             <label>📅 تصفية بالتاريخ</label>
                             <input type="date" value="${esc(selectedGradeDateFilter)}" onchange="window.onGradeDateFilterChange(this.value)">
                         </div>
-                        <div class="form-group" style="grid-column: span 2;">
+                        <div class="form-group span-2">
                             <label>🔎 اختر الجلسة (${filteredSessions.length})</label>
-                            <select id="gradeSessionSelect" onchange="window.loadSessionForGrades(this.value)">
+                            <select id="gradeSessionSelect" onchange="window.loadSessionForGrades(this.value, 'select')">
                                 <option value="">-- اختر الجلسة --</option>
                                 ${filteredSessions.map(s => {
                                     const code = String(s.session_code).trim();
@@ -1621,7 +2685,10 @@
                         </div>
                         <div class="form-group">
                             <label>أو اكتب كود الجلسة</label>
-                            <input type="text" id="gradeSessionSearchInput" placeholder="مثال: 26122026001" value="${esc(selectedGradeSessionCode)}" onkeyup="if(event.key==='Enter') window.loadSessionForGrades()">
+                            <div style="display:flex; gap:.35rem;">
+                                <input type="text" id="gradeSessionSearchInput" placeholder="مثال: 02012027001" value="${esc(selectedGradeSessionCode)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.loadSessionForGrades(null, 'input'); }">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="window.loadSessionForGrades(null, 'input')">بحث</button>
+                            </div>
                         </div>
                     </div>
 
@@ -1630,11 +2697,16 @@
                             <div><strong>🎯 الجلسة:</strong> <span class="code-chip">${esc(sessionObj.session_code)}</span></div>
                             <div><strong>📚 الكورس:</strong> ${esc(getCourseName(sessionObj.course_code))}</div>
                             <div><strong>👨‍🏫 المدرب:</strong> ${esc(sessionObj.trainer_name || '—')}</div>
-                            <div><strong>👥 المسجلين:</strong> ${rows.length}</div>
+                            <div><strong>👥 المعروض:</strong> <span class="ltr-nowrap"><span id="gradesVisibleCount">${rows.length}</span> / ${rows.length}</span></div>
                         </div>
 
-                        <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.85rem; background:#f8fafc; padding:.7rem; border-radius:.8rem; border:1px solid #e2e8f0;">
-                            <input type="text" style="max-width:240px;" placeholder="🔍 تصفية بالاسم أو الكود..." value="${esc(gradeEmployeeFilter)}" oninput="window.gradeFilterChanged(this.value)">
+                        <div class="bulk-grades-bar">
+                            <div style="display:flex; gap:.35rem; align-items:center; flex-wrap:wrap;">
+                                <input type="text" id="gradeEmpSearchInput" style="width:220px;" placeholder="🔍 تصفية بالاسم أو الكود أو القسم..." value="${esc(gradeEmployeeFilter)}"
+                                    oninput="window.filterGradesTableRows(this.value)"
+                                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.filterGradesTableRows(this.value); }">
+                                <button type="button" class="btn btn-sm btn-gray" onclick="document.getElementById('gradeEmpSearchInput').value=''; window.filterGradesTableRows('');">مسح</button>
+                            </div>
                             <div style="display:flex; gap:.4rem; flex-wrap:wrap; align-items:center;">
                                 <select id="bulkGradeStatus" style="width:auto;">
                                     <option value="">تطبيق حالة للجميع...</option>
@@ -1643,12 +2715,12 @@
                                     <option value="Failed">❌ Failed</option>
                                 </select>
                                 <input type="number" id="bulkGradeScore" style="width:110px;" placeholder="درجة للجميع" min="0" max="100" step="0.5">
-                                <button class="btn btn-sm btn-blue" onclick="window.applyBulkGradesUI()">⚡ تطبيق للكل</button>
-                                <button class="btn btn-sm" onclick="window.saveAllModifiedGrades()">💾 حفظ جميع التعديلات</button>
+                                <button type="button" class="btn btn-sm btn-blue" onclick="window.applyBulkGradesUI()">⚡ تطبيق للكل</button>
+                                <button type="button" id="btnSaveAllGrades" class="btn btn-sm" onclick="window.saveAllModifiedGrades()">💾 حفظ جميع التعديلات</button>
                             </div>
                         </div>
 
-                        <div class="table-wrap">
+                        <div class="table-wrap table-scroll-tall">
                             <table>
                                 <thead>
                                     <tr>
@@ -1659,34 +2731,36 @@
                                     ${rows.length === 0 ? `<tr><td colspan="9" class="empty-msg">📭 لا يوجد موظفين مسجلين في هذه الجلسة</td></tr>` : rows.map((r, idx) => {
                                         const e = r.enrollment;
                                         const docId = String(e.id);
-                                        const st = e.enrollment_status || 'Completed';
+                                        const stKey = normalizeStatusKey(e.enrollment_status || 'Completed');
                                         const scoreVal = e.score ?? '';
                                         const dateVal = e.completion_date || '';
+                                        const searchMeta = normalizeSearchText(`${r.empId} ${r.fullName} ${r.department}`);
                                         return `
-                                            <tr data-doc-id="${esc(docId)}">
-                                                <td>${idx + 1}</td>
-                                                <td><strong>${esc(r.empId)}</strong></td>
+                                            <tr data-doc-id="${esc(docId)}" data-search="${esc(searchMeta)}">
+                                                <td class="cell-nowrap">${idx + 1}</td>
+                                                <td class="cell-nowrap"><strong>${esc(r.empId)}</strong></td>
                                                 <td style="text-align:right; font-weight:700;">${esc(r.fullName)}</td>
-                                                <td>${esc(r.department)}</td>
-                                                <td>
-                                                    <select class="grade-status-input" onchange="window.markGradeRowDirty('${esc(docId)}')">
-                                                        <option value="Completed" ${st === 'Completed' ? 'selected' : ''}>✅ Completed</option>
-                                                        <option value="In Progress" ${st === 'In Progress' ? 'selected' : ''}>🔄 In Progress</option>
-                                                        <option value="Failed" ${st === 'Failed' ? 'selected' : ''}>❌ Failed</option>
+                                                <td class="cell-nowrap">${esc(r.department)}</td>
+                                                <td class="cell-nowrap">
+                                                    <select class="grade-status-input" onchange="window.markGradeRowDirty('${escJsAttr(docId)}')">
+                                                        <option value="Completed" ${stKey === 'completed' ? 'selected' : ''}>✅ Completed</option>
+                                                        <option value="In Progress" ${stKey === 'in progress' ? 'selected' : ''}>🔄 In Progress</option>
+                                                        <option value="Failed" ${stKey === 'failed' ? 'selected' : ''}>❌ Failed</option>
                                                     </select>
                                                 </td>
-                                                <td><input type="number" class="grade-score-input" style="width:80px;" min="0" max="100" step="0.5" value="${esc(scoreVal)}" oninput="window.markGradeRowDirty('${esc(docId)}')"></td>
-                                                <td><input type="date" class="grade-date-input" style="width:135px;" value="${esc(dateVal)}" onchange="window.markGradeRowDirty('${esc(docId)}')"></td>
-                                                <td><input type="text" class="grade-feedback-input" style="min-width:130px;" value="${esc(e.feedback || '')}" oninput="window.markGradeRowDirty('${esc(docId)}')"></td>
-                                                <td>
+                                                <td><input type="number" class="grade-score-input" style="width:80px;" min="0" max="100" step="0.5" value="${esc(scoreVal)}" oninput="window.markGradeRowDirty('${escJsAttr(docId)}')"></td>
+                                                <td><input type="date" class="grade-date-input" style="width:135px;" value="${esc(dateVal)}" onchange="window.markGradeRowDirty('${escJsAttr(docId)}')"></td>
+                                                <td><input type="text" class="grade-feedback-input" style="min-width:130px;" value="${esc(e.feedback || '')}" oninput="window.markGradeRowDirty('${escJsAttr(docId)}')"></td>
+                                                <td class="cell-nowrap">
                                                     <div class="row-actions">
-                                                        <button class="btn btn-sm" onclick="window.saveSingleEnrollmentEdit('${esc(docId)}')">💾</button>
-                                                        <button class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${esc(docId)}', '${esc(r.empId)}')">🗑️</button>
+                                                        <button type="button" class="btn btn-sm" onclick="window.saveSingleEnrollmentEdit('${escJsAttr(docId)}', this)" title="حفظ هذا السطر">💾</button>
+                                                        <button type="button" class="btn btn-sm btn-red" onclick="window.deleteEnrollmentById('${escJsAttr(docId)}', '${escJsAttr(r.empId)}', '${escJsAttr(selectedGradeSessionCode)}')" title="حذف التسجيل">🗑️</button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         `;
                                     }).join('')}
+                                    <tr id="gradesNoMatchRow" style="display:none;"><td colspan="9" class="empty-msg">📭 لا يوجد موظف مطابق للبحث</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1696,91 +2770,42 @@
         }
 
         function renderManageTab() {
-            const q = manageSearch.toLowerCase();
-            const filteredSessions = getSortedSessions().filter(s =>
-                !q ||
-                String(s.session_code).toLowerCase().includes(q) ||
-                getCourseName(s.course_code).toLowerCase().includes(q) ||
-                String(s.trainer_name || '').toLowerCase().includes(q) ||
-                String(s.session_date || '').includes(q)
-            );
-            const filteredCourses = [...courses]
-                .filter(c => !q || String(c.course_code).includes(q) || String(c.course_name || '').toLowerCase().includes(q) || String(c.category || '').toLowerCase().includes(q))
-                .sort((a, b) => Number(b.course_code) - Number(a.course_code));
+            const decTimeCount = countSessionsWithDecimalTime();
+            const fixBanner = decTimeCount > 0 ? `
+                <div class="time-fix-banner">
+                    <span>🕒 يوجد <strong>${decTimeCount}</strong> جلسة محفوظ وقتها بصيغة Excel العشرية — تُعرض هنا بصيغة الساعة تلقائياً، ويمكنك تحديثها نهائياً في قاعدة البيانات.</span>
+                    <button type="button" id="btnFixExcelTimes" class="btn btn-sm btn-blue" onclick="window.fixExcelTimesInDB()">🔧 إصلاح التوقيت في القاعدة</button>
+                </div>
+            ` : '';
 
             return `
                 <div class="card">
                     <div class="card-title">
-                        <span>🔍 البحث في الجلسات والكورسات</span>
-                        <input type="text" style="max-width:320px;" placeholder="ابحث بكود السيشن، الكورس، المدرب، التاريخ..." value="${esc(manageSearch)}" oninput="window.onManageSearch(this.value)">
+                        <span>🔍 البحث والفلترة في الجلسات والكورسات</span>
                     </div>
 
-                    <h4 style="color:var(--ld-primary,#1e3a5f); margin-bottom:.6rem;">🎯 الجلسات (${filteredSessions.length})</h4>
-                    <div class="table-wrap" style="margin-bottom:1.4rem; max-height:360px; overflow-y:auto;">
-                        <table>
-                            <thead>
-                                <tr><th>كود الجلسة</th><th>الكورس</th><th>التاريخ</th><th>المدرب</th><th>الوقت</th><th>الحالة</th><th>الحضور</th><th>إجراءات</th></tr>
-                            </thead>
-                            <tbody>
-                                ${filteredSessions.slice(0, 100).map(s => {
-                                    const code = String(s.session_code).trim();
-                                    const cnt = enrollments.filter(e => String(e.session_code).trim() === code).length;
-                                    const isAct = isSessionActive(s);
-                                    return `
-                                        <tr>
-                                            <td><span class="code-chip">${esc(code)}</span></td>
-                                            <td style="text-align:right; font-weight:700;">${esc(getCourseName(s.course_code))}</td>
-                                            <td>${esc(s.session_date || '—')}</td>
-                                            <td>${esc(s.trainer_name || '—')}</td>
-                                            <td style="direction:ltr;">${esc(s.start_time || '')} - ${esc(s.end_time || '')}</td>
-                                            <td><span class="status-badge ${isAct ? 'st-completed' : 'st-progress'}">${esc(s.status || '—')}</span></td>
-                                            <td><strong>${cnt}</strong> / ${esc(s.max_capacity || '—')}</td>
-                                            <td>
-                                                <div class="row-actions">
-                                                    ${isAct ? `<button class="btn btn-sm" onclick="window.jumpToSession('${esc(code)}', 'register')">⚡ تسجيل حضور</button>` : ''}
-                                                    <button class="btn btn-sm btn-blue" onclick="window.jumpToSession('${esc(code)}', 'grades')">🎯 الدرجات</button>
-                                                    <button class="btn btn-sm btn-orange" onclick='window.openSessionModal(${JSON.stringify(s).replace(/'/g, "&#39;")})'>✏️</button>
-                                                    <button class="btn btn-sm btn-red" onclick="window.deleteSession('${esc(code)}')">🗑️</button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
+                    ${fixBanner}
+
+                    <div class="manage-search-row">
+                        <input type="text" id="manageSearchInput"
+                            placeholder="ابحث بكود الجلسة، كود أو اسم الكورس، المدرب، التاريخ، الوقت، المكان، الحالة..."
+                            value="${esc(manageSearch)}"
+                            oninput="window.onManageSearchInput(this.value)"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.executeManageSearch(); }">
+                        <button type="button" class="btn btn-primary" onclick="window.executeManageSearch()">🔍 بحث</button>
+                        <button type="button" class="btn btn-gray" onclick="window.clearManageSearch(false)">✖ مسح</button>
                     </div>
 
-                    <h4 style="color:var(--ld-primary,#1e3a5f); margin-bottom:.6rem;">📚 الكورسات (${filteredCourses.length})</h4>
-                    <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
-                        <table>
-                            <thead>
-                                <tr><th>الكود</th><th>اسم الكورس</th><th>التصنيف</th><th>الساعات</th><th>النوع</th><th>إجراءات</th></tr>
-                            </thead>
-                            <tbody>
-                                ${filteredCourses.map(c => `
-                                    <tr>
-                                        <td><span class="code-chip">${esc(c.course_code)}</span></td>
-                                        <td style="text-align:right; font-weight:700;">${esc(c.course_name)}</td>
-                                        <td>${esc(c.category || '—')}</td>
-                                        <td>${esc(c.duration_hours || 0)}</td>
-                                        <td>${esc(c.training_type || 'Off Job')}</td>
-                                        <td>
-                                            <div class="row-actions">
-                                                <button class="btn btn-sm btn-orange" onclick='window.openCourseModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'>✏️ تعديل</button>
-                                                <button class="btn btn-sm btn-red" onclick="window.deleteCourse('${esc(c.course_code)}')">🗑️ حذف</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                    <div id="manageStatusPills" class="filter-pills-bar">
+                        ${buildManageStatusPillsHTML(manageSearch)}
+                    </div>
+
+                    <div id="manageTablesContainer">
+                        ${buildManageTablesHTML()}
                     </div>
                 </div>
             `;
         }
-
-        window.gradeFilterChanged = (val) => { gradeEmployeeFilter = (val || '').trim().toLowerCase(); renderPage(); };
-        window.onManageSearch = (val) => { manageSearch = (val || '').trim(); renderPage(); };
 
         function renderPage() {
             const nextAutoCode = generateSessionCodeForDate(todayISO());
@@ -1788,11 +2813,11 @@
             const totalDup = lastDuplicatesInfo.courses + lastDuplicatesInfo.sessions + lastDuplicatesInfo.enrollments;
 
             const dupBanner = totalDup > 0 ? `
-                <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:1rem; padding:.85rem 1rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem;">
-                    <div style="color:#92400e; font-weight:700; font-size:.88rem;">
+                <div class="dup-banner">
+                    <div style="font-weight:700; font-size:.88rem;">
                         ⚠️ تم اكتشاف <strong>${totalDup}</strong> سجل مكرر في قاعدة البيانات (كورسات: ${lastDuplicatesInfo.courses} | جلسات: ${lastDuplicatesInfo.sessions} | تسجيلات: ${lastDuplicatesInfo.enrollments})
                     </div>
-                    <button class="btn btn-sm btn-red" onclick="window.cleanupDuplicates()">🧹 تنظيف التكرارات</button>
+                    <button type="button" class="btn btn-sm btn-red" onclick="window.cleanupDuplicates()">🧹 تنظيف التكرارات</button>
                 </div>
             ` : '';
 
@@ -1800,16 +2825,16 @@
                 <!-- شريط التبويبات والأدوات المستقل -->
                 <div class="toolbar-bar">
                     <div class="toolbar-group">
-                        <button class="tb-tab ${activeTab === 'register' ? 'active' : ''}" onclick="window.switchTab('register')">⚡ التسجيل السريع</button>
-                        <button class="tb-tab ${activeTab === 'grades' ? 'active' : ''}" onclick="window.switchTab('grades')">🎯 الدرجات والتقييم</button>
-                        <button class="tb-tab ${activeTab === 'manage' ? 'active' : ''}" onclick="window.switchTab('manage')">📚 الكورسات والجلسات</button>
+                        <button type="button" class="tb-tab ${activeTab === 'register' ? 'active' : ''}" onclick="window.switchTab('register')">⚡ التسجيل السريع</button>
+                        <button type="button" class="tb-tab ${activeTab === 'grades' ? 'active' : ''}" onclick="window.switchTab('grades')">🎯 الدرجات والتقييم</button>
+                        <button type="button" class="tb-tab ${activeTab === 'manage' ? 'active' : ''}" onclick="window.switchTab('manage')">📚 الكورسات والجلسات</button>
                     </div>
                     <div class="toolbar-group">
-                        <button class="tb-add-session" onclick="window.openSessionModal()">➕ جلسة جديدة</button>
-                        <button class="tb-add-course" onclick="window.openCourseModal()">📚 كورس جديد</button>
-                        <button class="tb-refresh" onclick="window.refreshFromLocal()">🔄 تحديث</button>
-                        <button class="tb-export" onclick="window.exportEnrollmentsToExcel()">📤 نسخة Excel</button>
-                        ${totalDup > 0 ? `<button class="tb-clean" onclick="window.cleanupDuplicates()">🧹 تنظيف</button>` : ''}
+                        <button type="button" class="tb-add-session" onclick="window.openSessionModal()">➕ جلسة جديدة</button>
+                        <button type="button" class="tb-add-course" onclick="window.openCourseModal()">📚 كورس جديد</button>
+                        <button type="button" id="btnToolbarRefresh" class="tb-refresh" onclick="window.refreshFromLocal()">🔄 تحديث</button>
+                        <button type="button" class="tb-export" onclick="window.exportEnrollmentsToExcel()">📤 نسخة Excel</button>
+                        ${totalDup > 0 ? `<button type="button" class="tb-clean" onclick="window.cleanupDuplicates()">🧹 تنظيف</button>` : ''}
                     </div>
                 </div>
 
@@ -1839,7 +2864,16 @@
 
             document.getElementById('content').innerHTML = html;
             if (activeTab === 'register' && regMode === 'dept') renderDeptPickerGrid();
+            if (activeTab === 'grades' && gradeEmployeeFilter) window.filterGradesTableRows(gradeEmployeeFilter);
         }
+
+        /* ===================== إغلاق المودالات بزر Escape ===================== */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('courseModal')?.style.display === 'flex') window.closeModal('courseModal');
+                if (document.getElementById('sessionModal')?.style.display === 'flex') window.closeModal('sessionModal');
+            }
+        });
 
         /* ===================== التشغيل ===================== */
         onAuthStateChanged(auth, async (user) => {
@@ -1855,45 +2889,47 @@
                     <div id="courseModal" class="modal" onclick="if(event.target===this) window.closeModal('courseModal')">
                         <div class="modal-content">
                             <h3 id="courseModalTitle">إضافة كورس</h3>
-                            <div class="form-grid">
-                                <div class="form-group"><label>كود الكورس *</label><input type="number" id="courseCode" required></div>
-                                <div class="form-group"><label>⏱️ مدة الساعات *</label><input type="number" id="courseDuration" step="0.5" min="0.5" required></div>
-                            </div>
-                            <div class="form-group"><label>اسم الكورس *</label><input type="text" id="courseName" required></div>
-                            <div class="form-grid">
-                                <div class="form-group"><label>التصنيف *</label>
-                                    <select id="courseCategory" required>
-                                        <option value="">-- اختر --</option>
-                                        <option value="Compliance">Compliance</option>
-                                        <option value="Service">Service</option>
-                                        <option value="Soft Skills">Soft Skills</option>
-                                        <option value="Technical">Technical</option>
-                                    </select>
+                            <form id="courseForm" onsubmit="event.preventDefault(); window.saveCourse();" novalidate>
+                                <div class="form-grid">
+                                    <div class="form-group"><label>كود الكورس *</label><input type="number" id="courseCode" min="1" required></div>
+                                    <div class="form-group"><label>⏱️ مدة الساعات *</label><input type="number" id="courseDuration" step="0.5" min="0.5" required></div>
                                 </div>
-                                <div class="form-group"><label>نوع التدريب *</label>
-                                    <select id="courseTrainingType" required>
-                                        <option value="Off Job">Off Job</option>
-                                        <option value="Outsourced">Outsourced</option>
-                                        <option value="Online">Online</option>
-                                        <option value="Blended">Blended</option>
-                                    </select>
+                                <div class="form-group"><label>اسم الكورس *</label><input type="text" id="courseName" required></div>
+                                <div class="form-grid">
+                                    <div class="form-group"><label>التصنيف *</label>
+                                        <select id="courseCategory" required>
+                                            <option value="">-- اختر --</option>
+                                            <option value="Compliance">Compliance</option>
+                                            <option value="Service">Service</option>
+                                            <option value="Soft Skills">Soft Skills</option>
+                                            <option value="Technical">Technical</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"><label>نوع التدريب *</label>
+                                        <select id="courseTrainingType" required>
+                                            <option value="Off Job">Off Job</option>
+                                            <option value="Outsourced">Outsourced</option>
+                                            <option value="Online">Online</option>
+                                            <option value="Blended">Blended</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="form-grid">
-                                <div class="form-group"><label>الجمهور المستهدف *</label><input type="text" id="courseTargetAudience" required></div>
-                                <div class="form-group"><label>الحالة *</label>
-                                    <select id="courseStatus" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                        <option value="Archived">Archived</option>
-                                    </select>
+                                <div class="form-grid">
+                                    <div class="form-group"><label>الجمهور المستهدف *</label><input type="text" id="courseTargetAudience" required></div>
+                                    <div class="form-group"><label>الحالة *</label>
+                                        <select id="courseStatus" required>
+                                            <option value="Active">Active</option>
+                                            <option value="Inactive">Inactive</option>
+                                            <option value="Archived">Archived</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="form-group"><label>الوصف</label><textarea id="courseDescription" rows="2"></textarea></div>
-                            <div class="modal-buttons">
-                                <button class="btn" onclick="window.saveCourse()">💾 حفظ</button>
-                                <button class="btn btn-gray" onclick="window.closeModal('courseModal')">❌ إلغاء</button>
-                            </div>
+                                <div class="form-group"><label>الوصف</label><textarea id="courseDescription" rows="2"></textarea></div>
+                                <div class="modal-buttons">
+                                    <button type="submit" id="btnSaveCourse" class="btn">💾 حفظ</button>
+                                    <button type="button" id="btnCancelCourse" class="btn btn-gray" onclick="window.closeModal('courseModal')">❌ إلغاء</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
 
@@ -1901,47 +2937,50 @@
                     <div id="sessionModal" class="modal" onclick="if(event.target===this) window.closeModal('sessionModal')">
                         <div class="modal-content">
                             <h3 id="sessionModalTitle">إضافة جلسة</h3>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>📅 تاريخ الجلسة *</label>
-                                    <input type="date" id="sessionDate" required onchange="window.onSessionDateInput()">
+                            <form id="sessionForm" onsubmit="event.preventDefault(); window.saveSession();" novalidate>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>📅 تاريخ الجلسة *</label>
+                                        <input type="date" id="sessionDate" required onchange="window.onSessionDateInput()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>🎯 كود الجلسة (تلقائي)</label>
+                                        <input type="text" id="sessionCode" style="direction:ltr; font-weight:800; font-family:monospace;" required>
+                                        <span id="autoCodeHint" class="auto-code-hint" style="display:none;"></span>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>🎯 كود الجلسة (تلقائي)</label>
-                                    <input type="text" id="sessionCode" style="direction:ltr; font-weight:800; font-family:monospace;" required>
+                                <div class="form-group"><label>📚 الكورس التابع له *</label><select id="sessionCourseCode" required></select></div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>👨‍🏫 المدرب *</label>
+                                        <input type="text" id="trainerName" list="trainersDatalist" required>
+                                        <datalist id="trainersDatalist"></datalist>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>📍 الموقع *</label>
+                                        <input type="text" id="sessionLocation" list="locationsDatalist" required>
+                                        <datalist id="locationsDatalist"></datalist>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="form-group"><label>📚 الكورس التابع له *</label><select id="sessionCourseCode" required></select></div>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>👨‍🏫 المدرب *</label>
-                                    <input type="text" id="trainerName" list="trainersDatalist" required>
-                                    <datalist id="trainersDatalist"></datalist>
+                                <div class="form-grid">
+                                    <div class="form-group"><label>🕐 البداية *</label><input type="time" id="sessionStartTime" required></div>
+                                    <div class="form-group"><label>🕐 النهاية *</label><input type="time" id="sessionEndTime" required></div>
+                                    <div class="form-group"><label>👥 السعة القصوى *</label><input type="number" id="sessionMaxCapacity" min="1" required></div>
+                                    <div class="form-group"><label>الحالة *</label>
+                                        <select id="sessionStatus" required>
+                                            <option value="Active">Active</option>
+                                            <option value="Scheduled">Scheduled</option>
+                                            <option value="Completed">Completed</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>📍 الموقع *</label>
-                                    <input type="text" id="sessionLocation" list="locationsDatalist" required>
-                                    <datalist id="locationsDatalist"></datalist>
+                                <div class="form-group"><label>ملاحظات</label><textarea id="sessionNotes" rows="2"></textarea></div>
+                                <div class="modal-buttons">
+                                    <button type="submit" id="btnSaveSession" class="btn">💾 حفظ وتفعيل الجلسة</button>
+                                    <button type="button" id="btnCancelSession" class="btn btn-gray" onclick="window.closeModal('sessionModal')">❌ إلغاء</button>
                                 </div>
-                            </div>
-                            <div class="form-grid">
-                                <div class="form-group"><label>🕐 البداية *</label><input type="time" id="sessionStartTime" required></div>
-                                <div class="form-group"><label>🕐 النهاية *</label><input type="time" id="sessionEndTime" required></div>
-                                <div class="form-group"><label>👥 السعة القصوى *</label><input type="number" id="sessionMaxCapacity" min="1" required></div>
-                                <div class="form-group"><label>الحالة *</label>
-                                    <select id="sessionStatus" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Scheduled">Scheduled</option>
-                                        <option value="Completed">Completed</option>
-                                        <option value="Cancelled">Cancelled</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-group"><label>ملاحظات</label><textarea id="sessionNotes" rows="2"></textarea></div>
-                            <div class="modal-buttons">
-                                <button class="btn" onclick="window.saveSession()">💾 حفظ وتفعيل الجلسة</button>
-                                <button class="btn btn-gray" onclick="window.closeModal('sessionModal')">❌ إلغاء</button>
-                            </div>
+                            </form>
                         </div>
                     </div>
                 `;
@@ -1958,55 +2997,32 @@
     <!-- QR Scanner مع دعم التسجيل الفوري التلقائي -->
     <script>
       (function() {
-        let scanner = null, lastScan = { t: '', ts: 0 };
+        let scanner = null;
+        let lastScan = { t: '', ts: 0 };
+        let isHandlingScan = false;
+
+        async function stopAndClearScanner() {
+          if (scanner) {
+            try { await scanner.stop(); } catch {}
+            try { await scanner.clear(); } catch {}
+            scanner = null;
+          }
+        }
+
         async function closeModal() {
           const m = document.getElementById('offQrModal');
           if (m) m.style.display = 'none';
-          if (scanner) { try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
+          isHandlingScan = false;
+          await stopAndClearScanner();
         }
-        async function openOffQr() {
-          if (typeof Html5Qrcode === 'undefined') return alert('مكتبة مسح QR تحتاج اتصال إنترنت.');
-          const m = document.getElementById('offQrModal');
-          const st = document.getElementById('offQrStatus');
-          m.style.display = 'flex';
-          st.textContent = '📷 جاري تشغيل الكاميرا...';
-          try {
-            scanner = new Html5Qrcode('offQrReader');
-            await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 180 } }, async (decoded) => {
-              const now = Date.now();
-              if (lastScan.t === decoded && now - lastScan.ts < 2200) return;
-              lastScan = { t: decoded, ts: now };
-              const mId = String(decoded).match(/\d{3,8}/);
-              const empId = mId ? mId[0] : String(decoded).trim();
 
-              const autoReg = document.getElementById('qrAutoRegisterToggle')?.checked;
-              if (autoReg && typeof window.quickAddEnrollment === 'function') {
-                const ok = await window.quickAddEnrollment(empId);
-                st.textContent = ok ? `✅ تم تسجيل الموظف #${empId} فوراً في الجلسة!` : `⚠️ تعذر تسجيل #${empId} (مسجل مسبقاً أو الجلسة غير Active)`;
-                return;
-              }
-
-              const inp = document.getElementById('quickEmployeeInput');
-              if (inp) { inp.value = empId; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-              const batch = document.getElementById('batchEmployeeIds');
-              if (batch) {
-                const lines = batch.value.split(/\s+/).filter(Boolean);
-                if (!lines.includes(empId)) {
-                  batch.value = lines.concat(empId).join('\n');
-                  batch.dispatchEvent(new Event('input', { bubbles: true }));
-                }
-              }
-              st.textContent = `✅ تم التقاط الكود: ${empId}`;
-            });
-          } catch (e) { st.textContent = '❌ تعذر فتح الكاميرا: ' + (e?.message || e); }
-        }
+        const qrModal = document.getElementById('offQrModal');
+        qrModal?.addEventListener('click', (e) => { if (e.target === qrModal) closeModal(); });
         document.getElementById('btnCloseOffQr')?.addEventListener('click', closeModal);
-        const fab = document.createElement('button');
-        fab.type = 'button';
-        fab.innerHTML = '📷 مسح QR للحضور';
-        fab.style.cssText = 'position:fixed; bottom:24px; left:24px; z-index:1200; background:linear-gradient(135deg,#0B2A6B,#163d8f); color:#fff; border:2px solid #D89A2B; padding:11px 18px; border-radius:999px; font-weight:800; font-family:inherit; cursor:pointer; box-shadow:0 10px 26px rgba(11,42,107,0.32);';
-        fab.addEventListener('click', openOffQr);
-        document.body.appendChild(fab);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && qrModal?.style.display === 'flex') closeModal();
+        });
+
       })();
     </script>
 </body>
